@@ -265,6 +265,7 @@ export class IonNavDirective {
 
   constructor() {
     afterNextRender(() => {
+      this.el.nativeElement.on('ionNavDidChange', this.sweep);
       const root = this.root();
       if (root) this.setRoot(root, this.rootParams());
     });
@@ -277,29 +278,31 @@ export class IonNavDirective {
     return native;
   }
 
-  private destroy(views: any[]) {
-    for (const v of views) {
-      this.refs.get(v)?.ref.destroy();
-      this.refs.delete(v);
+  /** Destroys the pages no longer in the stack, however they left (pop, setRoot, Android back button). */
+  private sweep = () => {
+    for (const [view, rendered] of this.refs) {
+      if (view.parent) continue;
+      rendered.ref.destroy();
+      this.refs.delete(view);
     }
-  }
+  };
 
   push(component: Type<unknown>, componentProps?: Record<string, unknown>) {
     return this.el.nativeElement.pushView(this.create(component, componentProps));
   }
 
   async pop() {
-    this.destroy(await this.el.nativeElement.popView(1));
+    await this.el.nativeElement.popView(1);
     return true;
   }
 
   async popToRoot() {
-    this.destroy(await this.el.nativeElement.popView(Infinity));
+    await this.el.nativeElement.popView(Infinity);
     return true;
   }
 
   async setRoot(component: Type<unknown>, componentProps?: Record<string, unknown>) {
-    this.destroy(await this.el.nativeElement.setRootView(this.create(component, componentProps)));
+    await this.el.nativeElement.setRootView(this.create(component, componentProps));
     return true;
   }
 
@@ -312,7 +315,7 @@ export class IonNavDirective {
   }
 
   ngOnDestroy() {
-    this.destroy([...this.refs.keys()]);
+    for (const rendered of this.refs.values()) rendered.ref.destroy();
   }
 }
 

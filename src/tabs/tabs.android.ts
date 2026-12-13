@@ -1,3 +1,4 @@
+import { Color } from '@nativescript/core';
 import { resolveIonColor } from '../common/color';
 import { materialContext } from '../common/material-context';
 import { IonTabBarBase } from './tabs-common';
@@ -128,7 +129,7 @@ export class IonTabBar extends IonTabBarBase {
       const text = resolveIonColor(this, undefined, 'medium').base.android;
       const { base, contrast } = resolveIonColor(this, this.ionColor || 'primary');
       const [selected, unselected] = this.ionColor ? [contrast.android, android.graphics.Color.argb(178, android.graphics.Color.red(contrast.android), android.graphics.Color.green(contrast.android), android.graphics.Color.blue(contrast.android))] : [base.android, text];
-      tabs.setBackgroundColor(this.ionColor ? base.android : android.graphics.Color.WHITE);
+      tabs.setBackgroundColor(this.ionColor ? base.android : new Color(this.style.getCssVariable('--ion-background-color') || '#ffffff').android);
       tabs.setTabTextColors(tints(selected, unselected));
       tabs.setTabIconTint(tints(selected, unselected));
       tabs.setSelectedTabIndicatorColor(selected);
