@@ -3,6 +3,7 @@ import { makeIonColorProperty } from '../common/ion-color';
 import { iconRefOf } from '../icon/icon-common';
 import type { IconRef } from '../icon/ionicons';
 import { close } from 'ionicons/icons';
+import { onLiquidGlassChange } from '../liquid-glass/liquid-glass';
 
 const CELLS = { top: [0, 1], bottom: [2, 1], start: [1, 0], end: [1, 2] } as const;
 
@@ -159,9 +160,19 @@ export abstract class IonFabButtonBase extends View {
     this.refreshIonStyle();
   }
 
+  private stopGlassWatch?: () => void;
+
   onLoaded(): void {
     super.onLoaded();
+    // The app-level Liquid Glass toggle restyles live buttons.
+    this.stopGlassWatch ??= onLiquidGlassChange(() => this.refreshIonStyle());
     this.refreshIonStyle();
+  }
+
+  onUnloaded(): void {
+    this.stopGlassWatch?.();
+    this.stopGlassWatch = undefined;
+    super.onUnloaded();
   }
 
   refreshIonStyle(): void {

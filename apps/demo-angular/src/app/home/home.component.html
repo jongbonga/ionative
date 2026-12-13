@@ -3,6 +3,9 @@
   <StackLayout class="p-4 stack">
     <Label text="Native Ionic components" class="text-2xl font-bold text-dark"></Label>
 
+    <ion-toggle [checked]="glass()" [disabled]="!glassSupport.supported" (ionChange)="setGlass($any($event).detail.checked)">Liquid Glass</ion-toggle>
+    <Label [text]="glassStatus()" class="text-medium text-sm" textWrap="true"></Label>
+
     <ion-progress-bar [value]="progress()"></ion-progress-bar>
     <ion-progress-bar type="indeterminate" color="success"></ion-progress-bar>
 

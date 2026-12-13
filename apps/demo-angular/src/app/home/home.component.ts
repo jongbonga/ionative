@@ -2,6 +2,7 @@ import { Component, NO_ERRORS_SCHEMA, OnDestroy, TemplateRef, inject, signal, vi
 import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
 import { File, knownFolders } from '@nativescript/core';
 import { IonicNativeModule, ModalController } from 'ionative/angular';
+import { getLiquidGlassSupport, isLiquidGlassActive, setLiquidGlass } from 'ionative';
 import { ProfileModalComponent } from './profile-modal.component';
 
 @Component({
@@ -16,6 +17,10 @@ export class HomeComponent implements OnDestroy {
   private sheet = viewChild.required<TemplateRef<unknown>>('sheet');
 
   progress = signal(0);
+  // App-level Liquid Glass toggle: starts on 'auto' (follow the system), the switch forces it on or off.
+  glassSupport = getLiquidGlassSupport();
+  glass = signal(isLiquidGlassActive());
+  glassStatus = signal(this.describeGlass());
   declarativeOpen = signal(false);
   private timer = setInterval(() => this.progress.update((p) => (p >= 1 ? 0 : +(p + 0.05).toFixed(2))), 300);
 
@@ -36,6 +41,19 @@ export class HomeComponent implements OnDestroy {
     await modal.present();
     const { data, role } = await modal.onDidDismiss();
     console.log('component modal dismissed', role, JSON.stringify(data));
+  }
+
+  setGlass(on: boolean) {
+    setLiquidGlass(on);
+    this.glass.set(isLiquidGlassActive());
+    this.glassStatus.set(this.describeGlass());
+  }
+
+  private describeGlass() {
+    const s = getLiquidGlassSupport();
+    if (!s.supported) return s.osVersion ? `iOS ${s.osVersion}: Liquid Glass needs iOS 26.` : 'Liquid Glass is iOS only.';
+    const system = s.compatibilityMode ? 'system bars use the classic design (UIDesignRequiresCompatibility)' : 'system bars use Liquid Glass';
+    return `iOS ${s.osVersion}, built with SDK ${s.sdkVersion || '?'}: ${system}${s.reduceTransparency ? ', Reduce Transparency is on' : ''}.`;
   }
 
   log(label: string, result: { role?: string; data?: unknown }) {

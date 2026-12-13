@@ -58,6 +58,8 @@ export { alertController, actionSheetController, loadingController, toastControl
 export type { AlertOptions, AlertInput, ActionSheetOptions, LoadingOptions, ToastOptions } from './overlay/overlay';
 export { IonOverlay } from './common/overlay';
 export type { IonOverlayButton, IonOverlayResult } from './common/overlay';
+export { getLiquidGlassSupport, isLiquidGlassActive, getLiquidGlassMode, setLiquidGlass, onLiquidGlassChange, LIQUID_GLASS_CLASS } from './liquid-glass/liquid-glass';
+export type { LiquidGlassMode, LiquidGlassSupport, LiquidGlassListener } from './liquid-glass/liquid-glass';
 export { resolveIonColor, isIonColorName } from './common/color';
 export type { IonColorName, ResolvedColor } from './common/color';
 export { ionElements } from './elements';
