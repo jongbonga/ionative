@@ -213,6 +213,19 @@ Toggle and checkbox take their label as child text and fire `ionChange` with `de
 <ion-checkbox indeterminate="true" labelPlacement="end">Select all</ion-checkbox>
 ```
 
+## Liquid Glass (iOS 26+)
+
+On iOS 26 and later, buttons, FABs, toasts and loading overlays draw with Liquid Glass when the system design does.
+One app-level switch controls it, and detection tells you what the device and build allow:
+
+```ts
+import { setLiquidGlass, getLiquidGlassSupport } from 'ionative';
+setLiquidGlass('auto'); // default; or true / false to force it on or off
+getLiquidGlassSupport(); // { supported, system, compatibilityMode, reduceTransparency, osVersion, sdkVersion }
+```
+
+Details, the component mapping and `UIDesignRequiresCompatibility`: [docs/liquid-glass.md](docs/liquid-glass.md).
+
 ## Differences from Ionic
 
 - `color` means Ionic's color (`primary`, `danger`, `#ff00aa`). Set text color with CSS or Tailwind (`text-white`).
