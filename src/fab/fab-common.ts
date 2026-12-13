@@ -1,4 +1,5 @@
 import { CSSType, FlexboxLayout, GridLayout, Property, View, booleanConverter } from '@nativescript/core';
+import { iconLabel } from '../common/a11y';
 import { makeIonColorProperty } from '../common/ion-color';
 import { iconRefOf } from '../icon/icon-common';
 import type { IconRef } from '../icon/ionicons';
@@ -161,6 +162,7 @@ export abstract class IonFabButtonBase extends View {
   }
 
   private stopGlassWatch?: () => void;
+  private iconName?: string;
 
   onLoaded(): void {
     super.onLoaded();
@@ -178,6 +180,9 @@ export abstract class IonFabButtonBase extends View {
   refreshIonStyle(): void {
     this.width = this.height = this.diameter;
     this.isEnabled = !this.disabled;
+    // An icon-only button has no text for a screen reader: name it after its icon unless the app named it.
+    const label = iconLabel(this.icon);
+    if (label && (!this.accessibilityLabel || this.accessibilityLabel === this.iconName)) this.accessibilityLabel = this.iconName = label;
     if (this.nativeViewProtected) this.applyNativeStyle();
   }
 

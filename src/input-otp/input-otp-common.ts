@@ -33,6 +33,8 @@ export abstract class IonInputOtpBase extends GridLayout {
     this.field.opacity = 0.02;
     this.field.color = new Color('transparent');
     this.field.on('textChange', () => this.typed());
+    // One text field is the control; the boxes only draw its characters, so screen readers skip them.
+    this.boxRow.accessibilityHidden = true;
     this.addChild(this.field);
   }
 
