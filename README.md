@@ -35,6 +35,9 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-footer` | bottom bar with hairline | elevated bottom bar |
 | `ion-segment-view` / `ion-segment-content` | paging UIScrollView linked to `ion-segment` | snapped HorizontalScrollView linked to `ion-segment` |
 | `ion-split-pane` | start menu inline when wide, overlay when narrow | same |
+| `ion-item-sliding` / `ion-item-options` / `ion-item-option` | item slides over options (pan) | item slides over options (pan) |
+| `ion-reorder-group` / `ion-reorder` | drag handle reorder | drag handle reorder |
+| `ion-virtual-list` (IONative) | recycling `UITableView` (NativeScript ListView) | recycling Android ListView |
 | `ion-content` + `ion-refresher` | `UIScrollView` + `UIRefreshControl` | `ScrollView` in a `SwipeRefreshLayout` |
 | `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
 | `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |

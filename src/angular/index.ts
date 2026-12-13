@@ -1,6 +1,6 @@
-import { Component, Directive, ElementRef, Injectable, Injector, TemplateRef, afterNextRender, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, ElementRef, Injectable, Injector, TemplateRef, afterNextRender, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
 import { Page } from '@nativescript/core';
-import { generateNativeScriptView, registerElement } from '@nativescript/angular';
+import { DetachedLoader, ListViewComponent, TEMPLATED_ITEMS_COMPONENT, generateNativeScriptView, registerElement } from '@nativescript/angular';
 import { ionElements } from '../elements';
 import { modalController, type IonModal, type IonModalOptions, type IonModalResult } from '../modal/modal';
 import { menuController } from '../menu/menu';
@@ -219,7 +219,17 @@ export class IonMenuDirective {
   }
 }
 
-export const IonicNativeModule = [IonModalComponent, IonPopoverComponent, IonToolbarComponent, IonMenuDirective] as const;
+/** `<ion-virtual-list [items]>` with an `<ng-template let-item>`: NativeScript's ListView component on an `IonVirtualList`. */
+@Component({
+  selector: 'ion-virtual-list, IonVirtualList',
+  template: '<DetachedContainer><ng-container #loader></ng-container></DetachedContainer>',
+  imports: [DetachedLoader],
+  providers: [{ provide: TEMPLATED_ITEMS_COMPONENT, useExisting: IonVirtualListComponent }],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class IonVirtualListComponent extends ListViewComponent {}
+
+export const IonicNativeModule = [IonModalComponent, IonPopoverComponent, IonToolbarComponent, IonMenuDirective, IonVirtualListComponent] as const;
 
 /** Ionic Angular's `MenuController`. */
 @Injectable({ providedIn: 'root' })

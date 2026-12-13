@@ -23,6 +23,9 @@ import { IonFooter } from './footer/footer';
 import { IonBreadcrumb, IonBreadcrumbs } from './breadcrumbs/breadcrumbs';
 import { IonSegmentContent, IonSegmentView } from './segment-view/segment-view';
 import { IonSplitPane } from './split-pane/split-pane';
+import { IonItemOption, IonItemOptions, IonItemSliding } from './item-sliding/item-sliding';
+import { IonReorder, IonReorderGroup } from './reorder/reorder';
+import { IonVirtualList } from './virtual-list/virtual-list';
 import { IonRange } from './range/range';
 import { IonRadio, IonRadioGroup } from './radio/radio';
 import { IonSelect, IonSelectOption } from './select/select';
@@ -130,6 +133,18 @@ export const ionElements = {
   'ion-segment-content': IonSegmentContent,
   IonSplitPane,
   'ion-split-pane': IonSplitPane,
+  IonItemSliding,
+  'ion-item-sliding': IonItemSliding,
+  IonItemOptions,
+  'ion-item-options': IonItemOptions,
+  IonItemOption,
+  'ion-item-option': IonItemOption,
+  IonReorder,
+  'ion-reorder': IonReorder,
+  IonReorderGroup,
+  'ion-reorder-group': IonReorderGroup,
+  IonVirtualList,
+  'ion-virtual-list': IonVirtualList,
   IonRange,
   'ion-range': IonRange,
   IonRadio,

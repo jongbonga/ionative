@@ -79,8 +79,7 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
 - Action sheets: the iOS < 26 tap-outside path (a tap recognizer on the dimming view) and the iPad popover anchor are
   written but untested (no such simulator here). With a cancel button, an outside tap reports `cancel`.
 - Toasts on Android: Snackbar allows one action and no swipe outside a CoordinatorLayout; a `false` handler can't keep it.
-- `ion-list`: a StackLayout of items, not a recycling ListView or UITableView, so no swipe actions
-  (`ion-item-sliding`), reorder or virtual scrolling yet. Item sizes come from `ionative.css` (`.ion-item`).
+- `ion-list`: a StackLayout of items (use `ion-virtual-list` for long lists). Item sizes come from `ionative.css` (`.ion-item`).
   `lines="inset"` on Android draws a full-width divider (Material has no inset dividers in lists).
 - `ion-toolbar`: Angular only (it needs the page; `registerIonElements` keeps `ion-header` out of the layout).
   No footer toolbars, `ion-searchbar` in a toolbar, or segment in a toolbar. iOS 26 glass bar buttons keep their
@@ -131,6 +130,18 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
   other). When wide it moves the start `ion-menu` inline (disabled as an overlay) and fires `ionSplitPaneVisible`;
   narrow, the menu goes back to being an overlay. `contentId` is not needed; the menu's width is 28% of the pane
   (270–400). Verified by rotating both devices to landscape.
+- `ion-item-sliding`: UITableView's swipe actions and RecyclerView's ItemTouchHelper only work on their own rows,
+  so the item slides over its `ion-item-options` with a horizontal pan (a UIPanGestureRecognizer that only begins
+  for horizontal drags on iOS; on Android the scroll view is told not to intercept once the drag is horizontal).
+  Tapping an option closes the item; a full swipe of an `expandable` option fires `ionSwipe`. Option `ion-icon`s and
+  Ionic's expanding-option animation aren't drawn.
+- `ion-reorder-group` / `ion-reorder`: rows are dragged by the handle (SF Symbol `line.3.horizontal` on iOS, `≡` on
+  Android) and the others shift aside; `ionItemReorder` / `ionReorderEnd` fire after the drop, with
+  `detail.complete(array)` returning the reordered array (or `complete()` moving the rows itself). No auto-scroll
+  while dragging near the edge of a scroll view, and `ionReorderMove` reports indexes only.
+- `ion-virtual-list`: IONative's name for a recycling list (NativeScript `ListView`: UITableView / Android ListView) in
+  place of Ionic's removed `ion-virtual-scroll`; Angular via `<ng-template let-item>` like `ListView`. Not RecyclerView,
+  and no sticky headers or `ion-item-sliding` rows inside it yet.
 - Android toolbar: system drawables used for icon buttons (e.g. `settings`) are multicolour bitmaps and don't take the
   contrast tint on a colored bar.
 - `ion-content`: no `scrollEvents`/`ionScroll`, `fullscreen` or `scrollToTop()` yet; it stays inside the iOS safe area.
