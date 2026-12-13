@@ -3,10 +3,12 @@ import { HomeComponent } from './home/home.component';
 import { FormsComponent } from './forms/forms.component';
 import { InputsComponent } from './inputs/inputs.component';
 import { OverlaysComponent } from './overlays/overlays.component';
+import { ListsComponent } from './lists/lists.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'forms', component: FormsComponent },
   { path: 'inputs', component: InputsComponent },
   { path: 'overlays', component: OverlaysComponent },
+  { path: 'lists', component: ListsComponent },
 ];

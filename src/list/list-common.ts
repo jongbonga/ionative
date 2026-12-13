@@ -1,0 +1,164 @@
+import { CSSType, Color, ContentView, FlexboxLayout, Label, Property, StackLayout, View, booleanConverter, isIOS } from '@nativescript/core';
+import { makeIonColorProperty } from '../common/ion-color';
+import { resolveIonColor } from '../common/color';
+
+export type IonItemLines = 'full' | 'inset' | 'none';
+
+/** `<IonLabel>`: text that wraps, with Ionic's `color`. */
+@CSSType('IonLabel')
+export class IonLabel extends Label {
+  declare ionColor: string;
+  constructor() {
+    super();
+    this.textWrap = true;
+    this.cssClasses.add('ion-label');
+  }
+  onLoaded(): void {
+    super.onLoaded();
+    this.refreshIonStyle();
+  }
+  refreshIonStyle() {
+    if (this.ionColor) this.style.color = resolveIonColor(this, this.ionColor).base;
+  }
+}
+makeIonColorProperty(IonLabel);
+
+/** `<IonNote>`: secondary text, usually `slot="end"` in an item. */
+@CSSType('IonNote')
+export class IonNote extends IonLabel {
+  constructor() {
+    super();
+    this.textWrap = false;
+    this.cssClasses.add('ion-note');
+  }
+  refreshIonStyle() {
+    super.refreshIonStyle();
+    if (this.ionColor || !this.nativeViewProtected) return;
+    // The platform's secondary text color: iOS secondaryLabel, Material onSurfaceVariant.
+    const M = isIOS ? null : (com.google.android.material as any);
+    this.style.color = isIOS
+      ? Color.fromIosColor(UIColor.secondaryLabelColor)
+      : new Color(M.color.MaterialColors.getColor(this.nativeViewProtected, M.R.attr.colorOnSurfaceVariant, 0xff49454f | 0));
+  }
+}
+
+/**
+ * Shared logic for `<IonList>`: a group of items. `inset` gives the rounded, inset-grouped card on iOS and
+ * an inset card on Android; `lines` sets the separators of every item that doesn't set its own.
+ */
+@CSSType('IonList')
+export abstract class IonListBase extends StackLayout {
+  declare inset: boolean;
+  declare lines: IonItemLines;
+
+  constructor() {
+    super();
+    this.cssClasses.add('ion-list');
+  }
+
+  onLoaded(): void {
+    super.onLoaded();
+    this.refreshIonStyle();
+  }
+
+  refreshIonStyle(): void {
+    this.cssClasses[this.inset ? 'add' : 'delete']('ion-list-inset');
+    this._onCssStateChange();
+    const items = this.getItems();
+    // Like Ionic, the last item of an inset list has no separator.
+    items.forEach((item, i) => item.refreshIonStyle(this.inset && i === items.length - 1));
+    if (this.nativeViewProtected) this.applyNativeStyle();
+  }
+
+  private getItems() {
+    const items: IonItemBase[] = [];
+    this.eachLayoutChild((child) => child instanceof IonItemBase && items.push(child));
+    return items;
+  }
+
+  protected abstract applyNativeStyle(): void;
+}
+new Property<IonListBase, boolean>({ name: 'inset', defaultValue: false, valueConverter: booleanConverter, valueChanged: (t) => t.refreshIonStyle() }).register(IonListBase);
+new Property<IonListBase, IonItemLines>({ name: 'lines', valueChanged: (t) => t.refreshIonStyle() }).register(IonListBase);
+
+const ORDER: Record<string, number> = { start: 0, end: 2 };
+
+/**
+ * Shared logic for `<IonItem>`: a row with `slot="start"` / default / `slot="end"` children,
+ * Ionic's `button`, `detail` (chevron), `lines`, `color` and `disabled`. A flex row, so children are
+ * centered in the item's min-height; the separator is drawn natively under it.
+ */
+@CSSType('IonItem')
+export abstract class IonItemBase extends FlexboxLayout {
+  declare ionColor: string;
+  declare button: boolean;
+  declare detail: boolean | undefined;
+  declare lines: IonItemLines | undefined;
+  declare disabled: boolean;
+  protected chevron?: View;
+  private last = false;
+  // FlexboxLayout ignores min-height, so an empty, zero-width child holds the row open to it.
+  private spacer = new ContentView();
+
+  constructor() {
+    super();
+    this.cssClasses.add('ion-item');
+    this.alignItems = 'center';
+    this.spacer.width = 0;
+    FlexboxLayout.setOrder(this.spacer, 4);
+    this.addChild(this.spacer);
+  }
+
+  // Children are ordered by slot; the default slot takes the free space.
+  _registerLayoutChild(child: View): void {
+    const slot = (child as any).slot as string | undefined;
+    if (child !== this.chevron && child !== this.spacer) {
+      FlexboxLayout.setOrder(child, ORDER[slot!] ?? 1);
+      if (slot) {
+        FlexboxLayout.setFlexShrink(child, 0);
+        child.margin = slot === 'start' ? '0 16 0 0' : '0 0 0 12';
+      } else FlexboxLayout.setFlexGrow(child, 1);
+    }
+    super._registerLayoutChild(child);
+  }
+
+  onLoaded(): void {
+    super.onLoaded();
+    this.refreshIonStyle(this.last);
+  }
+
+  /** The separator to draw: `none` for the last item of an inset list. */
+  get resolvedLines(): IonItemLines {
+    return this.last ? 'none' : (this.lines ?? (this.parent as IonListBase)?.lines ?? 'inset');
+  }
+
+  get showsDetail() {
+    return this.detail ?? (this.button && this.defaultDetail);
+  }
+
+  refreshIonStyle(last = this.last): void {
+    this.last = last;
+    this.spacer.height = this.minHeight;
+    if (this.showsDetail && !this.chevron) {
+      this.chevron = this.createChevron();
+      FlexboxLayout.setOrder(this.chevron, 3);
+      FlexboxLayout.setFlexShrink(this.chevron, 0);
+      this.chevron.marginLeft = 8;
+      this.addChild(this.chevron);
+    }
+    if (this.chevron) this.chevron.visibility = this.showsDetail ? 'visible' : 'collapse';
+    this.opacity = this.disabled ? 0.4 : 1;
+    this.isUserInteractionEnabled = !this.disabled;
+    if (this.nativeViewProtected) this.applyNativeStyle();
+  }
+
+  protected abstract defaultDetail: boolean;
+  protected abstract createChevron(): View;
+  protected abstract applyNativeStyle(): void;
+}
+const refreshItem = (t: IonItemBase) => t.refreshIonStyle();
+for (const name of ['button', 'disabled'] as const)
+  new Property<IonItemBase, boolean>({ name, defaultValue: false, valueConverter: booleanConverter, valueChanged: refreshItem }).register(IonItemBase);
+new Property<IonItemBase, boolean>({ name: 'detail', valueConverter: booleanConverter, valueChanged: refreshItem }).register(IonItemBase);
+new Property<IonItemBase, IonItemLines>({ name: 'lines', valueChanged: refreshItem }).register(IonItemBase);
+makeIonColorProperty(IonItemBase);

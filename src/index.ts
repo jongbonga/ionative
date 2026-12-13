@@ -12,6 +12,8 @@ export type { IonInputType, IonInputFill, IonInputLabelPlacement } from './input
 export { IonSearchbar, IonSearchbarBase } from './searchbar/searchbar';
 export type { IonSearchbarCancelButton } from './searchbar/searchbar';
 export { IonSegment, IonSegmentBase, IonSegmentButton } from './segment/segment';
+export { IonList, IonListBase, IonItem, IonItemBase, IonLabel, IonNote } from './list/list';
+export type { IonItemLines } from './list/list';
 export { modalController, IonModal } from './modal/modal';
 export type { IonModalOptions, IonModalResult } from './modal/modal';
 export { alertController, actionSheetController, toastController } from './overlay/overlay';

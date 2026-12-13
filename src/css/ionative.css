@@ -51,3 +51,31 @@
 .ion-progress-bar {
   height: 4;
 }
+
+/* Lists: Ionic's ios / md item sizes. Override with your own CSS or Tailwind classes. */
+.ion-item {
+  min-height: 56;
+  padding: 0 16;
+}
+.ns-ios .ion-item {
+  min-height: 44;
+}
+.ion-list.ion-list-inset {
+  margin: 0 16;
+  border-radius: 12;
+}
+.ns-ios .ion-list.ion-list-inset {
+  border-radius: 10;
+}
+.ion-note {
+  font-size: 14;
+}
+.ns-ios .ion-note {
+  font-size: 17;
+}
+.ns-ios .ion-label {
+  font-size: 17;
+}
+.ion-label {
+  font-size: 16;
+}

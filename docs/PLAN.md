@@ -50,10 +50,10 @@ Tailwind bridge, Core XML example. Type-checked for both platforms.
 Phase 1 is done (branch `phase1/angular-demo`): the Angular demo runs on both platforms, and `ionative/angular`
 ships `ModalController` and `<ion-modal [isOpen]>`.
 
-**Phase 2: the everyday set.** Done so far: toggle, checkbox, spinner, input, textarea, searchbar, segment, alert / action sheet / toast controllers. `ion-toggle` (UISwitch / MaterialSwitch), `ion-checkbox`, `ion-input` / `ion-textarea`,
+**Phase 2: the everyday set.** Done so far: toggle, checkbox, spinner, input, textarea, searchbar, segment, alert / action sheet / toast controllers, list / item / label / note. `ion-toggle` (UISwitch / MaterialSwitch), `ion-checkbox`, `ion-input` / `ion-textarea`,
 `ion-searchbar` (UISearchBar / SearchView), `ion-segment` (UISegmentedControl / MaterialButtonToggleGroup),
 `ion-spinner`, `ion-alert` and `ion-action-sheet` (UIAlertController / MaterialAlertDialog / BottomSheet),
-`ion-toast` (Snackbar), `ion-list` / `ion-item` on top of ListView.
+`ion-toast` (Snackbar), `ion-list` / `ion-item` / `ion-label` / `ion-note` (inset-grouped cells / Material list items).
 
 **Phase 3: navigation and structure.** `ion-tabs` (UITabBarController / BottomNavigationView), `ion-header` /
 `ion-toolbar` / `ion-title` onto ActionBar, `ion-menu`, `ion-refresher`, `ion-infinite-scroll`, and an Ionic-style router
@@ -78,6 +78,9 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
 - Action sheets: the iOS < 26 tap-outside path (a tap recognizer on the dimming view) and the iPad popover anchor are
   written but untested (no such simulator here). With a cancel button, an outside tap reports `cancel`.
 - Toasts on Android: Snackbar allows one action and no swipe outside a CoordinatorLayout; a `false` handler can't keep it.
+- `ion-list`: a StackLayout of items, not a recycling ListView or UITableView, so no swipe actions
+  (`ion-item-sliding`), reorder or virtual scrolling yet. Item sizes come from `ionative.css` (`.ion-item`).
+  `lines="inset"` on Android draws a full-width divider (Material has no inset dividers in lists).
 - `ion-checkbox` on iOS: UIKit has no checkbox, so it is a UIButton drawing SF Symbols.
 
 ## Open questions

@@ -15,6 +15,7 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-input` / `ion-textarea` | `UITextField` / `UITextView` + labels | Material `TextInputLayout` |
 | `ion-searchbar` | `UISearchBar` (minimal) | androidx `SearchView` on a Material surface |
 | `ion-segment` / `ion-segment-button` | `UISegmentedControl` | `MaterialButtonToggleGroup` |
+| `ion-list` / `ion-item` / `ion-label` / `ion-note` | Inset-grouped table cells | Material list items |
 | `alertController` | `UIAlertController` | `MaterialAlertDialogBuilder` |
 | `actionSheetController` | `UIAlertController` (action sheet) | Material `BottomSheetDialog` |
 | `toastController` | Floating material pill | Material `Snackbar` |
@@ -136,6 +137,9 @@ Toggle and checkbox take their label as child text and fire `ionChange` with `de
   single-line field on iOS. Alerts don't dismiss on a backdrop tap on iOS.
 - Action sheets on iOS: tapping outside runs the `cancel` button when there is one, so the role is `cancel`, not `backdrop`.
 - Toasts on Android (Snackbar): one button, and no swipe to dismiss (Snackbar only swipes inside a CoordinatorLayout).
+- `ion-list` is a plain stack of `ion-item`s, not a recycling `ListView`: fine for settings-style lists; for long
+  data use NativeScript's `ListView` with `ion-item` as the template. `ion-item` takes `slot="start"` / `"end"` children;
+  `button` items show a chevron on iOS (Ionic's ios mode) and need `detail="true"` on Android (md mode).
 - Not yet: `ion-progress-bar` `buffer` / `reversed`, `canDismiss` as a function, icon slots.
 
 Prior art: [rdlauer/nativescript-ionic](https://github.com/rdlauer/nativescript-ionic), an Ionic-inspired CSS theme for NativeScript (archived).

@@ -6,6 +6,7 @@ import { IonSpinner } from './spinner/spinner';
 import { IonInput, IonTextarea } from './input/input';
 import { IonSearchbar } from './searchbar/searchbar';
 import { IonSegment, IonSegmentButton } from './segment/segment';
+import { IonItem, IonLabel, IonList, IonNote } from './list/list';
 
 /**
  * Tag name → view class, for framework registration. Both PascalCase and Ionic's kebab-case
@@ -37,4 +38,12 @@ export const ionElements = {
   'ion-segment': IonSegment,
   IonSegmentButton,
   'ion-segment-button': IonSegmentButton,
+  IonList,
+  'ion-list': IonList,
+  IonItem,
+  'ion-item': IonItem,
+  IonLabel,
+  'ion-label': IonLabel,
+  IonNote,
+  'ion-note': IonNote,
 };

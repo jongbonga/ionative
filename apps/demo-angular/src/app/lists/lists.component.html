@@ -1,0 +1,38 @@
+<ActionBar title="Lists"></ActionBar>
+<ScrollView class="bg-light">
+  <StackLayout class="py-4">
+    <Label [text]="log()" class="text-medium mx-4 mb-4"></Label>
+
+    <Label text="ion-list inset" class="section mx-4"></Label>
+    <ion-list inset="true">
+      <ion-item>
+        <ion-label>Airplane Mode</ion-label>
+        <ion-toggle slot="end"></ion-toggle>
+      </ion-item>
+      <ion-item button="true" (tap)="log.set('Wi-Fi')">
+        <ion-label>Wi-Fi</ion-label>
+        <ion-note slot="end">Home</ion-note>
+      </ion-item>
+      <ion-item button="true" (tap)="log.set('Bluetooth')">
+        <ion-label>Bluetooth</ion-label>
+        <ion-note slot="end">Off</ion-note>
+      </ion-item>
+      <ion-item disabled="true">
+        <ion-label>Disabled item</ion-label>
+      </ion-item>
+    </ion-list>
+
+    <Label text="ion-list (full lines)" class="section mx-4 mt-6"></Label>
+    <ion-list lines="full">
+      @for (p of people; track p.name) {
+        <ion-item button="true" detail="true" (tap)="log.set(p.name)">
+          <ion-label>{{ p.name }}</ion-label>
+          <ion-note slot="end">{{ p.note }}</ion-note>
+        </ion-item>
+      }
+      <ion-item lines="none">
+        <ion-label color="danger">Danger label, no line</ion-label>
+      </ion-item>
+    </ion-list>
+  </StackLayout>
+</ScrollView>
