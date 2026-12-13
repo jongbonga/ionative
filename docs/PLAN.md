@@ -50,7 +50,7 @@ Tailwind bridge, Core XML example. Type-checked for both platforms.
 Phase 1 is done (branch `phase1/angular-demo`): the Angular demo runs on both platforms, and `ionative/angular`
 ships `ModalController` and `<ion-modal [isOpen]>`.
 
-**Phase 2: the everyday set.** Done so far: toggle, checkbox, spinner, input, textarea. `ion-toggle` (UISwitch / MaterialSwitch), `ion-checkbox`, `ion-input` / `ion-textarea`,
+**Phase 2: the everyday set.** Done so far: toggle, checkbox, spinner, input, textarea, searchbar. `ion-toggle` (UISwitch / MaterialSwitch), `ion-checkbox`, `ion-input` / `ion-textarea`,
 `ion-searchbar` (UISearchBar / SearchView), `ion-segment` (UISegmentedControl / MaterialButtonToggleGroup),
 `ion-spinner`, `ion-alert` and `ion-action-sheet` (UIAlertController / MaterialAlertDialog / BottomSheet),
 `ion-toast` (Snackbar), `ion-list` / `ion-item` on top of ListView.
@@ -68,6 +68,8 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
 - `ion-spinner`: native spinners only (no bubbles/dots/crescent shapes); Android `paused` is a still arc.
 - `ion-input` on Android: TextInputLayout has no side label, so `start`/`fixed` float like `floating`. On iOS,
   `floating` doesn't animate; it sits above like `stacked`.
+- `ion-searchbar` on Android: SearchView rather than Material's SearchBar/SearchView pair, which needs a
+  CoordinatorLayout and an app-bar layout. No cancel button.
 - `ion-checkbox` on iOS: UIKit has no checkbox, so it is a UIButton drawing SF Symbols.
 
 ## Open questions

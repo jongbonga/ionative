@@ -3,6 +3,12 @@
   <StackLayout class="p-4 stack">
     <Label [text]="log()" class="text-medium"></Label>
 
+    <Label text="ion-searchbar" class="section"></Label>
+    <ion-searchbar placeholder="Search fruit" showCancelButton="focus" debounce="300"
+      (ionInput)="event('ionInput', $event); query.set($any($event).detail.value)" (ionClear)="event('ionClear', $event)"
+      (ionCancel)="event('ionCancel', $event)" (ionChange)="event('ionChange', $event)"></ion-searchbar>
+    <Label [text]="matches()" class="text-medium" textWrap="true"></Label>
+
     <Label text="ion-input" class="section"></Label>
     <ion-input label="Name" [value]="name()" (ionInput)="name.set($any($event).detail.value); event('ionInput', $event)" (ionChange)="event('ionChange', $event)" clearInput="true"></ion-input>
     <ion-input label="Email" labelPlacement="stacked" type="email" placeholder="you@example.com" fill="outline"
