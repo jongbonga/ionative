@@ -1,0 +1,65 @@
+# IONative: design and plan
+
+## Goal
+
+Write mobile UI the way you write Ionic (same component names, attributes, colors, modal API) and get
+truly native controls: UIKit on iOS, Material Components on Android. Styling and layout stay in CSS with Tailwind.
+
+## Why NativeScript + Tailwind
+
+- NativeScript views *are* the native views, and TypeScript can call UIKit/Android APIs directly, so each
+  Ionic component maps onto the platform control Apple/Google ship (no web view, no bridge to write).
+- NativeScript CSS supports custom properties that inherit down the view tree. Ionic's theming model
+  (`--ion-color-primary`, `.ns-dark` overrides, re-theming a subtree) carries over unchanged.
+- `@nativescript/tailwind` 4.1 supports Tailwind v4. `ionative/src/css/tailwind.css` maps Ionic's palette into
+  Tailwind's theme with `@theme inline`, so `bg-primary` and `<IonButton color="primary">` share one source of truth.
+- Works with NativeScript Core, Angular, Vue, React and Solid. Angular matters most: it's Ionic's largest audience.
+
+What already exists, and how we relate to it:
+
+- `rdlauer/nativescript-ionic`: an Ionic-look CSS theme for NativeScript, archived Sept 2026. Skin only, no native controls.
+- `@nativescript-community/ui-material-*` (7.4, maintained): Material widgets on both platforms. On iOS they use
+  Google's MDC pods (deprecated, Material look on iOS), which is the opposite of Ionic's ios mode. We use Google's
+  Material library directly on Android only, and UIKit on iOS. Their BottomSheet code was the reference for ours.
+- Expo UI (SwiftUI/Compose for React Native) was the alternative foundation considered; an Expo draft is kept in
+  `ionative-expo-draft/` for reference.
+
+## Component API rules
+
+1. **Same names, same attributes as Ionic.** `IonButton` / `ion-button`, `color`, `fill`, `expand`, `size`, `shape`,
+   `disabled`; `IonProgressBar` `value` (0–1), `type`; `modalController.create({ breakpoints, initialBreakpoint, handle, canDismiss })`.
+2. **Mode = platform.** `ios` renders UIKit, `md` renders Material. No `mode` prop: a Material button on iOS would defeat the point.
+3. **Each component extends the closest NativeScript view** (`IonButton extends Button`), so `tap`, `text`, `isEnabled`,
+   accessibility, and every layout/Tailwind class keep working.
+4. **Colors come from CSS variables** read at load time via `style.getCssVariable`, with Ionic 8 defaults as fallback.
+5. **File layout per component:** `x-common.ts` (properties, shared logic), `x.ios.ts`, `x.android.ts`, `x.d.ts`.
+
+## Phases
+
+**Phase 0: proof of concept (this repo).** IonButton, IonProgressBar, modalController (card + sheet), CSS variables,
+Tailwind bridge, Core XML example. Type-checked for both platforms.
+
+**Phase 1: run it and harden it.**
+- Example app in a NativeScript Angular project; run on iOS simulator and Android emulator, fix what breaks.
+- Re-read CSS variables when classes change (dark-mode toggle without reload).
+- `ion-button` icons (`slot="start"`/`"end"` via SF Symbols / Material icons), `ion-progress-bar` `buffer`, `reversed`.
+- Android sheet: more than two breakpoints (`halfExpandedRatio`), survive rotation (move to a DialogFragment).
+- Declarative `<ion-modal [isOpen]>` wrappers for Angular and Vue on top of `modalController`.
+- Visual tests: screenshot each component in both modes.
+
+**Phase 2: the everyday set.** `ion-toggle` (UISwitch / MaterialSwitch), `ion-checkbox`, `ion-input` / `ion-textarea`,
+`ion-searchbar` (UISearchBar / SearchView), `ion-segment` (UISegmentedControl / MaterialButtonToggleGroup),
+`ion-spinner`, `ion-alert` and `ion-action-sheet` (UIAlertController / MaterialAlertDialog / BottomSheet),
+`ion-toast` (Snackbar), `ion-list` / `ion-item` on top of ListView.
+
+**Phase 3: navigation and structure.** `ion-tabs` (UITabBarController / BottomNavigationView), `ion-header` /
+`ion-toolbar` / `ion-title` onto ActionBar, `ion-menu`, `ion-refresher`, `ion-infinite-scroll`, and an Ionic-style router
+adapter for Angular.
+
+**Phase 4: release.** npm package with framework sub-entry points (`ionative/angular`, `ionative/vue`), docs site with
+side-by-side Ionic vs IONative snippets, CI building the example on both platforms.
+
+## Open questions
+
+- Which framework flavor to lead with (Angular recommended, as Ionic's biggest audience).
+- Package name and GitHub location.

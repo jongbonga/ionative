@@ -1,0 +1,39 @@
+/*
+ * Ionic's color variables, with Ionic 8 defaults. Import once in app.css:
+ *   @import 'ionative/src/css/ionative.css';
+ * Override exactly as in an Ionic app's theme/variables.css.
+ * .ns-root is NativeScript's app root, .ns-modal the root of every modal.
+ */
+.ns-root, .ns-modal {
+  --ion-color-primary: #0054e9;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-secondary: #0163aa;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-tertiary: #6030ff;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-success: #2dd55b;
+  --ion-color-success-contrast: #000000;
+  --ion-color-warning: #ffc409;
+  --ion-color-warning-contrast: #000000;
+  --ion-color-danger: #c5000f;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-light: #f4f5f8;
+  --ion-color-light-contrast: #000000;
+  --ion-color-medium: #636469;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-dark: #222428;
+  --ion-color-dark-contrast: #ffffff;
+}
+
+/* NativeScript adds .ns-dark to the root in dark mode. */
+.ns-dark {
+  --ion-color-primary: #4d8dff;
+  --ion-color-light: #222428;
+  --ion-color-light-contrast: #ffffff;
+  --ion-color-dark: #f4f5f8;
+  --ion-color-dark-contrast: #000000;
+}
+
+.ion-progress-bar {
+  height: 4;
+}

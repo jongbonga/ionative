@@ -1,0 +1,28 @@
+/*
+ * Tailwind CSS v4 bridge: exposes Ionic's palette as Tailwind colors, so
+ * `bg-primary`, `text-danger`, `border-medium`... follow the same --ion-color-* variables
+ * that IonButton / IonProgressBar read. Import after tailwindcss in app.css:
+ *   @import 'tailwindcss';
+ *   @import 'ionative/src/css/ionative.css';
+ *   @import 'ionative/src/css/tailwind.css';
+ */
+@theme inline {
+  --color-primary: var(--ion-color-primary);
+  --color-primary-contrast: var(--ion-color-primary-contrast);
+  --color-secondary: var(--ion-color-secondary);
+  --color-secondary-contrast: var(--ion-color-secondary-contrast);
+  --color-tertiary: var(--ion-color-tertiary);
+  --color-tertiary-contrast: var(--ion-color-tertiary-contrast);
+  --color-success: var(--ion-color-success);
+  --color-success-contrast: var(--ion-color-success-contrast);
+  --color-warning: var(--ion-color-warning);
+  --color-warning-contrast: var(--ion-color-warning-contrast);
+  --color-danger: var(--ion-color-danger);
+  --color-danger-contrast: var(--ion-color-danger-contrast);
+  --color-light: var(--ion-color-light);
+  --color-light-contrast: var(--ion-color-light-contrast);
+  --color-medium: var(--ion-color-medium);
+  --color-medium-contrast: var(--ion-color-medium-contrast);
+  --color-dark: var(--ion-color-dark);
+  --color-dark-contrast: var(--ion-color-dark-contrast);
+}

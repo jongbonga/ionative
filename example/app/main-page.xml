@@ -1,0 +1,20 @@
+<Page xmlns="http://schemas.nativescript.org/tns.xsd" xmlns:ion="ionative" navigatingTo="onNavigatingTo" class="bg-light">
+  <ActionBar title="IONative" />
+  <ScrollView>
+    <StackLayout class="p-4 gap-4">
+      <Label text="Native Ionic components" class="text-2xl font-bold text-dark" />
+
+      <ion:IonProgressBar value="{{ progress }}" />
+      <ion:IonProgressBar type="indeterminate" color="success" />
+
+      <ion:IonButton text="Open sheet modal" tap="{{ openSheet }}" />
+      <ion:IonButton text="Open card modal" fill="outline" color="secondary" tap="{{ openCard }}" />
+      <ion:IonButton text="Clear" fill="clear" color="danger" />
+      <ion:IonButton text="Block, round, large" expand="block" shape="round" size="large" color="tertiary" class="mt-2" />
+      <ion:IonButton text="Disabled" disabled="true" />
+
+      <Label text="Tailwind utilities use the same palette:" class="text-medium mt-4" />
+      <Label text="bg-primary text-primary-contrast" class="bg-primary text-primary-contrast p-3 rounded-lg" />
+    </StackLayout>
+  </ScrollView>
+</Page>

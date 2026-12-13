@@ -1,0 +1,24 @@
+{
+  "name": "ionative",
+  "version": "0.1.0",
+  "description": "Ionic's component API (ion-button, ion-progress-bar, ion-modal...) as truly native UIKit and Material views for NativeScript, themed with CSS variables and Tailwind.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": ["src", "platforms"],
+  "keywords": ["nativescript", "ionic", "tailwind", "ui", "native"],
+  "nativescript": {
+    "platforms": { "ios": "9.0.0", "android": "9.0.0" }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.ios.json && tsc -p tsconfig.android.json"
+  },
+  "peerDependencies": {
+    "@nativescript/core": ">=9.0.0"
+  },
+  "devDependencies": {
+    "@nativescript/core": "9.1.4",
+    "@nativescript/types": "9.1.4",
+    "typescript": "~5.9.0"
+  }
+}

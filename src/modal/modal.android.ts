@@ -1,0 +1,78 @@
+import { Application, Screen, Utils } from '@nativescript/core';
+import { IonModal, presentCardModal, type IonModalOptions, type IonModalPlatformHandle } from './modal-common';
+import { materialContext } from '../common/material-context';
+export * from './modal-common';
+
+const Behavior = com.google.android.material.bottomsheet.BottomSheetBehavior;
+
+/**
+ * Android: sheet modals use Material's BottomSheetDialog. Material sheets have two resting heights
+ * (peek and expanded), so the lowest non-zero breakpoint becomes the peek height and the highest
+ * the expanded height. More than two stops are approximated for now (see docs/PLAN.md).
+ */
+function presentSheet(modal: IonModal, onClosed: () => void): IonModalPlatformHandle {
+  const activity = (modal.parent._context ?? Application.android.foregroundActivity) as android.app.Activity;
+  const context = materialContext(activity as unknown as android.content.Context);
+  const { breakpoints = [], initialBreakpoint, handle = true, canDismiss = true } = modal.options;
+  const stops = breakpoints.filter((b) => b > 0).sort((a, b) => a - b);
+  const screenHeight = Utils.layout.toDevicePixels(Screen.mainScreen.heightDIPs);
+  const maxHeight = Math.round(screenHeight * stops[stops.length - 1]);
+  const initial = initialBreakpoint && initialBreakpoint > 0 ? initialBreakpoint : stops[0];
+
+  // Attach the NativeScript view tree as a root, the same way NativeScript's own modals do.
+  const content = modal.content as any;
+  content._setupAsRootView(activity);
+  content.parent = Application.getRootView();
+  content._isAddedToNativeVisualTree = true;
+
+  const container = new android.widget.LinearLayout(context);
+  container.setOrientation(android.widget.LinearLayout.VERTICAL);
+  if (handle) {
+    container.addView(new (com.google.android.material.bottomsheet as any).BottomSheetDragHandleView(context));
+  }
+  container.addView(content.nativeViewProtected, new android.widget.LinearLayout.LayoutParams(-1, -1));
+
+  const dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(context);
+  dialog.setContentView(container, new android.view.ViewGroup.LayoutParams(-1, maxHeight));
+  dialog.setCancelable(canDismiss);
+
+  const behavior = dialog.getBehavior();
+  behavior.setFitToContents(true);
+  behavior.setHideable(canDismiss && breakpoints.includes(0));
+  if (stops.length > 1) {
+    behavior.setPeekHeight(Math.round(screenHeight * stops[0]));
+    behavior.setSkipCollapsed(false);
+    behavior.setState(initial >= stops[stops.length - 1] ? Behavior.STATE_EXPANDED : Behavior.STATE_COLLAPSED);
+  } else {
+    behavior.setSkipCollapsed(true);
+    behavior.setState(Behavior.STATE_EXPANDED);
+  }
+
+  dialog.setOnShowListener(
+    new android.content.DialogInterface.OnShowListener({
+      onShow: () => content.callLoaded(),
+    }),
+  );
+  dialog.setOnDismissListener(
+    new android.content.DialogInterface.OnDismissListener({
+      onDismiss: () => {
+        content.callUnloaded();
+        content._tearDownUI(true);
+        content._isAddedToNativeVisualTree = false;
+        onClosed();
+      },
+    }),
+  );
+  dialog.show();
+  return { close: () => dialog.dismiss() };
+}
+
+function present(modal: IonModal, onClosed: () => void): IonModalPlatformHandle {
+  return modal.isSheet ? presentSheet(modal, onClosed) : presentCardModal(modal, onClosed);
+}
+
+export const modalController = {
+  async create<T = any>(options: IonModalOptions) {
+    return new IonModal<T>(options, present);
+  },
+};

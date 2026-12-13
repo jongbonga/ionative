@@ -1,0 +1,80 @@
+# IONative
+
+Ionic's component API, rendered as **real native views** with **NativeScript**, themed with Ionic's
+`--ion-color-*` CSS variables and **Tailwind CSS v4**.
+
+| Ionic | iOS (ios mode) | Android (md mode) |
+| --- | --- | --- |
+| `ion-button` | `UIButton` + `UIButton.Configuration` | Material `MaterialButton` |
+| `ion-progress-bar` | `UIProgressView` (+ Core Animation for indeterminate) | Material `LinearProgressIndicator` |
+| `ion-modal` (card) | UIKit page sheet | full-screen dialog |
+| `ion-modal` (sheet, `breakpoints`) | `UISheetPresentationController` detents | Material `BottomSheetDialog` |
+
+Ionic's `ios` / `md` modes stop being CSS skins: on iOS you get UIKit, on Android Material.
+
+> Status: proof of concept. Type-checked against `@nativescript/core` 9.1 and the iOS/Android
+> typings; **not yet run on a device or simulator.**
+
+## Install
+
+```bash
+npm install ionative @nativescript/tailwind tailwindcss
+```
+
+`app.css`:
+
+```css
+@import 'tailwindcss';
+@import 'ionative/src/css/ionative.css';   /* --ion-color-* defaults (Ionic 8) */
+@import 'ionative/src/css/tailwind.css';   /* bg-primary, text-danger... from the same variables */
+
+.ns-root { --ion-color-primary: #3880ff; } /* re-theme like Ionic's variables.css */
+```
+
+## Use
+
+Core XML:
+
+```xml
+<Page xmlns:ion="ionative">
+  <StackLayout class="p-4 gap-4">
+    <ion:IonButton text="Save" color="success" fill="outline" expand="block" tap="{{ save }}" />
+    <ion:IonProgressBar value="{{ progress }}" />
+    <ion:IonProgressBar type="indeterminate" color="warning" />
+  </StackLayout>
+</Page>
+```
+
+Angular / Vue / React: register the elements once, then keep Ionic's tag names.
+
+```ts
+import { ionElements } from 'ionative';
+for (const [name, view] of Object.entries(ionElements)) registerElement(name, () => view);
+// <ion-button color="danger" fill="clear" text="Delete" (tap)="remove()"></ion-button>
+```
+
+Modals use Ionic's `modalController` API:
+
+```ts
+import { modalController } from 'ionative';
+
+const modal = await modalController.create({
+  content: () => new MySheetView(),
+  breakpoints: [0, 0.5, 1],
+  initialBreakpoint: 0.5,
+});
+await modal.present();
+const { data, role } = await modal.onDidDismiss();
+```
+
+## Differences from Ionic
+
+- `color` means Ionic's color (`primary`, `danger`, `#ff00aa`). Set text color with CSS or Tailwind (`text-white`).
+- Button label is the `text` attribute (NativeScript buttons don't take child content yet).
+- Android: the library adds `com.google.android.material:material` and wraps its views in a Material 3 theme.
+- Android sheets support two resting heights (lowest and highest non-zero breakpoint).
+- Not yet: `ion-progress-bar` `buffer` / `reversed`, `canDismiss` as a function, icon slots.
+
+Prior art: [rdlauer/nativescript-ionic](https://github.com/rdlauer/nativescript-ionic), an Ionic-inspired CSS theme for NativeScript (archived).
+
+See [docs/PLAN.md](docs/PLAN.md) for the design and roadmap. `example/app` is a NativeScript Core page using every component.

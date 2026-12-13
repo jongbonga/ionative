@@ -1,0 +1,65 @@
+import { Button, CSSType, Property } from '@nativescript/core';
+import { makeIonColorProperty } from '../common/ion-color';
+
+export type IonButtonFill = 'solid' | 'outline' | 'clear' | 'default';
+export type IonButtonExpand = 'block' | 'full' | '';
+export type IonButtonSize = 'small' | 'default' | 'large';
+export type IonButtonShape = 'round' | '';
+
+/**
+ * Shared logic for `<IonButton>`. Extends NativeScript's Button, so `text`, `tap`, `isEnabled`
+ * and every Tailwind/CSS layout class (`m-4`, `w-full`, `text-lg`...) keep working.
+ */
+@CSSType('IonButton')
+export abstract class IonButtonBase extends Button {
+  declare ionColor: string;
+  declare fill: IonButtonFill;
+  declare expand: IonButtonExpand;
+  declare size: IonButtonSize;
+  declare shape: IonButtonShape;
+
+  constructor() {
+    super();
+    this.cssClasses.add('ion-button');
+    this.on('textChange', () => this.refreshIonStyle());
+    this.on('isEnabledChange', () => this.refreshIonStyle());
+  }
+
+  /** Ionic's `disabled` attribute. */
+  get disabled(): boolean {
+    return !this.isEnabled;
+  }
+  set disabled(value: boolean | string) {
+    this.isEnabled = !(value === true || value === 'true' || value === '');
+  }
+
+  get isFilled() {
+    return this.fill === 'solid' || this.fill === 'default';
+  }
+
+  initNativeView(): void {
+    super.initNativeView();
+    this.refreshIonStyle();
+  }
+
+  onLoaded(): void {
+    super.onLoaded();
+    // CSS variables are only known once the view is in the tree.
+    this.refreshIonStyle();
+  }
+
+  refreshIonStyle(): void {
+    this.horizontalAlignment = this.expand ? 'stretch' : this.horizontalAlignment === 'stretch' ? 'left' : this.horizontalAlignment;
+    if (this.nativeViewProtected) this.applyNativeStyle();
+  }
+
+  /** Platform-specific: map fill/size/shape/color onto the native control. */
+  protected abstract applyNativeStyle(): void;
+}
+
+const refresh = (t: IonButtonBase) => t.refreshIonStyle();
+makeIonColorProperty(IonButtonBase);
+new Property<IonButtonBase, IonButtonFill>({ name: 'fill', defaultValue: 'solid', valueChanged: refresh }).register(IonButtonBase);
+new Property<IonButtonBase, IonButtonExpand>({ name: 'expand', defaultValue: '', valueChanged: refresh }).register(IonButtonBase);
+new Property<IonButtonBase, IonButtonSize>({ name: 'size', defaultValue: 'default', valueChanged: refresh }).register(IonButtonBase);
+new Property<IonButtonBase, IonButtonShape>({ name: 'shape', defaultValue: '', valueChanged: refresh }).register(IonButtonBase);
