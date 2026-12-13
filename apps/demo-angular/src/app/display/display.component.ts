@@ -1,4 +1,5 @@
-import { Component, NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA, inject, signal } from '@angular/core';
+import { RouterExtensions } from '@nativescript/angular';
 import { NativeScriptCommonModule } from '@nativescript/angular';
 
 @Component({
@@ -10,4 +11,7 @@ import { NativeScriptCommonModule } from '@nativescript/angular';
 export class DisplayComponent {
   log = signal('Tap a chip');
   loading = signal(true);
+  accordion = signal<string | undefined>('First');
+  tab = signal('first');
+  router = inject(RouterExtensions);
 }

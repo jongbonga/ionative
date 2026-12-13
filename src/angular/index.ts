@@ -189,8 +189,8 @@ export class IonPopoverComponent {
  */
 export function registerIonElements() {
   const bar = /^(ion-header|ion-toolbar|ion-menu|IonHeader|IonToolbar|IonMenu)$/;
-  // Layouts that collect some children instead of laying them out (`<ion-select-option>` in `<ion-select>`).
-  const collects = /^(ion-select|IonSelect)$/;
+  // Views that collect some children instead of laying them out (`<ion-select-option>` in `<ion-select>`, pages in `<ion-segment-view>`).
+  const collects = /^(ion-select|IonSelect|ion-segment-view|IonSegmentView)$/;
   const builder = {
     insertChild: (parent: any, child: any) => parent._addChildFromBuilder(child.nodeName, child),
     removeChild: (parent: any, child: any) => parent._removeView(child),

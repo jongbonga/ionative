@@ -16,6 +16,13 @@ import { IonTab, IonTabBar, IonTabButton, IonTabs } from './tabs/tabs';
 import { IonBadge } from './badge/badge';
 import { IonChip } from './chip/chip';
 import { IonSkeletonText } from './skeleton-text/skeleton-text';
+import { IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle } from './card/card';
+import { IonAvatar, IonThumbnail } from './avatar/avatar';
+import { IonAccordion, IonAccordionGroup } from './accordion/accordion';
+import { IonFooter } from './footer/footer';
+import { IonBreadcrumb, IonBreadcrumbs } from './breadcrumbs/breadcrumbs';
+import { IonSegmentContent, IonSegmentView } from './segment-view/segment-view';
+import { IonSplitPane } from './split-pane/split-pane';
 import { IonRange } from './range/range';
 import { IonRadio, IonRadioGroup } from './radio/radio';
 import { IonSelect, IonSelectOption } from './select/select';
@@ -93,6 +100,36 @@ export const ionElements = {
   'ion-chip': IonChip,
   IonSkeletonText,
   'ion-skeleton-text': IonSkeletonText,
+  IonCard,
+  'ion-card': IonCard,
+  IonCardHeader,
+  'ion-card-header': IonCardHeader,
+  IonCardTitle,
+  'ion-card-title': IonCardTitle,
+  IonCardSubtitle,
+  'ion-card-subtitle': IonCardSubtitle,
+  IonCardContent,
+  'ion-card-content': IonCardContent,
+  IonAvatar,
+  'ion-avatar': IonAvatar,
+  IonThumbnail,
+  'ion-thumbnail': IonThumbnail,
+  IonAccordion,
+  'ion-accordion': IonAccordion,
+  IonAccordionGroup,
+  'ion-accordion-group': IonAccordionGroup,
+  IonFooter,
+  'ion-footer': IonFooter,
+  IonBreadcrumb,
+  'ion-breadcrumb': IonBreadcrumb,
+  IonBreadcrumbs,
+  'ion-breadcrumbs': IonBreadcrumbs,
+  IonSegmentView,
+  'ion-segment-view': IonSegmentView,
+  IonSegmentContent,
+  'ion-segment-content': IonSegmentContent,
+  IonSplitPane,
+  'ion-split-pane': IonSplitPane,
   IonRange,
   'ion-range': IonRange,
   IonRadio,

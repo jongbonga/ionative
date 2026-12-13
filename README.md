@@ -28,6 +28,13 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-input-otp` | boxes over a one-time-code `UITextField` | boxes over an SMS-OTP autofill field |
 | `ion-chip` | capsule row (Ionic styling; no native chip hosts children) | capsule row (Ionic md styling) |
 | `ion-skeleton-text` | rounded bar, pulsing when `animated` | rounded bar, pulsing when `animated` |
+| `ion-card` (+ header, title, subtitle, content) | rounded surface with shadow (Ionic ios) | elevated card (Ionic md) |
+| `ion-avatar` / `ion-thumbnail` | 48pt circle / square clip | 48dp circle / square clip |
+| `ion-accordion` / `ion-accordion-group` | expanding rows, item chevron toggles | expanding rows, item chevron toggles |
+| `ion-breadcrumbs` / `ion-breadcrumb` | `›` trail with `maxItems` collapse | `/` trail with `maxItems` collapse |
+| `ion-footer` | bottom bar with hairline | elevated bottom bar |
+| `ion-segment-view` / `ion-segment-content` | paging UIScrollView linked to `ion-segment` | snapped HorizontalScrollView linked to `ion-segment` |
+| `ion-split-pane` | start menu inline when wide, overlay when narrow | same |
 | `ion-content` + `ion-refresher` | `UIScrollView` + `UIRefreshControl` | `ScrollView` in a `SwipeRefreshLayout` |
 | `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
 | `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |

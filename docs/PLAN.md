@@ -86,7 +86,7 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
   No footer toolbars, `ion-searchbar` in a toolbar, or segment in a toolbar. iOS 26 glass bar buttons keep their
   own text color on a colored bar. Android: buttons in `slot="start"` move to the end; `ion-back-button`
   `defaultHref`/`text` are ignored.
-- `ion-menu`: no edge-swipe to open, no `type="push"|"reveal"` (always overlay), no split pane. iOS has no native
+- `ion-menu`: no edge-swipe to open, no `type="push"|"reveal"` (always overlay). iOS has no native
   drawer, so the panel and scrim are drawn by IONative. An `ion-header` inside the menu would take over the page's
   navigation bar, so put a plain title in the menu for now. The menu stays registered until its Angular page is destroyed.
   On a pushed iOS page the native back button stays beside the menu button. `side="end"` and `menuController.enable()`
@@ -118,6 +118,19 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
 - `ion-chip` / `ion-skeleton-text`: styled NativeScript views on both platforms. Material's `Chip` holds only text and
   one icon, and UIKit has none, so a chip is a row that hosts `ion-label` / `ion-icon` / `ion-avatar` like Ionic's.
   `animated` skeletons pulse opacity rather than Ionic's sliding shimmer.
+- `ion-card` / `ion-avatar` / `ion-thumbnail` / `ion-accordion` / `ion-breadcrumbs` / `ion-footer`: neither platform has
+  these controls, so they are styled NativeScript views with Ionic's ios / md metrics. Card margins are set in code, so a
+  Tailwind `m-*` class doesn't override them yet. The accordion chevron is the header item's detail chevron turned to
+  point down/up; content fades in rather than Ionic's height animation; no `toggleIcon`/`toggleIconSlot`, no `readonly`.
+  `ion-footer` lays its children in a start / middle / end row: an `ion-toolbar` inside it isn't supported (an
+  `ion-toolbar` becomes the page's navigation bar), and it has no `translucent` blur on iOS.
+- `ion-segment-view`: a horizontal paging scroll view (UIScrollView paging on iOS, snapped HorizontalScrollView on
+  Android); `swipeGesture` and `disabled` aren't supported. A swipe selects the segment button whose `contentId`
+  matches; selecting a button scrolls to its content.
+- `ion-split-pane`: a two-column layout (no `UISplitViewController`, which can't host NativeScript pages next to each
+  other). When wide it moves the start `ion-menu` inline (disabled as an overlay) and fires `ionSplitPaneVisible`;
+  narrow, the menu goes back to being an overlay. `contentId` is not needed; the menu's width is 28% of the pane
+  (270–400). Verified by rotating both devices to landscape.
 - Android toolbar: system drawables used for icon buttons (e.g. `settings`) are multicolour bitmaps and don't take the
   contrast tint on a colored bar.
 - `ion-content`: no `scrollEvents`/`ionScroll`, `fullscreen` or `scrollToTop()` yet; it stays inside the iOS safe area.

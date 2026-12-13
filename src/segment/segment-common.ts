@@ -5,11 +5,13 @@ import { makeIonColorProperty } from '../common/ion-color';
 @CSSType('IonSegmentButton')
 export class IonSegmentButton extends View {
   declare value: string;
+  /** Ionic 8: the id of the `<IonSegmentContent>` this button shows in an `<IonSegmentView>`. */
+  declare contentId?: string;
   declare text: string;
   declare disabled: boolean;
 }
 const rebuildParent = (b: IonSegmentButton) => (b.parent as IonSegmentBase)?.rebuild?.();
-for (const name of ['value', 'text'] as const) new Property<IonSegmentButton, string>({ name, valueChanged: rebuildParent }).register(IonSegmentButton);
+for (const name of ['value', 'text', 'contentId'] as const) new Property<IonSegmentButton, string>({ name, valueChanged: rebuildParent }).register(IonSegmentButton);
 new Property<IonSegmentButton, boolean>({ name: 'disabled', defaultValue: false, valueConverter: booleanConverter, valueChanged: rebuildParent }).register(IonSegmentButton);
 
 /**
@@ -22,10 +24,31 @@ export abstract class IonSegmentBase extends View {
   declare value: string;
   declare disabled: boolean;
   readonly buttons: IonSegmentButton[] = [];
+  private static live = new Set<IonSegmentBase>();
+  /** Set by `IonSegmentView` (kept out of this file so segments without views don't load it). */
+  static showContent?: (from: View, id: string) => void;
 
   constructor() {
     super();
     this.cssClasses.add('ion-segment');
+  }
+
+  onLoaded() {
+    super.onLoaded();
+    IonSegmentBase.live.add(this);
+  }
+
+  onUnloaded() {
+    IonSegmentBase.live.delete(this);
+    super.onUnloaded();
+  }
+
+  /** A segment view was swiped to the content with this id: select the button that points at it. */
+  static contentShown(id: string) {
+    for (const segment of IonSegmentBase.live) {
+      const index = segment.buttons.findIndex((b) => b.contentId === id);
+      if (index >= 0) segment.userSelected(index);
+    }
   }
 
   _addChildFromBuilder(_name: string, child: unknown): void {
@@ -68,11 +91,23 @@ export abstract class IonSegmentBase extends View {
     this.notify({ eventName: 'ionChange', object: this, value, detail: { value } });
   }
 
+  /** Shows the selected button's `contentId` in its `<IonSegmentView>`. */
+  showContent() {
+    const id = this.buttons[this.selectedIndex]?.contentId;
+    if (id) IonSegmentBase.showContent?.(this, id);
+  }
+
   protected abstract buildNative(): void;
   protected abstract syncSelection(): void;
   protected abstract applyNativeStyle(): void;
 }
 
-new Property<IonSegmentBase, string>({ name: 'value', valueChanged: (t) => t.nativeViewProtected && (t as any).syncSelection() }).register(IonSegmentBase);
+new Property<IonSegmentBase, string>({
+  name: 'value',
+  valueChanged: (t) => {
+    if (t.nativeViewProtected) (t as any).syncSelection();
+    t.showContent();
+  },
+}).register(IonSegmentBase);
 new Property<IonSegmentBase, boolean>({ name: 'disabled', defaultValue: false, valueConverter: booleanConverter, valueChanged: (t) => t.rebuild() }).register(IonSegmentBase);
 makeIonColorProperty(IonSegmentBase);

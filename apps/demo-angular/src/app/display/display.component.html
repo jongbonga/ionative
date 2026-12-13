@@ -1,5 +1,6 @@
 <ActionBar title="Display"></ActionBar>
-<ScrollView class="bg-light">
+<GridLayout rows="*, auto">
+<ScrollView row="0" class="bg-light">
   <StackLayout class="p-4">
     <Label [text]="log()" class="text-medium"></Label>
 
@@ -23,5 +24,75 @@
       <Label text="Loaded title" class="text-lg font-bold"></Label>
       <Label text="The content replaced the animated skeleton placeholders." textWrap="true"></Label>
     }
+
+    <Label text="ion-breadcrumbs" class="section"></Label>
+    <ion-breadcrumbs (ionCollapsedClick)="log.set('ionCollapsedClick')">
+      <ion-breadcrumb (tap)="log.set('Home')">Home</ion-breadcrumb>
+      <ion-breadcrumb (tap)="log.set('Electronics')">Electronics</ion-breadcrumb>
+      <ion-breadcrumb>Cameras</ion-breadcrumb>
+    </ion-breadcrumbs>
+    <ion-breadcrumbs color="primary" maxItems="3" (ionCollapsedClick)="log.set('ionCollapsedClick')">
+      <ion-breadcrumb>Home</ion-breadcrumb>
+      <ion-breadcrumb>Electronics</ion-breadcrumb>
+      <ion-breadcrumb>Photography</ion-breadcrumb>
+      <ion-breadcrumb>Cameras</ion-breadcrumb>
+      <ion-breadcrumb>Film</ion-breadcrumb>
+    </ion-breadcrumbs>
+
+    <Label text="ion-card" class="section"></Label>
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>Card subtitle</ion-card-subtitle>
+        <ion-card-title>Card title</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <Label text="Here's a small text description for the card content. Nothing more, nothing less." textWrap="true"></Label>
+      </ion-card-content>
+    </ion-card>
+    <ion-card color="primary">
+      <ion-card-header><ion-card-title>Colored card</ion-card-title></ion-card-header>
+      <ion-card-content><Label text="color=&quot;primary&quot;" textWrap="true"></Label></ion-card-content>
+    </ion-card>
+
+    <Label text="ion-avatar / ion-thumbnail" class="section"></Label>
+    <ion-list inset="true" class="m-0">
+      <ion-item>
+        <ion-avatar slot="start"><Label text="JD" class="bg-primary text-primary-contrast text-center font-bold"></Label></ion-avatar>
+        <ion-label>Avatar item</ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-thumbnail slot="start"><Label text="IMG" class="bg-tertiary text-tertiary-contrast text-center text-xs"></Label></ion-thumbnail>
+        <ion-label>Thumbnail item</ion-label>
+      </ion-item>
+    </ion-list>
+
+    <Label text="ion-accordion-group" class="section"></Label>
+    <ion-accordion-group [value]="accordion()" expand="inset" (ionChange)="accordion.set($any($event).detail.value); log.set('accordion: ' + $any($event).detail.value)" class="m-0">
+      @for (a of ['First', 'Second', 'Third']; track a) {
+        <ion-accordion [value]="a">
+          <ion-item slot="header"><ion-label>{{ a }} accordion</ion-label></ion-item>
+          <StackLayout slot="content" class="p-4 bg-white">
+            <Label [text]="a + ' content'" textWrap="true"></Label>
+          </StackLayout>
+        </ion-accordion>
+      }
+    </ion-accordion-group>
+
+    <Label text="ion-segment + ion-segment-view" class="section"></Label>
+    <ion-segment [value]="tab()" (ionChange)="tab.set($any($event).detail.value)">
+      <ion-segment-button value="first" contentId="first" text="First"></ion-segment-button>
+      <ion-segment-button value="second" contentId="second" text="Second"></ion-segment-button>
+      <ion-segment-button value="third" contentId="third" text="Third"></ion-segment-button>
+    </ion-segment>
+    <ion-segment-view height="120" class="mt-2">
+      <ion-segment-content id="first" class="bg-primary p-4"><Label text="First — swipe me" class="text-primary-contrast"></Label></ion-segment-content>
+      <ion-segment-content id="second" class="bg-secondary p-4"><Label text="Second" class="text-secondary-contrast"></Label></ion-segment-content>
+      <ion-segment-content id="third" class="bg-tertiary p-4"><Label text="Third" class="text-tertiary-contrast"></Label></ion-segment-content>
+    </ion-segment-view>
   </StackLayout>
 </ScrollView>
+<ion-footer row="1">
+  <Label slot="start" [text]="'Segment: ' + tab()"></Label>
+  <ion-button slot="end" text="Split pane" fill="clear" (tap)="router.navigate(['/split'])"></ion-button>
+</ion-footer>
+</GridLayout>
