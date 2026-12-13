@@ -1,4 +1,4 @@
-import { Frame, type View } from '@nativescript/core';
+import { Application, type View } from '@nativescript/core';
 
 /** Options mirror Ionic's `modalController.create()`. */
 export interface IonModalOptions {
@@ -16,7 +16,7 @@ export interface IonModalOptions {
   canDismiss?: boolean;
   /** Available to the content as `bindingContext`, like `componentProps`. */
   componentProps?: any;
-  /** View to present from. Defaults to the current page. */
+  /** View to present from. Defaults to the app's root view, which is always attached (a framework's current page may not be). */
   presentingElement?: View;
 }
 
@@ -50,9 +50,7 @@ export class IonModal<T = any> {
   }
 
   get parent(): View {
-    const parent = this.options.presentingElement ?? Frame.topmost()?.currentPage;
-    if (!parent) throw new Error('IonModal: no page to present from. Pass presentingElement.');
-    return parent;
+    return this.options.presentingElement ?? Application.getRootView();
   }
 
   async present(): Promise<void> {
@@ -80,7 +78,7 @@ export function presentCardModal(modal: IonModal, onClosed: () => void, ios?: { 
     fullscreen: !ios,
     animated: true,
     ios,
-    android: { cancelable: modal.options.canDismiss !== false },
+    cancelable: modal.options.canDismiss !== false,
   });
   return { close: () => modal.content.closeModal() };
 }

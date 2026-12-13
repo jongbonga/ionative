@@ -34,6 +34,11 @@
   --ion-color-dark-contrast: #000000;
 }
 
+/* MaterialButton's own padding is lost to CSS resets such as Tailwind's preflight (* { padding: 0 }). */
+.ns-android IonButton {
+  padding: 0 16;
+}
+
 .ion-progress-bar {
   height: 4;
 }

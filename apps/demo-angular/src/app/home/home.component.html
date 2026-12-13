@@ -1,0 +1,26 @@
+<ActionBar title="IONative"></ActionBar>
+<ScrollView class="bg-light">
+  <StackLayout class="p-4 gap-4">
+    <Label text="Native Ionic components" class="text-2xl font-bold text-dark"></Label>
+
+    <ion-progress-bar [value]="progress()"></ion-progress-bar>
+    <ion-progress-bar type="indeterminate" color="success"></ion-progress-bar>
+
+    <ion-button text="Open sheet modal" (tap)="openSheet()"></ion-button>
+    <ion-button text="Open card modal" fill="outline" color="secondary" (tap)="openCard()"></ion-button>
+    <ion-button text="Clear" fill="clear" color="danger"></ion-button>
+    <ion-button text="Block, round, large" expand="block" shape="round" size="large" color="tertiary" class="mt-2"></ion-button>
+    <ion-button text="Disabled" disabled="true"></ion-button>
+
+    <Label text="Tailwind utilities use the same palette:" class="text-medium mt-4"></Label>
+    <Label text="bg-primary text-primary-contrast" class="bg-primary text-primary-contrast p-3 rounded-lg"></Label>
+  </StackLayout>
+</ScrollView>
+
+<ng-template #sheet>
+  <StackLayout class="p-6 gap-3">
+    <Label text="Native sheet" class="text-xl font-bold"></Label>
+    <Label text="UISheetPresentationController on iOS, BottomSheetDialog on Android." textWrap="true" class="text-medium"></Label>
+    <ion-button text="Close" expand="block" (tap)="close()"></ion-button>
+  </StackLayout>
+</ng-template>

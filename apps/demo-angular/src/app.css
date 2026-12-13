@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@import 'ionative/src/css/ionative.css';
+@import 'ionative/src/css/tailwind.css';
+
+/* Re-theme exactly like Ionic's variables.css. */
+/* .ns-modal too: iOS modals are separate roots and don't inherit from .ns-root. */
+.ns-root, .ns-modal {
+  --ion-color-primary: #3880ff;
+}

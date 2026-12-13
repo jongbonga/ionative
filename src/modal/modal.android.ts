@@ -68,7 +68,10 @@ function presentSheet(modal: IonModal, onClosed: () => void): IonModalPlatformHa
 }
 
 function present(modal: IonModal, onClosed: () => void): IonModalPlatformHandle {
-  return modal.isSheet ? presentSheet(modal, onClosed) : presentCardModal(modal, onClosed);
+  if (modal.isSheet) return presentSheet(modal, onClosed);
+  // Full-screen dialogs are edge-to-edge: keep the content clear of the status and navigation bars.
+  (modal.content as any).androidOverflowEdge = 'none';
+  return presentCardModal(modal, onClosed);
 }
 
 export const modalController = {
