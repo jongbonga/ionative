@@ -1,4 +1,4 @@
-import { ContentView, CoreTypes, Frame, GridLayout } from '@nativescript/core';
+import { Application, ContentView, CoreTypes, GridLayout } from '@nativescript/core';
 import { IonMenuBase } from './menu-common';
 export * from './menu-common';
 
@@ -34,7 +34,8 @@ export class IonMenu extends IonMenuBase {
       if (!this.style.backgroundColor) this.nativeViewProtected.backgroundColor = UIColor.systemBackgroundColor;
       animate(true).then(opened);
     });
-    Frame.topmost().currentPage.showModal(host, {
+    // From the root view: the topmost page's controller can be detached right after a navigation.
+    Application.getRootView().showModal(host, {
       animated: false,
       ios: { presentationStyle: UIModalPresentationStyle.OverFullScreen },
       closeCallback: () => {

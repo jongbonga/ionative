@@ -33,7 +33,22 @@ export class NavigationComponent {
     this.router.navigate(['/lists']);
   }
 
-  openMenu() {
-    this.menu.open();
+  menuEnabled = signal(true);
+  barColor = signal('');
+  badge = signal(3);
+
+  openMenu(menu?: string) {
+    this.menu.open(menu);
+  }
+
+  async toggleMenuEnabled() {
+    this.menuEnabled.update((e) => !e);
+    await this.menu.enable(this.menuEnabled(), 'start');
+    this.log('enable ' + this.menuEnabled());
+  }
+
+  cycleBarColor() {
+    const colors = ['', 'primary', 'dark'];
+    this.barColor.set(colors[(colors.indexOf(this.barColor()) + 1) % colors.length]);
   }
 }

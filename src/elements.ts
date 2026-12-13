@@ -13,6 +13,7 @@ import { IonFab, IonFabButton } from './fab/fab';
 import { IonBackButton, IonButtons, IonHeader, IonMenuButton, IonTitle, IonToolbar } from './toolbar/toolbar';
 import { IonMenu, IonMenuToggle } from './menu/menu';
 import { IonTab, IonTabBar, IonTabButton, IonTabs } from './tabs/tabs';
+import { IonBadge } from './badge/badge';
 
 /**
  * Tag name → view class, for framework registration. Both PascalCase and Ionic's kebab-case
@@ -78,6 +79,8 @@ export const ionElements = {
   'ion-menu-button': IonMenuButton,
   IonMenu,
   'ion-menu': IonMenu,
+  IonBadge,
+  'ion-badge': IonBadge,
   IonMenuToggle,
   'ion-menu-toggle': IonMenuToggle,
   IonTabs,

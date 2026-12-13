@@ -1,5 +1,6 @@
 import { Component, NO_ERRORS_SCHEMA, OnDestroy, TemplateRef, inject, signal, viewChild } from '@angular/core';
 import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
+import { File, knownFolders } from '@nativescript/core';
 import { IonicNativeModule, ModalController } from 'ionative/angular';
 import { ProfileModalComponent } from './profile-modal.component';
 
@@ -17,6 +18,15 @@ export class HomeComponent implements OnDestroy {
   progress = signal(0);
   declarativeOpen = signal(false);
   private timer = setInterval(() => this.progress.update((p) => (p >= 1 ? 0 : +(p + 0.05).toFixed(2))), 300);
+
+  constructor() {
+    // Screenshot helper: a `start-route.txt` in the app's documents folder (written by adb / simctl) opens that page on launch.
+    const start = knownFolders.documents().getFile('start-route.txt');
+    if (File.exists(start.path)) {
+      const route = start.readTextSync().trim();
+      if (route) setTimeout(() => this.router.navigate(['/' + route], { animated: false }));
+    }
+  }
 
   openSheet = () => this.open({ breakpoints: [0, 0.5, 1], initialBreakpoint: 0.5 });
   openCard = () => this.open({});

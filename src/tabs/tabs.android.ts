@@ -5,6 +5,7 @@ export * from './tabs-common';
 
 /** Android: Material's BottomNavigationView (up to five items), with system or app drawables. */
 export class IonTabBar extends IonTabBarBase {
+  private defaults?: { background: android.graphics.drawable.Drawable; icon: android.content.res.ColorStateList; text: android.content.res.ColorStateList };
   createNativeView() {
     const nav = new com.google.android.material.bottomnavigation.BottomNavigationView(materialContext(this._context));
     nav.setLabelVisibilityMode(com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_LABELED);
@@ -36,6 +37,11 @@ export class IonTabBar extends IonTabBarBase {
       const item = menu.add(0, i, i, button.text);
       if (id) item.setIcon(id);
       item.setEnabled(!button.disabled);
+      if (button.badge?.text) {
+        const badge = nav.getOrCreateBadge(i);
+        (badge as any).setText(button.badge.text);
+        badge.setBackgroundColor(resolveIonColor(button.badge, button.badge.ionColor, 'danger').base.android);
+      } else nav.removeBadge(i);
     });
     this.refreshIonStyle();
     this.applySelection();
@@ -49,7 +55,14 @@ export class IonTabBar extends IonTabBarBase {
 
   refreshIonStyle() {
     const nav = this.nativeViewProtected as com.google.android.material.bottomnavigation.BottomNavigationView;
-    if (!nav || !this.ionColor) return;
+    if (!nav) return;
+    this.defaults ??= { background: nav.getBackground(), icon: nav.getItemIconTintList(), text: nav.getItemTextColor() };
+    if (!this.ionColor) {
+      nav.setBackground(this.defaults.background);
+      nav.setItemIconTintList(this.defaults.icon);
+      nav.setItemTextColor(this.defaults.text);
+      return;
+    }
     const { base, contrast } = resolveIonColor(this, this.ionColor);
     nav.setBackgroundColor(base.android);
     const states = Array.create('[I', 2);

@@ -19,6 +19,7 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-header` / `ion-toolbar` / `ion-title` / `ion-buttons` | `UINavigationBar` + bar button items | Material `Toolbar` + menu items |
 | `ion-menu` / `ion-menu-button` / `ion-menu-toggle` | slide-in panel over the window | Material `SideSheetDialog` |
 | `ion-tabs` / `ion-tab` / `ion-tab-bar` / `ion-tab-button` | `UITabBar` | Material `BottomNavigationView` |
+| `ion-badge` | capsule label (native tab badge inside `ion-tab-button`) | capsule label (Material `BadgeDrawable` in tabs) |
 | `ion-content` + `ion-refresher` | `UIScrollView` + `UIRefreshControl` | `ScrollView` in a `SwipeRefreshLayout` |
 | `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
 | `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |

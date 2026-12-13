@@ -34,6 +34,10 @@ export class IonTabBar extends IonTabBarBase {
     this.buttons.forEach((button, i) => {
       const item = UITabBarItem.alloc().initWithTitleImageTag(button.text, UIImage.systemImageNamed(button.symbol[0]), i);
       item.enabled = !button.disabled;
+      if (button.badge?.text) {
+        item.badgeValue = button.badge.text;
+        if (button.badge.ionColor) item.badgeColor = resolveIonColor(button.badge, button.badge.ionColor).base.ios;
+      }
       items.addObject(item);
     });
     bar.setItemsAnimated(items, false);
@@ -51,8 +55,34 @@ export class IonTabBar extends IonTabBarBase {
     const bar = this.nativeViewProtected as UITabBar;
     if (!bar) return;
     const color = this.ionColor ? resolveIonColor(this, this.ionColor) : undefined;
-    bar.barTintColor = color?.base.ios ?? null;
     bar.tintColor = color ? color.contrast.ios : resolveIonColor(this, 'primary').base.ios;
     bar.unselectedItemTintColor = color?.contrast.ios.colorWithAlphaComponent(0.7) ?? null;
+    // An appearance, so the color also paints the iOS 26 floating glass bar.
+    const appearance = UITabBarAppearance.new();
+    if (color) {
+      appearance.configureWithOpaqueBackground();
+      appearance.backgroundColor = color.base.ios;
+      for (const layout of [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance]) {
+        for (const [state, c] of [[layout.normal, bar.unselectedItemTintColor], [layout.selected, color.contrast.ios]] as const) {
+          state.iconColor = c;
+          state.titleTextAttributes = NSDictionary.dictionaryWithObjectForKey(c, NSForegroundColorAttributeName) as any;
+        }
+      }
+    } else appearance.configureWithDefaultBackground();
+    // iOS 26 draws a floating glass capsule that ignores the appearance background: paint the bar's own view.
+    bar.backgroundColor = color?.base.ios ?? null;
+    bar.standardAppearance = appearance;
+    bar.scrollEdgeAppearance = appearance;
+    // The appearance's badge color would override each item's: give colored badges their own appearance.
+    this.buttons.forEach((button, i) => {
+      if (!button.badge?.ionColor || i >= bar.items.count) return;
+      const own = appearance.copy() as UITabBarAppearance;
+      const badge = resolveIonColor(button.badge, button.badge.ionColor).base.ios;
+      for (const layout of [own.stackedLayoutAppearance, own.inlineLayoutAppearance, own.compactInlineLayoutAppearance]) {
+        layout.normal.badgeBackgroundColor = badge;
+        layout.selected.badgeBackgroundColor = badge;
+      }
+      bar.items.objectAtIndex(i).standardAppearance = own;
+    });
   }
 }

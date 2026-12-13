@@ -20,6 +20,7 @@ export { IonFab, IonFabButton, IonFabButtonBase } from './fab/fab';
 export { IonHeader, IonToolbar, IonToolbarBase, IonTitle, IonButtons, IonBackButton, IonMenuButton } from './toolbar/toolbar';
 export { IonMenu, IonMenuBase, IonMenuToggle, menuController } from './menu/menu';
 export { IonTabs, IonTab, IonTabBar, IonTabBarBase, IonTabButton } from './tabs/tabs';
+export { IonBadge } from './badge/badge';
 export { modalController, IonModal } from './modal/modal';
 export type { IonModalOptions, IonModalResult } from './modal/modal';
 export { alertController, actionSheetController, toastController } from './overlay/overlay';

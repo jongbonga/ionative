@@ -25,11 +25,23 @@
     </ion-menu-toggle>
   </ion-list>
 </ion-menu>
+<ion-menu side="end" menuId="end" (ionDidOpen)="log('end ionDidOpen')">
+  <Label text="End menu" class="text-xl font-bold mx-4 mt-4 mb-2"></Label>
+  <ion-list>
+    <ion-menu-toggle menu="end">
+      <ion-item button="true" (tap)="select('From end menu')"><ion-label>Close end menu</ion-label></ion-item>
+    </ion-menu-toggle>
+  </ion-list>
+</ion-menu>
 <ion-tabs class="bg-light" (ionTabsDidChange)="log('tab ' + $event.tab)">
   <ion-tab tab="home">
     <StackLayout class="p-4">
       <Label [text]="'Menu page: ' + title()" class="text-lg mb-2"></Label>
       <ion-button text="menuController.open()" fill="outline" (tap)="openMenu()"></ion-button>
+      <ion-button text="open('end')" fill="outline" (tap)="openMenu('end')"></ion-button>
+      <ion-button [text]="'enable(' + !menuEnabled() + ')'" fill="outline" (tap)="toggleMenuEnabled()"></ion-button>
+      <ion-button [text]="'Tab bar color: ' + (barColor() || 'none')" fill="outline" (tap)="cycleBarColor()"></ion-button>
+      <ion-button text="Badge +1" fill="outline" (tap)="badge.set(badge() + 1)"></ion-button>
       <Label [text]="events().join(' → ')" textWrap="true" class="text-medium mt-4"></Label>
     </StackLayout>
   </ion-tab>
@@ -39,9 +51,9 @@
   <ion-tab tab="profile">
     <StackLayout class="p-4"><Label text="Profile tab" class="text-lg"></Label></StackLayout>
   </ion-tab>
-  <ion-tab-bar slot="bottom">
+  <ion-tab-bar slot="bottom" [color]="barColor()">
     <ion-tab-button tab="home"><ion-icon name="home"></ion-icon><ion-label>Home</ion-label></ion-tab-button>
-    <ion-tab-button tab="calendar"><ion-icon name="calendar"></ion-icon><ion-label>Calendar</ion-label></ion-tab-button>
-    <ion-tab-button tab="profile"><ion-icon name="person"></ion-icon><ion-label>Profile</ion-label></ion-tab-button>
+    <ion-tab-button tab="calendar"><ion-icon name="calendar"></ion-icon><ion-label>Calendar</ion-label><ion-badge color="danger">{{ badge() }}</ion-badge></ion-tab-button>
+    <ion-tab-button tab="profile" disabled="true"><ion-icon name="person"></ion-icon><ion-label>Profile</ion-label></ion-tab-button>
   </ion-tab-bar>
 </ion-tabs>

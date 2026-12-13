@@ -87,9 +87,11 @@ export abstract class IonMenuBase extends StackLayout {
 export const disabledProperty = new Property<IonMenuBase, boolean>({ name: 'disabled', defaultValue: false, valueConverter: booleanConverter });
 disabledProperty.register(IonMenuBase);
 
-/** The most recently created enabled menu, or the one whose `menuId` or `side` matches, as in Ionic. */
+/** The menu whose `menuId` or `side` matches, else (as in Ionic) the enabled start menu, else any enabled one. */
 function find(menu?: string) {
-  return menus.filter((m) => !m.disabled && (!menu || m.menuId === menu || m.side === menu)).at(-1);
+  const enabled = menus.filter((m) => !m.disabled);
+  if (menu) return enabled.filter((m) => m.menuId === menu || m.side === menu).at(-1);
+  return enabled.filter((m) => m.side === 'start').at(-1) ?? enabled.at(-1);
 }
 
 /** Ionic's `menuController`. */

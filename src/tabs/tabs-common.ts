@@ -1,6 +1,7 @@
 import { CSSType, GridLayout, Image, Label, Property, View, booleanConverter } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
 import { ICONS } from '../overlay/overlay-common';
+import { IonBadge } from '../badge/badge';
 
 /** `<IonTab tab="home">`: one tab's content inside `<IonTabs>`, shown while selected. */
 @CSSType('IonTab')
@@ -16,6 +17,8 @@ export class IonTabButton extends View {
   declare disabled: boolean;
   bar?: IonTabBarBase;
   private label?: Label;
+  /** An `<IonBadge>` child, shown as the native tab badge. */
+  badge?: IonBadge;
   private sync = () => this.bar?.refreshItems();
 
   get text() {
@@ -27,10 +30,13 @@ export class IonTabButton extends View {
   }
 
   _addChildFromBuilder(_name: string, value: any): void {
-    if (value instanceof Image) this.icon = (value as any).name;
+    if (value instanceof IonBadge) {
+      this.badge = value;
+      value.on('textChange', this.sync);
+    } else if (value instanceof Image) this.icon = (value as any).name;
     else if (value instanceof Label) {
       this.label = value;
-      value.on('propertyChange', this.sync);
+      value.on('textChange', this.sync);
     }
     this.sync();
   }
