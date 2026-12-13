@@ -88,6 +88,8 @@ new Property<IonFab, boolean>({ name: 'activated', defaultValue: false, valueCon
 @CSSType('IonFabList')
 export class IonFabList extends FlexboxLayout {
   declare side: 'top' | 'bottom' | 'start' | 'end';
+  /** Ionic 9.1: set `animated` to false to show the buttons without the slide and fade. */
+  declare animated: boolean;
 
   constructor() {
     super();
@@ -113,6 +115,7 @@ export class IonFabList extends FlexboxLayout {
   show(visible: boolean) {
     this.visibility = visible ? 'visible' : 'collapse';
     if (!visible) return;
+    if (this.animated === false) return;
     const [dx, dy] = ({ top: [0, 20], bottom: [0, -20], start: [20, 0], end: [-20, 0] } as const)[this.side ?? 'bottom'];
     this.eachChildView((c) => {
       c.opacity = 0;
@@ -123,6 +126,7 @@ export class IonFabList extends FlexboxLayout {
     });
   }
 }
+new Property<IonFabList, boolean>({ name: 'animated', defaultValue: true, valueConverter: booleanConverter }).register(IonFabList as any);
 new Property<IonFabList, string>({ name: 'side', valueChanged: (t) => t.applySide() }).register(IonFabList as any);
 
 /**

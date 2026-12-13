@@ -49,20 +49,24 @@ export class IonInput extends IonInputBase {
     const native = field.nativeViewProtected as UITextField | UITextView;
     const { base } = resolveIonColor(this, this.ionColor);
     const focused = native.isFirstResponder;
+    // Ionic's floating label sits inside the empty, unfocused field and floats up on focus or text.
+    // UIKit has no such label, so while it rests the label text is the field's placeholder.
+    const resting = this.labelPlacement === 'floating' && !focused && !this.value && !!this.label;
+    const hint = resting ? (this.label as string) : (this.placeholder ?? '');
     native.tintColor = base.ios;
     if (native instanceof UITextField) {
       native.clearButtonMode = this.clearInput ? UITextFieldViewMode.WhileEditing : UITextFieldViewMode.Never;
       this.applyPasswordToggle(native);
-      field.hint = this.placeholder ?? '';
+      field.hint = hint;
     } else {
-      (field as TextView).hint = this.placeholder ?? '';
+      (field as TextView).hint = hint;
       native.backgroundColor = null;
     }
 
     // Label: beside the field (start, fixed) or above it (stacked, floating).
     const above = this.labelPlacement === 'stacked' || this.labelPlacement === 'floating';
     this.labelView.text = this.label ?? '';
-    this.labelView.visibility = this.label ? 'visible' : 'collapse';
+    this.labelView.visibility = this.label && !resting ? 'visible' : 'collapse';
     this.labelView.fontSize = above ? 13 : 17;
     this.labelView.width = this.labelPlacement === 'fixed' ? 100 : 'auto';
     this.labelView.marginBottom = above ? 6 : 0;
