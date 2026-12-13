@@ -1,4 +1,4 @@
-import { CSSType, GridLayout, Property, booleanConverter, type TextField, type TextView } from '@nativescript/core';
+import { CSSType, GridLayout, Property, View, booleanConverter, type TextField, type TextView } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
 
 export type IonInputLabelPlacement = 'start' | 'end' | 'fixed' | 'floating' | 'stacked';
@@ -28,6 +28,8 @@ export abstract class IonInputBase extends GridLayout {
   declare fill: IonInputFill;
 
   readonly field: TextField | TextView;
+  /** Set by an `<IonInputPasswordToggle>` child. */
+  passwordToggle?: IonInputPasswordToggle;
   private syncing = false;
   private focusValue = '';
 
@@ -114,3 +116,48 @@ new Property<IonInputBase, number>({ name: 'maxlength', valueConverter: (v) => +
 new Property<IonInputBase, IonInputLabelPlacement>({ name: 'labelPlacement', defaultValue: 'start', valueChanged: refresh }).register(IonInputBase);
 new Property<IonInputBase, string>({ name: 'value', defaultValue: '', valueChanged: (t) => t.syncValue() }).register(IonInputBase);
 makeIonColorProperty(IonInputBase);
+
+/**
+ * `<IonInputPasswordToggle slot="end">` inside an `<IonInput type="password">`: an eye button that switches
+ * the input between `password` and `text`, like Ionic. iOS: a button in the field; Android: Material's
+ * password toggle end icon. `showIcon` / `hideIcon` take SF Symbol names on iOS.
+ */
+@CSSType('IonInputPasswordToggle')
+export class IonInputPasswordToggle extends View {
+  declare showIcon: string;
+  declare hideIcon: string;
+  declare ionColor: string;
+
+  constructor() {
+    super();
+    this.visibility = 'collapse';
+  }
+
+  get input() {
+    return this.parent instanceof IonInputBase ? this.parent : undefined;
+  }
+
+  onLoaded() {
+    super.onLoaded();
+    if (!this.input) return;
+    this.input.passwordToggle = this;
+    this.input.refreshIonStyle();
+  }
+
+  onUnloaded() {
+    if (this.input?.passwordToggle === this) this.input.passwordToggle = undefined;
+    super.onUnloaded();
+  }
+
+  toggle() {
+    const input = this.input;
+    if (!input) return;
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+
+  refreshIonStyle() {
+    this.input?.refreshIonStyle();
+  }
+}
+for (const name of ['showIcon', 'hideIcon'] as const) new Property<IonInputPasswordToggle, string>({ name }).register(IonInputPasswordToggle);
+makeIonColorProperty(IonInputPasswordToggle);

@@ -1,6 +1,6 @@
-import { CSSType, ContentView, FlexboxLayout, Label, Property, StackLayout, View, booleanConverter } from '@nativescript/core';
+import { CSSType, Color, ContentView, FlexboxLayout, Label, Property, StackLayout, View, booleanConverter, isIOS } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
-import { resolveIonColor } from '../common/color';
+import { resolveIonColor, withAlpha } from '../common/color';
 
 export type IonItemLines = 'full' | 'inset' | 'none';
 
@@ -169,3 +169,87 @@ for (const name of ['button', 'disabled'] as const)
 new Property<IonItemBase, boolean>({ name: 'detail', valueConverter: booleanConverter, valueChanged: refreshItem }).register(IonItemBase);
 new Property<IonItemBase, IonItemLines>({ name: 'lines', valueChanged: refreshItem }).register(IonItemBase);
 makeIonColorProperty(IonItemBase);
+
+const textColor = (view: View) => new Color(view.style.getCssVariable('--ion-text-color') || '#000000');
+
+/**
+ * `<IonListHeader>`: a section title above a list, usually an `<IonLabel>` and an optional `<IonButton>`.
+ * Ionic ios: 22 bold; md: 14, dimmed.
+ */
+@CSSType('IonListHeader')
+export class IonListHeader extends FlexboxLayout {
+  declare ionColor: string;
+
+  constructor() {
+    super();
+    this.cssClasses.add('ion-list-header');
+    this.alignItems = 'center';
+    this.justifyContent = 'space-between';
+    this.padding = isIOS ? '16 20 4 20' : '12 16 4 16';
+    this.style.fontSize = isIOS ? 22 : 14;
+    this.style.fontWeight = isIOS ? 'bold' : '500';
+  }
+
+  onLoaded() {
+    super.onLoaded();
+    this.refreshIonStyle();
+  }
+
+  refreshIonStyle() {
+    const { base, contrast } = resolveIonColor(this, this.ionColor);
+    if (this.ionColor) this.style.backgroundColor = base;
+    this.style.color = this.ionColor ? contrast : isIOS ? textColor(this) : withAlpha(textColor(this), 0.6);
+  }
+}
+makeIonColorProperty(IonListHeader);
+
+/**
+ * `<IonItemDivider>`: a section row between items, with `slot="start"` / `slot="end"` children and `color`.
+ * Ionic ios: a light gray band with 17 semibold text; md: the background with a divider line and 14 dimmed text.
+ */
+@CSSType('IonItemDivider')
+export class IonItemDivider extends FlexboxLayout {
+  declare ionColor: string;
+
+  constructor() {
+    super();
+    this.cssClasses.add('ion-item-divider');
+    this.alignItems = 'center';
+    this.minHeight = isIOS ? 28 : 30;
+    this.padding = isIOS ? '4 20' : '4 16';
+    this.style.fontSize = isIOS ? 17 : 14;
+    this.style.fontWeight = isIOS ? '600' : 'normal';
+  }
+
+  _registerLayoutChild(child: View) {
+    const slot = (child as any).slot as string | undefined;
+    FlexboxLayout.setOrder(child, ORDER[slot!] ?? 1);
+    if (!slot) FlexboxLayout.setFlexGrow(child, 1);
+    else child.margin = slot === 'start' ? '0 16 0 0' : '0 0 0 12';
+    super._registerLayoutChild(child);
+  }
+
+  onLoaded() {
+    super.onLoaded();
+    this.refreshIonStyle();
+  }
+
+  refreshIonStyle() {
+    const text = textColor(this);
+    const { base, contrast } = resolveIonColor(this, this.ionColor);
+    this.style.backgroundColor = this.ionColor ? base : isIOS ? withAlpha(text, 0.06) : new Color(this.style.getCssVariable('--ion-background-color') || '#ffffff');
+    this.style.color = this.ionColor ? contrast : withAlpha(text, 0.6);
+    this.style.borderBottomWidth = isIOS ? 0 : 1;
+    this.style.borderBottomColor = withAlpha(text, 0.13);
+  }
+}
+makeIonColorProperty(IonItemDivider);
+
+/** `<IonItemGroup>`: groups an `<IonItemDivider>` with its items. */
+@CSSType('IonItemGroup')
+export class IonItemGroup extends StackLayout {
+  constructor() {
+    super();
+    this.cssClasses.add('ion-item-group');
+  }
+}

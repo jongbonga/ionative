@@ -18,3 +18,14 @@
   color: var(--ion-color-medium);
   margin-top: 12;
 }
+
+.cell {
+  background-color: rgba(0, 84, 233, 0.12);
+  border-width: 1;
+  border-color: rgba(0, 84, 233, 0.3);
+}
+
+.ripple-box {
+  background-color: white;
+  border-radius: 8;
+}

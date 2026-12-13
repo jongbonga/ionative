@@ -7,7 +7,9 @@ class RefreshTarget extends NSObject {
   static ObjCExposedMethods = { refresh: { returns: interop.types.void, params: [] } };
   owner: WeakRef<IonContent>;
   refresh() {
-    (this.owner.deref() as any)?.refresher?.refresh();
+    const content = this.owner.deref() as any;
+    content?.title(true);
+    content?.refresher?.refresh();
   }
 }
 
@@ -29,9 +31,18 @@ export class IonContent extends IonContentBase {
       this.control.addTargetActionForControlEvents(this.target, 'refresh', UIControlEvents.ValueChanged);
     }
     scroll.refreshControl = enabled ? this.control! : null;
+    this.title(false);
+  }
+
+  /** `<IonRefresherContent>`'s pulling / refreshing text under the spinner. */
+  title(refreshing: boolean) {
+    const content = this.refresher?.content;
+    const text = refreshing ? content?.refreshingText : content?.pullingText;
+    if (this.control) this.control.attributedTitle = text ? NSAttributedString.alloc().initWithString(text) : null;
   }
 
   protected endRefreshing(): void {
     this.control?.endRefreshing();
+    this.title(false);
   }
 }

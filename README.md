@@ -43,6 +43,17 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
 | `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |
 | `ion-icon` | SF Symbols | Android system drawables |
+| `ion-grid` / `ion-row` / `ion-col` (`size`, `offset`, `push`/`pull`, breakpoint variants, `fixed`) | 12-column wrapping flex rows | same |
+| `ion-list-header` / `ion-item-divider` / `ion-item-group` | Ionic ios section title, gray divider band | Ionic md header, divider line |
+| `ion-text` | colors the Labels inside it | same |
+| `ion-img` (`ionImgWillLoad`, `ionImgDidLoad`, `ionError`) | async `Image` | async `Image` |
+| `ion-app` | root grid on the background color | same |
+| `ion-fab-list` (`side`, `activated`) | small buttons around the fab, close icon while open | same, Material FABs |
+| `ion-ripple-effect` (`bounded` / `unbounded`) | dims the parent while pressed (Ionic ios has no ripple) | platform ripple as the parent's foreground |
+| `ion-input-password-toggle` | eye button in the `UITextField` | Material password-toggle end icon |
+| `ion-refresher-content` / `ion-infinite-scroll-content` | `UIRefreshControl` title; spinner + text | spinner + text (no refresher text) |
+| `ion-alert` / `ion-action-sheet` / `ion-toast` / `ion-loading` (declarative, Angular) | `[isOpen]` / `trigger` over the controllers | same |
+| `ion-backdrop` | full-size scrim, `ionBackdropTap` | same |
 | `alertController` | `UIAlertController` | `MaterialAlertDialogBuilder` |
 | `actionSheetController` | `UIAlertController` (action sheet) | Material `BottomSheetDialog` |
 | `loadingController` | blurred box with `UIActivityIndicatorView` | Material dialog with `CircularProgressIndicator` |

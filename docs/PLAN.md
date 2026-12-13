@@ -179,6 +179,14 @@ app and the same screenshots.
   `IonNavDirective` gives `push` / `pop` / `popToRoot` / `setRoot` / `canGoBack` / `getLength` and is injectable in
   pushed pages; `componentProps` go through `setInput`, so signal inputs work. No swipe-back gesture and no
   `insert` / `removeIndex` yet.
+- `ion-grid`: flex rows with percent widths; breakpoint variants follow the window width (Ionic's media queries),
+  re-read on rotation. `push` / `pull` translate the column instead of reordering.
+- `ion-ripple-effect`: Android ripple only; iOS dims the parent, as Ionic ios has no ripple.
+- `ion-refresher-content`: `pullingText` / `refreshingText` on iOS only (SwipeRefreshLayout has no text);
+  `pullingIcon` and `refreshingSpinner` are ignored (the native spinner is used).
+- `ion-item-divider`: no `sticky`.
+- Declarative overlays (`<ion-alert>`, `<ion-action-sheet>`, `<ion-toast>`, `<ion-loading>`) are Angular-only, like
+  `<ion-modal>`; they call the same controllers.
 
 ## Open questions
 

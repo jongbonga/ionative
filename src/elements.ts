@@ -3,13 +3,13 @@ import { IonProgressBar } from './progress-bar/progress-bar';
 import { IonToggle } from './toggle/toggle';
 import { IonCheckbox } from './checkbox/checkbox';
 import { IonSpinner } from './spinner/spinner';
-import { IonInput, IonTextarea } from './input/input';
+import { IonInput, IonInputPasswordToggle, IonTextarea } from './input/input';
 import { IonSearchbar } from './searchbar/searchbar';
 import { IonSegment, IonSegmentButton } from './segment/segment';
-import { IonItem, IonLabel, IonList, IonNote } from './list/list';
-import { IonContent, IonInfiniteScroll, IonRefresher } from './content/content';
+import { IonItem, IonItemDivider, IonItemGroup, IonLabel, IonList, IonListHeader, IonNote } from './list/list';
+import { IonContent, IonInfiniteScroll, IonInfiniteScrollContent, IonRefresher, IonRefresherContent } from './content/content';
 import { IonIcon } from './icon/icon';
-import { IonFab, IonFabButton } from './fab/fab';
+import { IonFab, IonFabButton, IonFabList } from './fab/fab';
 import { IonBackButton, IonButtons, IonHeader, IonMenuButton, IonTitle, IonToolbar } from './toolbar/toolbar';
 import { IonMenu, IonMenuToggle } from './menu/menu';
 import { IonTab, IonTabBar, IonTabButton, IonTabs } from './tabs/tabs';
@@ -27,6 +27,12 @@ import { IonItemOption, IonItemOptions, IonItemSliding } from './item-sliding/it
 import { IonReorder, IonReorderGroup } from './reorder/reorder';
 import { IonVirtualList } from './virtual-list/virtual-list';
 import { IonNav, IonNavLink } from './nav/nav';
+import { IonCol, IonGrid, IonRow } from './grid/grid';
+import { IonText } from './text/text';
+import { IonImg } from './img/img';
+import { IonApp } from './app/app';
+import { IonRippleEffect } from './ripple-effect/ripple-effect';
+import { IonBackdrop } from './backdrop/backdrop';
 import { IonRange } from './range/range';
 import { IonRadio, IonRadioGroup } from './radio/radio';
 import { IonSelect, IonSelectOption } from './select/select';
@@ -150,6 +156,36 @@ export const ionElements = {
   'ion-nav': IonNav,
   IonNavLink,
   'ion-nav-link': IonNavLink,
+  IonListHeader,
+  'ion-list-header': IonListHeader,
+  IonItemDivider,
+  'ion-item-divider': IonItemDivider,
+  IonItemGroup,
+  'ion-item-group': IonItemGroup,
+  IonGrid,
+  'ion-grid': IonGrid,
+  IonRow,
+  'ion-row': IonRow,
+  IonCol,
+  'ion-col': IonCol,
+  IonText,
+  'ion-text': IonText,
+  IonImg,
+  'ion-img': IonImg,
+  IonApp,
+  'ion-app': IonApp,
+  IonFabList,
+  'ion-fab-list': IonFabList,
+  IonRippleEffect,
+  IonBackdrop,
+  'ion-backdrop': IonBackdrop,
+  'ion-ripple-effect': IonRippleEffect,
+  IonInputPasswordToggle,
+  'ion-input-password-toggle': IonInputPasswordToggle,
+  IonRefresherContent,
+  'ion-refresher-content': IonRefresherContent,
+  IonInfiniteScrollContent,
+  'ion-infinite-scroll-content': IonInfiniteScrollContent,
   IonRange,
   'ion-range': IonRange,
   IonRadio,

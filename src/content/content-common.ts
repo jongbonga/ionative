@@ -1,4 +1,4 @@
-import { CSSType, ContentView, GridLayout, Property, ScrollView, StackLayout, View, booleanConverter, isIOS, type ScrollEventData } from '@nativescript/core';
+import { CSSType, ContentView, GridLayout, Label, Property, ScrollView, StackLayout, View, booleanConverter, isIOS, type ScrollEventData } from '@nativescript/core';
 import { IonSpinner } from '../spinner/spinner';
 
 /** Ionic's `complete()` events: `event.target.complete()` or `event.detail.complete()`. */
@@ -14,6 +14,12 @@ export class IonRefresher extends View {
   declare disabled: boolean;
   /** Set by the content: ends the native refreshing state. */
   onComplete?: () => void;
+  /** An `<IonRefresherContent>` child: read, not added. */
+  content?: IonRefresherContent;
+
+  _addChildFromBuilder(_name: string, value: any) {
+    if (value instanceof IonRefresherContent) this.content = value;
+  }
 
   constructor() {
     super();
@@ -37,6 +43,58 @@ new Property<IonRefresher, boolean>({
 }).register(IonRefresher);
 
 /**
+ * `<IonRefresherContent pullingText refreshingText>` inside `<IonRefresher>`. iOS shows the text under
+ * UIRefreshControl; Android's SwipeRefreshLayout has no text, so it is ignored there.
+ */
+@CSSType('IonRefresherContent')
+export class IonRefresherContent extends View {
+  declare pullingText: string;
+  declare refreshingText: string;
+
+  constructor() {
+    super();
+    this.visibility = 'collapse';
+  }
+}
+for (const name of ['pullingText', 'refreshingText', 'pullingIcon', 'refreshingSpinner'] as const)
+  new Property<IonRefresherContent, string>({ name }).register(IonRefresherContent);
+
+/**
+ * `<IonInfiniteScrollContent loadingSpinner="crescent" loadingText="Loading…">` inside `<IonInfiniteScroll>`:
+ * replaces the default spinner while more items load.
+ */
+@CSSType('IonInfiniteScrollContent')
+export class IonInfiniteScrollContent extends StackLayout {
+  declare loadingSpinner: string;
+  declare loadingText: string;
+  private spinner = new IonSpinner();
+  private label = new Label();
+
+  constructor() {
+    super();
+    this.horizontalAlignment = 'center';
+    this.verticalAlignment = 'middle';
+    this.label.fontSize = 14;
+    this.label.opacity = 0.6;
+    this.label.marginTop = 6;
+    this.addChild(this.spinner);
+    this.addChild(this.label);
+    this.refresh();
+  }
+
+  refresh() {
+    // Ionic: `loadingSpinner="null"` (or null) hides the spinner.
+    const name = this.loadingSpinner;
+    this.spinner.visibility = name === null || name === 'null' ? 'collapse' : 'visible';
+    if (name && name !== 'null') this.spinner.name = name as any;
+    this.label.text = this.loadingText ?? '';
+    this.label.visibility = this.loadingText ? 'visible' : 'collapse';
+  }
+}
+for (const name of ['loadingSpinner', 'loadingText'] as const)
+  new Property<IonInfiniteScrollContent, string>({ name, valueChanged: (t) => t.refresh() }).register(IonInfiniteScrollContent);
+
+/**
  * `<IonInfiniteScroll>`: at the end of a scrolling view's content. Fires `ionInfinite` when the user scrolls
  * within `threshold` (Ionic's `'15%'` or `'100px'`) of the bottom; call `event.target.complete()` when the items are in.
  */
@@ -47,6 +105,7 @@ export class IonInfiniteScroll extends StackLayout {
   private loading = false;
   private scroller?: ScrollView;
   private spinner = new IonSpinner();
+  private content?: IonInfiniteScrollContent;
   private onScroll = (args: ScrollEventData) => this.check(args.object as ScrollView);
 
   constructor() {
@@ -56,6 +115,20 @@ export class IonInfiniteScroll extends StackLayout {
     this.spinner.verticalAlignment = 'middle';
     this.spinner.marginTop = 16;
     this.addChild(this.spinner);
+  }
+
+  _registerLayoutChild(child: View) {
+    super._registerLayoutChild(child);
+    if (!(child instanceof IonInfiniteScrollContent)) return;
+    this.content = child;
+    this.removeChild(this.spinner);
+    this.height = 'auto';
+    this.minHeight = 64;
+    child.visibility = this.loading ? 'visible' : 'hidden';
+  }
+
+  private get indicator(): View {
+    return this.content ?? this.spinner;
   }
 
   onLoaded(): void {
@@ -77,13 +150,13 @@ export class IonInfiniteScroll extends StackLayout {
     const px = t.endsWith('%') ? (scroll.getActualSize().height * parseFloat(t)) / 100 : parseFloat(t);
     if (scroll.scrollableHeight - scroll.verticalOffset > px) return;
     this.loading = true;
-    this.spinner.visibility = 'visible';
+    this.indicator.visibility = 'visible';
     fire(this, 'ionInfinite');
   }
 
   complete() {
     this.loading = false;
-    this.spinner.visibility = 'hidden';
+    this.indicator.visibility = 'hidden';
   }
 }
 new Property<IonInfiniteScroll, boolean>({ name: 'disabled', defaultValue: false, valueConverter: booleanConverter }).register(IonInfiniteScroll);

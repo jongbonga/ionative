@@ -49,6 +49,7 @@ export class IonInput extends IonInputBase {
     native.tintColor = base.ios;
     if (native instanceof UITextField) {
       native.clearButtonMode = this.clearInput ? UITextFieldViewMode.WhileEditing : UITextFieldViewMode.Never;
+      this.applyPasswordToggle(native);
       field.hint = this.placeholder ?? '';
     } else {
       (field as TextView).hint = this.placeholder ?? '';
@@ -83,6 +84,45 @@ export class IonInput extends IonInputBase {
     this.count.color = ios(UIColor.secondaryLabelColor);
     this.bottom.visibility = this.note.text || this.count.text ? 'visible' : 'collapse';
     this.opacity = this.isEnabled ? 1 : 0.4;
+  }
+
+  private applyPasswordToggle(field: UITextField) {
+    const toggle = this.passwordToggle;
+    if (!toggle) {
+      field.rightView = null;
+      return;
+    }
+    const button = passwordButton(field, () => toggle.toggle());
+    const name = this.type === 'password' ? toggle.showIcon || 'eye' : toggle.hideIcon || 'eye.slash';
+    button.setImageForState(UIImage.systemImageNamed(name), UIControlState.Normal);
+    button.tintColor = toggle.ionColor ? resolveIonColor(toggle, toggle.ionColor).base.ios : UIColor.secondaryLabelColor;
+    field.rightView = button;
+    field.rightViewMode = UITextFieldViewMode.Always;
+  }
+}
+
+/** The eye button of an `<IonInputPasswordToggle>`: eye while hidden, eye.slash while shown, as Ionic. */
+const toggleButtons = new WeakMap<UITextField, UIButton>();
+function passwordButton(field: UITextField, onTap: () => void) {
+  let button = toggleButtons.get(field);
+  if (!button) {
+    button = UIButton.buttonWithType(UIButtonType.System);
+    button.frame = CGRectMake(0, 0, 36, 30);
+    const target = TapTarget.new() as TapTarget;
+    target.callback = onTap;
+    (button as any).tapTarget = target;
+    button.addTargetActionForControlEvents(target, 'tap', UIControlEvents.TouchUpInside);
+    toggleButtons.set(field, button);
+  }
+  return button;
+}
+
+@NativeClass()
+class TapTarget extends NSObject {
+  static ObjCExposedMethods = { tap: { returns: interop.types.void, params: [] } };
+  callback?: () => void;
+  tap() {
+    this.callback?.();
   }
 }
 

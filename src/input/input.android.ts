@@ -50,7 +50,7 @@ export class IonInput extends IonInputBase {
     layout.setError(this.errorText || null);
     layout.setCounterEnabled(!!this.counter && this.maxlength > 0);
     if (this.maxlength > 0) layout.setCounterMaxLength(this.maxlength);
-    layout.setEndIconMode(this.clearInput ? T.END_ICON_CLEAR_TEXT : this.type === 'password' ? T.END_ICON_PASSWORD_TOGGLE : T.END_ICON_NONE);
+    layout.setEndIconMode(this.clearInput ? T.END_ICON_CLEAR_TEXT : this.type === 'password' || this.passwordToggle ? T.END_ICON_PASSWORD_TOGGLE : T.END_ICON_NONE);
 
     const edit = layout.getEditText() as android.widget.EditText;
     // Ionic md without fill is an underlined field, which is Material's filled style.

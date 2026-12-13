@@ -12,6 +12,7 @@ import { SplitComponent } from './split/split.component';
 import { RowsComponent } from './rows/rows.component';
 import { TabPageComponent, TabsComponent } from './tabs/tabs.component';
 import { NavComponent } from './nav/nav.component';
+import { MoreComponent } from './more/more.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -26,6 +27,7 @@ export const routes: Routes = [
   { path: 'split', component: SplitComponent },
   { path: 'rows', component: RowsComponent },
   { path: 'nav', component: NavComponent },
+  { path: 'more', component: MoreComponent },
   {
     path: 'tabs',
     component: TabsComponent,

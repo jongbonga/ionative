@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, reflectComponentType, ElementRef, Injectable, Injector, TemplateRef, afterNextRender, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, reflectComponentType, untracked, ElementRef, Injectable, Injector, TemplateRef, afterNextRender, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
 import { Page } from '@nativescript/core';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { DetachedLoader, ListViewComponent, TEMPLATED_ITEMS_COMPONENT, generateNativeScriptView, registerElement } from '@nativescript/angular';
@@ -188,6 +188,106 @@ export class IonPopoverComponent {
 }
 
 /**
+ * Shared by the declarative overlays (`<ion-alert>`, `<ion-action-sheet>`, `<ion-toast>`, `<ion-loading>`):
+ * Ionic's `isOpen` / `trigger`, `didPresent` / `didDismiss` outputs and `present()` / `dismiss()`.
+ */
+@Directive()
+abstract class DeclarativeOverlay<O> {
+  readonly isOpen = input(false);
+  readonly trigger = input<string>();
+  readonly didPresent = output<void>();
+  readonly didDismiss = output<IonOverlayResult>();
+  private page = inject(Page, { optional: true });
+  private overlay?: IonOverlay;
+
+  constructor() {
+    effect(() => {
+      const open = this.isOpen();
+      untracked(() => (open ? this.present() : this.dismiss()));
+    });
+    afterNextRender(() => {
+      const id = this.trigger();
+      if (id) this.page?.getViewById(id)?.on('tap', () => this.present());
+    });
+  }
+
+  protected abstract create(): Promise<IonOverlay<O>>;
+
+  async present() {
+    if (this.overlay) return;
+    this.overlay = await this.create();
+    await this.overlay.present();
+    this.didPresent.emit();
+    const result = await this.overlay.onDidDismiss();
+    this.overlay = undefined;
+    this.didDismiss.emit(result);
+  }
+
+  dismiss(data?: unknown, role?: string) {
+    return this.overlay?.dismiss(data, role) ?? Promise.resolve(false);
+  }
+}
+
+/** `<ion-alert [isOpen] header message [buttons] [inputs] (didDismiss)>`, as in Ionic Angular. */
+@Component({ selector: 'ion-alert', template: '' })
+export class IonAlertComponent extends DeclarativeOverlay<AlertOptions> {
+  readonly header = input<string>();
+  readonly subHeader = input<string>();
+  readonly message = input<string>();
+  readonly buttons = input<AlertOptions['buttons']>();
+  readonly inputs = input<AlertOptions['inputs']>();
+  readonly backdropDismiss = input(true);
+
+  protected create() {
+    return alertController.create({ header: this.header(), subHeader: this.subHeader(), message: this.message(), buttons: this.buttons(), inputs: this.inputs(), backdropDismiss: this.backdropDismiss() });
+  }
+}
+
+/** `<ion-action-sheet [isOpen] header [buttons] (didDismiss)>`. */
+@Component({ selector: 'ion-action-sheet', template: '' })
+export class IonActionSheetComponent extends DeclarativeOverlay<ActionSheetOptions> {
+  readonly header = input<string>();
+  readonly subHeader = input<string>();
+  readonly buttons = input<ActionSheetOptions['buttons']>([]);
+  readonly backdropDismiss = input(true);
+
+  protected create() {
+    return actionSheetController.create({ header: this.header(), subHeader: this.subHeader(), buttons: this.buttons(), backdropDismiss: this.backdropDismiss() });
+  }
+}
+
+/** `<ion-toast [isOpen] message [duration] position (didDismiss)>`. */
+@Component({ selector: 'ion-toast', template: '' })
+export class IonToastComponent extends DeclarativeOverlay<ToastOptions> {
+  readonly header = input<string>();
+  readonly message = input<string>();
+  readonly duration = input(0);
+  readonly position = input<ToastOptions['position']>('bottom');
+  readonly buttons = input<ToastOptions['buttons']>();
+  readonly icon = input<string>();
+  readonly color = input<string>();
+  readonly swipeGesture = input<ToastOptions['swipeGesture']>();
+
+  protected create() {
+    return toastController.create({ header: this.header(), message: this.message(), duration: this.duration(), position: this.position(), buttons: this.buttons(), icon: this.icon(), color: this.color(), swipeGesture: this.swipeGesture() });
+  }
+}
+
+/** `<ion-loading [isOpen] message [duration] spinner (didDismiss)>`. */
+@Component({ selector: 'ion-loading', template: '' })
+export class IonLoadingComponent extends DeclarativeOverlay<LoadingOptions> {
+  readonly message = input<string>();
+  readonly duration = input(0);
+  readonly spinner = input<string | null>();
+  readonly backdropDismiss = input(false);
+  readonly showBackdrop = input(true);
+
+  protected create() {
+    return loadingController.create({ message: this.message(), duration: this.duration(), spinner: this.spinner(), backdropDismiss: this.backdropDismiss(), showBackdrop: this.showBackdrop() });
+  }
+}
+
+/**
  * Registers every IONative element (`<ion-button>`, `<IonButton>`...). Call once in main.ts.
  * `ion-header` / `ion-toolbar` / `ion-menu` aren't drawn in place: the toolbar becomes the page's navigation bar, the menu opens over the window.
  */
@@ -346,7 +446,7 @@ export class IonNavLinkDirective {
 })
 export class IonVirtualListComponent extends ListViewComponent {}
 
-export const IonicNativeModule = [IonModalComponent, IonPopoverComponent, IonToolbarComponent, IonMenuDirective, IonVirtualListComponent, IonTabsDirective, IonNavDirective, IonNavLinkDirective] as const;
+export const IonicNativeModule = [IonModalComponent, IonPopoverComponent, IonToolbarComponent, IonMenuDirective, IonVirtualListComponent, IonTabsDirective, IonNavDirective, IonNavLinkDirective, IonAlertComponent, IonActionSheetComponent, IonToastComponent, IonLoadingComponent] as const;
 
 /** Ionic Angular's `MenuController`. */
 @Injectable({ providedIn: 'root' })
