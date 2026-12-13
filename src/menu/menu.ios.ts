@@ -42,6 +42,7 @@ export class IonMenu extends IonMenuBase {
         closed();
       },
     });
-    return { close: () => animate(false).then(() => host.closeModal()) };
+    let closing: Promise<void> | undefined;
+    return { close: () => (closing ??= animate(false).then(() => host.closeModal())) };
   }
 }

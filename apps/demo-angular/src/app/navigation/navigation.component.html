@@ -17,9 +17,15 @@
         </ion-item>
       </ion-menu-toggle>
     }
+    <ion-menu-toggle>
+      <ion-item button="true" (tap)="openLists()">
+        <ion-icon slot="start" name="list" color="primary" width="22" height="22"></ion-icon>
+        <ion-label>Lists page</ion-label>
+      </ion-item>
+    </ion-menu-toggle>
   </ion-list>
 </ion-menu>
-<ion-tabs (ionTabsDidChange)="log('tab ' + $event.tab)">
+<ion-tabs class="bg-light" (ionTabsDidChange)="log('tab ' + $event.tab)">
   <ion-tab tab="home">
     <StackLayout class="p-4">
       <Label [text]="'Menu page: ' + title()" class="text-lg mb-2"></Label>

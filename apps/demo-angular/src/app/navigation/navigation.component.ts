@@ -1,5 +1,5 @@
 import { Component, NO_ERRORS_SCHEMA, inject, signal } from '@angular/core';
-import { NativeScriptCommonModule } from '@nativescript/angular';
+import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
 import { IonicNativeModule, MenuController } from 'ionative/angular';
 
 @Component({
@@ -10,6 +10,7 @@ import { IonicNativeModule, MenuController } from 'ionative/angular';
 })
 export class NavigationComponent {
   private menu = inject(MenuController);
+  private router = inject(RouterExtensions);
   pages = [
     { title: 'Inbox', icon: 'mail' },
     { title: 'Calendar', icon: 'calendar' },
@@ -26,6 +27,10 @@ export class NavigationComponent {
   select(title: string) {
     this.log('select ' + title);
     this.title.set(title);
+  }
+
+  openLists() {
+    this.router.navigate(['/lists']);
   }
 
   openMenu() {

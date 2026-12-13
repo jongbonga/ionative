@@ -33,7 +33,7 @@ export class IonToolbar extends IonToolbarBase {
           const menu = toolbar.getMenu();
           for (let i = 0; i < menu.size(); i++) {
             const item = menu.getItem(i);
-            item.setIconTintList(tint);
+            androidx.core.view.MenuItemCompat.setIconTintList(item, tint);
             const title = new android.text.SpannableString(item.getTitle()?.toString() ?? '');
             title.setSpan(new android.text.style.ForegroundColorSpan(text.android), 0, title.length(), 0);
             item.setTitle(title);

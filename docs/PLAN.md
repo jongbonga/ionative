@@ -89,8 +89,13 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
 - `ion-menu`: no edge-swipe to open, no `type="push"|"reveal"` (always overlay), no split pane. iOS has no native
   drawer, so the panel and scrim are drawn by IONative. An `ion-header` inside the menu would take over the page's
   navigation bar, so put a plain title in the menu for now. The menu stays registered until its Angular page is destroyed.
+  On a pushed iOS page the native back button stays beside the menu button. Not yet exercised: `side="end"`,
+  `menuController.enable()`.
 - `ion-tabs`: Ionic's non-router form only (`<ion-tab tab="x">` content). Bottom bar only; Android shows at most five
-  tabs and uses system drawables, so icons are approximations; no badges.
+  tabs and uses system drawables, so icons are approximations; no badges. `ion-tab` is a GridLayout, so a lone child
+  stretches (wrap content in a StackLayout). Not yet exercised: `ion-tab-bar color`, a disabled tab button.
+- Android toolbar: system drawables used for icon buttons (e.g. `settings`) are multicolour bitmaps and don't take the
+  contrast tint on a colored bar.
 - `ion-content`: no `scrollEvents`/`ionScroll`, `fullscreen` or `scrollToTop()` yet; it stays inside the iOS safe area.
   `ion-refresher` has no `ion-refresher-content` (the platform's indicator is used) and no `ionPull`/`ionStart`.
 - `ion-infinite-scroll`: `position="bottom"` only; `ion-infinite-scroll-content` text is not shown.
