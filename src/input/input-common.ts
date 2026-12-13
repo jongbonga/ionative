@@ -120,7 +120,7 @@ makeIonColorProperty(IonInputBase);
 /**
  * `<IonInputPasswordToggle slot="end">` inside an `<IonInput type="password">`: an eye button that switches
  * the input between `password` and `text`, like Ionic. iOS: a button in the field; Android: Material's
- * password toggle end icon. `showIcon` / `hideIcon` take SF Symbol names on iOS.
+ * password toggle end icon. `showIcon` / `hideIcon` take Ionicon names or SVG data on iOS (default eye / eye-off).
  */
 @CSSType('IonInputPasswordToggle')
 export class IonInputPasswordToggle extends View {

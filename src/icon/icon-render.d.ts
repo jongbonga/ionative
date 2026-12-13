@@ -1,4 +1,7 @@
+import type { Image } from '@nativescript/core';
 export * from './ionicons';
+/** A NativeScript Image showing the icon at `size`, for components' own glyphs; color it with `tintColor`. */
+export declare function iconView(svg: string, size: number): Image;
 /**
  * An Ionicon (SVG data, as `resolveIcon` returns it) drawn natively at `size` (pt / dp): a template UIImage
  * on iOS (colored by tintColor), a BitmapDrawable on Android (colored by its tint).

@@ -1,19 +1,12 @@
-import { CSSType, Color, ContentView, CoreTypes, GestureStateTypes, Image, Label, Property, StackLayout, Utils, booleanConverter, isIOS, type PanGestureEventData, type TouchGestureEventData, type View } from '@nativescript/core';
+import { CSSType, Color, ContentView, CoreTypes, GestureStateTypes, Property, StackLayout, Utils, booleanConverter, isIOS, type PanGestureEventData, type TouchGestureEventData, type View } from '@nativescript/core';
+import { reorderThreeOutline, reorderTwoSharp } from '../icon/builtin';
+import { iconView } from '../icon/icon-render';
 
-/** The handle: SF Symbols' three lines on iOS, Material's drag handle look on Android (≡). */
+/** The handle: Ionic's reorder icon, reorder-three-outline (ios) / reorder-two-sharp (md), at 31 / 24. */
 function handleGlyph(): View {
-  if (isIOS) {
-    const image = new Image();
-    image.src = 'sys://line.3.horizontal';
-    image.width = image.height = 22;
-    image.tintColor = new Color('#a0a0a5');
-    return image;
-  }
-  const label = new Label();
-  label.text = '≡';
-  label.style.fontSize = 26;
-  label.color = new Color('#8a8a8a');
-  return label;
+  const image = iconView(isIOS ? reorderThreeOutline : reorderTwoSharp, isIOS ? 31 : 24);
+  image.tintColor = new Color(isIOS ? '#a0a0a5' : '#8a8a8a');
+  return image;
 }
 
 /**

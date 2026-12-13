@@ -1,9 +1,21 @@
-import { CSSType, Color, Label, Property, StackLayout, WrapLayout, booleanConverter, isIOS, type View } from '@nativescript/core';
+import { CSSType, Color, Image, Label, Property, StackLayout, WrapLayout, booleanConverter, isIOS, type View } from '@nativescript/core';
 import { resolveIonColor, withAlpha } from '../common/color';
 import { makeIonColorProperty } from '../common/ion-color';
+import { chevronForwardOutline } from '../icon/builtin';
+import { iconView } from '../icon/icon-render';
+
+/** Ionic's separator: chevron-forward-outline in ios mode, a `/` in md mode. */
+function separatorView(): Label | Image {
+  if (isIOS) return iconView(chevronForwardOutline, 16);
+  const label = new Label();
+  label.text = '/';
+  return label;
+}
+
+const setGlyphColor = (view: Label | Image, color: Color) => (view instanceof Image ? (view.tintColor = color) : ((view as Label).color = color));
 
 /**
- * `<IonBreadcrumb>Home</IonBreadcrumb>`: a tappable crumb followed by its separator (`›` on iOS, `/` on Android,
+ * `<IonBreadcrumb>Home</IonBreadcrumb>`: a tappable crumb followed by its separator (a chevron on iOS, `/` on Android,
  * as Ionic's ios and md modes draw). The last crumb of `<IonBreadcrumbs>` is the active one.
  */
 @CSSType('IonBreadcrumb')
@@ -12,10 +24,10 @@ export class IonBreadcrumb extends StackLayout {
   declare active: boolean;
   declare disabled: boolean;
   readonly label = new Label();
-  readonly separator = new Label();
+  readonly separator = separatorView();
   /** Shown after this crumb when `<IonBreadcrumbs maxItems>` hides the ones that follow. */
   readonly collapsed = new Label();
-  readonly collapsedSeparator = new Label();
+  readonly collapsedSeparator = separatorView();
 
   constructor() {
     super();
@@ -23,14 +35,12 @@ export class IonBreadcrumb extends StackLayout {
     this.orientation = 'horizontal';
     this.verticalAlignment = 'middle';
     this.label.padding = '4 0';
-    this.separator.text = isIOS ? '›' : '/';
-    this.separator.padding = '0 8';
+    this.separator.margin = '0 8';
     this.collapsed.text = '…';
     this.collapsed.padding = '2 8';
     this.collapsed.borderRadius = 2;
     this.collapsed.on('tap', () => this.parent?.notify({ eventName: 'ionCollapsedClick', object: this.parent }));
-    this.collapsedSeparator.text = this.separator.text;
-    this.collapsedSeparator.padding = this.separator.padding;
+    this.collapsedSeparator.margin = '0 8';
     for (const v of [this.label, this.separator, this.collapsed, this.collapsedSeparator]) this.addChild(v);
     this.showCollapsed(false);
   }
@@ -95,7 +105,8 @@ export class IonBreadcrumbs extends WrapLayout {
       c.showCollapsed(collapse && i === before - 1);
       c.collapsed.backgroundColor = withAlpha(text, 0.08);
       c.separator.visibility = last ? 'collapse' : 'visible';
-      c.separator.color = c.collapsedSeparator.color = withAlpha(text, 0.4);
+      setGlyphColor(c.separator, withAlpha(text, 0.4));
+      setGlyphColor(c.collapsedSeparator, withAlpha(text, 0.4));
       c.label.color = active ? (this.ionColor ? resolveIonColor(this, this.ionColor).base : text) : tone;
       c.label.fontWeight = active ? '600' : 'normal';
       c.opacity = c.disabled ? 0.5 : 1;
