@@ -1,32 +1,27 @@
 import { Utils } from '@nativescript/core';
-import { createLiquidGlass, type LiquidGlassSupport } from './liquid-glass-common';
+import { createLiquidGlass, evaluateLiquidGlass, majorVersion } from './liquid-glass-common';
 export * from './liquid-glass-common';
 
-function infoValue(key: string): any {
-  return NSBundle.mainBundle.objectForInfoDictionaryKey(key);
+const infoValue = (key: string): unknown => NSBundle.mainBundle.objectForInfoDictionaryKey(key);
+
+/**
+ * Inputs for the rules in liquid-glass-rules.ts: iOS version, the SDK Xcode built with (it writes
+ * DTPlatformVersion, e.g. "26.2", into the bundle), the UIDesignRequiresCompatibility key, and the
+ * glass class itself (classes added in iOS 26 are undefined before it).
+ */
+function detect() {
+  return evaluateLiquidGlass({
+    ios: true,
+    osVersion: Utils.ios.MajorVersion,
+    sdkVersion: majorVersion(infoValue('DTPlatformVersion')),
+    optOutFlag: infoValue('UIDesignRequiresCompatibility'),
+    hasGlassClass: (Utils.supportsGlass?.() ?? true) && typeof UIGlassEffect !== 'undefined',
+  });
 }
 
-function detect(): Omit<LiquidGlassSupport, 'reduceTransparency'> {
-  const osVersion = Utils.ios.MajorVersion;
-  // NativeScript's own check (iOS 26+), plus the class itself: classes added in iOS 26 are undefined before it.
-  const supported = (Utils.supportsGlass?.() ?? osVersion >= 26) && typeof UIGlassEffect !== 'undefined';
-  // Xcode writes the SDK it built with into the app's Info.plist ("26.2").
-  const sdkVersion = parseInt(String(infoValue('DTPlatformVersion') ?? ''), 10) || 0;
-  const optOut = !!infoValue('UIDesignRequiresCompatibility');
-  // iOS 27 SDK builds ignore the key, except on iOS 26 devices, which still honor it.
-  const compatibilityMode = supported && optOut && (sdkVersion === 0 || sdkVersion < 27 || osVersion < 27);
-  // An app built with an SDK older than 26 keeps the old design even on iOS 26.
-  const linkedForGlass = sdkVersion === 0 || sdkVersion >= 26;
-  return {
-    supported,
-    system: supported && linkedForGlass && !compatibilityMode,
-    compatibilityMode,
-    osVersion,
-    sdkVersion,
-  };
-}
-
-export const { getLiquidGlassSupport, isLiquidGlassActive, getLiquidGlassMode, setLiquidGlass, onLiquidGlassChange } = createLiquidGlass(detect, () => UIAccessibilityIsReduceTransparencyEnabled());
+export const { getLiquidGlassSupport, isLiquidGlassActive, getLiquidGlassMode, setLiquidGlass, onLiquidGlassChange } = createLiquidGlass(detect, () =>
+  UIAccessibilityIsReduceTransparencyEnabled(),
+);
 
 /**
  * A Liquid Glass effect, or `undefined` when glass is not active (callers then keep their classic blur / fill).

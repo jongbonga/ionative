@@ -189,6 +189,10 @@ app and the same screenshots.
 - Declarative overlays (`<ion-alert>`, `<ion-action-sheet>`, `<ion-toast>`, `<ion-loading>`) are Angular-only, like
   `<ion-modal>`; they call the same controllers.
 
+- Liquid Glass (iOS 26+): `setLiquidGlass('auto' | 'on' | 'off')` and `getLiquidGlassSupport()` (docs/liquid-glass.md).
+  Glass today: `ion-button` (solid, outline), `ion-fab-button`, toast, loading. Not yet: `ion-footer`, the iOS menu
+  panel, popovers. UIKit's own bars follow the system, not the toggle.
+
 ## Open questions
 
 - Which framework flavor to lead with (Angular recommended, as Ionic's biggest audience).

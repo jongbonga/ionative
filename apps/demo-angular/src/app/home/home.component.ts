@@ -51,9 +51,9 @@ export class HomeComponent implements OnDestroy {
 
   private describeGlass() {
     const s = getLiquidGlassSupport();
-    if (!s.supported) return s.osVersion ? `iOS ${s.osVersion}: Liquid Glass needs iOS 26.` : 'Liquid Glass is iOS only.';
-    const system = s.compatibilityMode ? 'system bars use the classic design (UIDesignRequiresCompatibility)' : 'system bars use Liquid Glass';
-    return `iOS ${s.osVersion}, built with SDK ${s.sdkVersion || '?'}: ${system}${s.reduceTransparency ? ', Reduce Transparency is on' : ''}.`;
+    const why = { platform: 'Liquid Glass is iOS only', 'os-version': `iOS ${s.osVersion}: Liquid Glass needs iOS 26`, 'sdk-version': `built with the iOS ${s.sdkVersion} SDK: the system keeps the old design`, 'compatibility-mode': 'UIDesignRequiresCompatibility: system bars use the classic design' };
+    const system = s.reason ? why[s.reason] : `iOS ${s.osVersion}, SDK ${s.sdkVersion || '?'}: system bars use Liquid Glass`;
+    return `${system}${s.reduceTransparency ? ' (Reduce Transparency is on)' : ''}.`;
   }
 
   log(label: string, result: { role?: string; data?: unknown }) {

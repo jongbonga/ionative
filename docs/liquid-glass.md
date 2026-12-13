@@ -20,7 +20,8 @@ setLiquidGlass(false);  // 'off': classic styling for IONative components
 | `off` | classic | classic | classic |
 
 Live buttons and FABs restyle at once; toasts and loading overlays use the current state the next time they open.
-While glass is active the root view has the CSS class `ion-liquid-glass`, so CSS / Tailwind can follow it:
+While glass is active the root view and open modals have the CSS class `ion-liquid-glass` (it is also a NativeScript
+system class, so roots and modals created later get it too), so CSS / Tailwind can follow it:
 `.ion-liquid-glass .card { border-radius: 24; }`.
 
 ## Detection
@@ -30,6 +31,8 @@ While glass is active the root view has the CSS class `ion-liquid-glass`, so CSS
 - `supported`: the OS can draw glass (NativeScript's `Utils.supportsGlass()`, i.e. iOS 26+, and `UIGlassEffect` exists).
 - `system`: UIKit's own chrome (tab bar, navigation bar, sheets) renders with glass. False when the app was built with an
   SDK older than 26 (read from `DTPlatformVersion` in the built Info.plist) or runs in compatibility mode.
+- `reason`: why `system` is false: `platform` (Android), `os-version` (before iOS 26), `sdk-version` (built with an
+  older SDK) or `compatibility-mode`.
 - `compatibilityMode`: the app sets `UIDesignRequiresCompatibility` and the OS honors it. Apps built with the iOS 27 SDK
   get this only on iOS 26 devices: iOS 27 ignores the key.
 - `reduceTransparency`: the user's accessibility setting, read live. UIKit already frosts glass in that case; the value
@@ -72,3 +75,8 @@ NativeScript 9 has its own glass: the `iosGlassEffect` property on any view and 
 view.iosGlassEffect = isLiquidGlassActive() ? { variant: 'regular', interactive: true } : 'none';
 onLiquidGlassChange((on) => (view.iosGlassEffect = on ? 'regular' : 'none'));
 ```
+
+## Tests
+
+`npm test` runs `tools/liquid-glass/rules.test.ts` in Node (no simulator): the OS / SDK / opt-out matrix, the three
+modes, and the controller (listeners, CSS class on root and modals) against a stubbed `@nativescript/core`.

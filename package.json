@@ -24,7 +24,9 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.ios.json && tsc -p tsconfig.android.json",
-    "test:icons": "tsc src/icon/ionicons.ts --target es2022 --module es2022 --outDir .icon-test --skipLibCheck && cp node_modules/ionicons/icons/index.mjs .icon-test/icons.mjs && node tools/icons/unit.mjs && node tools/icons/compare.cjs"
+    "test:icons": "tsc src/icon/ionicons.ts --target es2022 --module es2022 --outDir .icon-test --skipLibCheck && cp node_modules/ionicons/icons/index.mjs .icon-test/icons.mjs && node tools/icons/unit.mjs && node tools/icons/compare.cjs",
+    "test:liquid-glass": "node --experimental-strip-types --experimental-test-module-mocks --no-warnings --import ./tools/liquid-glass/register.mjs --test tools/liquid-glass/rules.test.ts",
+    "test": "npm run test:liquid-glass"
   },
   "peerDependencies": {
     "@nativescript/core": ">=9.0.0",

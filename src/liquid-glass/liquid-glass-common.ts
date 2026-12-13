@@ -1,58 +1,50 @@
-import { Application } from '@nativescript/core';
+import { Application, CSSUtils } from '@nativescript/core';
+import { normalizeMode, resolveActive, type LiquidGlassMode, type LiquidGlassSupport } from './liquid-glass-rules';
+export * from './liquid-glass-rules';
 
 /**
  * How IONative's own iOS components use Liquid Glass:
  * - `auto` (default): follow the system. Glass when the app runs with the iOS 26+ design, classic when the
  *   app opted out with `UIDesignRequiresCompatibility`, so components always match the system bars.
  * - `on`: glass wherever the OS can draw it (iOS 26+), even in compatibility mode.
- * - `off`: classic iOS 18 styling for IONative components (system bars are not affected: see docs/liquid-glass.md).
+ * - `off`: classic styling for IONative components (system bars are not affected: see docs/liquid-glass.md).
  */
-export type LiquidGlassMode = 'auto' | 'on' | 'off';
-
-/** What the device and the app build allow. Every field is false on Android and on iOS before 26. */
-export interface LiquidGlassSupport {
-  /** The OS can draw Liquid Glass (iOS 26+, UIGlassEffect present). */
-  supported: boolean;
-  /** The system's own chrome (tab bars, navigation bars, sheets) renders with Liquid Glass. */
-  system: boolean;
-  /** The app sets `UIDesignRequiresCompatibility` and the OS honors it (iOS 26 builds, or iOS 26 devices). */
-  compatibilityMode: boolean;
-  /** The user turned on Reduce Transparency; UIKit then draws glass frosted and more opaque by itself. */
-  reduceTransparency: boolean;
-  /** iOS major version, 0 on Android. */
-  osVersion: number;
-  /** Major version of the iOS SDK the app was built with (from DTPlatformVersion), 0 if unknown. */
-  sdkVersion: number;
-}
+export type { LiquidGlassMode };
 
 export type LiquidGlassListener = (active: boolean) => void;
 
-/** CSS class on the root view while glass is active, for CSS / Tailwind (`.ion-liquid-glass .x`). */
+/** CSS class on the root view and open modals while glass is active, for CSS / Tailwind (`.ion-liquid-glass .x`). */
 export const LIQUID_GLASS_CLASS = 'ion-liquid-glass';
 
-let mode: LiquidGlassMode = 'auto';
-const listeners = new Set<LiquidGlassListener>();
-
-export function resolveActive(m: LiquidGlassMode, support: LiquidGlassSupport): boolean {
-  if (!support.supported || m === 'off') return false;
-  return m === 'on' || support.system;
-}
-
 export function createLiquidGlass(detect: () => Omit<LiquidGlassSupport, 'reduceTransparency'>, reduceTransparency: () => boolean) {
+  let mode: LiquidGlassMode = 'auto';
+  const listeners = new Set<LiquidGlassListener>();
   let cached: Omit<LiquidGlassSupport, 'reduceTransparency'> | undefined;
   const support = () => (cached ??= detect());
-  const isActive = () => resolveActive(mode, support() as LiquidGlassSupport);
+  const isActive = () => resolveActive(mode, support());
 
-  const syncRootClass = () => {
+  /**
+   * A system CSS class reaches every root and modal NativeScript creates later; views already showing are
+   * updated here.
+   */
+  const syncCssClass = () => {
+    const on = isActive();
+    if (on) CSSUtils.pushToSystemCssClasses(LIQUID_GLASS_CLASS);
+    else CSSUtils.removeSystemCssClass(LIQUID_GLASS_CLASS);
     const root = Application.getRootView();
     if (!root) return;
-    const has = root.cssClasses.has(LIQUID_GLASS_CLASS);
-    if (has === isActive()) return;
-    if (has) root.cssClasses.delete(LIQUID_GLASS_CLASS);
-    else root.cssClasses.add(LIQUID_GLASS_CLASS);
-    root._onCssStateChange();
+    for (const view of [root, ...(root._getRootModalViews?.() ?? [])]) {
+      if (view.cssClasses.has(LIQUID_GLASS_CLASS) === on) continue;
+      if (on) view.cssClasses.add(LIQUID_GLASS_CLASS);
+      else view.cssClasses.delete(LIQUID_GLASS_CLASS);
+      view._onCssStateChange();
+    }
   };
-  Application.on(Application.displayedEvent, syncRootClass);
+  // Detection needs the app bundle and UIKit: wait for launch before the first sync.
+  Application.on(Application.launchEvent, syncCssClass);
+  Application.on(Application.displayedEvent, syncCssClass);
+  // Loaded after launch (lazy route, HMR): sync now.
+  if (Application.getRootView()) syncCssClass();
 
   return {
     /** What the device and build allow. The OS version and Info.plist are read once; Reduce Transparency is live. */
@@ -65,14 +57,14 @@ export function createLiquidGlass(detect: () => Omit<LiquidGlassSupport, 'reduce
      * once; overlays pick it up the next time they open.
      */
     setLiquidGlass(value: LiquidGlassMode | boolean) {
-      const next: LiquidGlassMode = value === true ? 'on' : value === false ? 'off' : value;
+      const next = normalizeMode(value);
       if (next === mode) return;
       const before = isActive();
       mode = next;
       const after = isActive();
       if (before === after) return;
-      syncRootClass();
-      listeners.forEach((l) => l(after));
+      syncCssClass();
+      for (const listener of [...listeners]) listener(after);
     },
     /** Called with the new state whenever the toggle flips glass on or off. Returns an unsubscribe function. */
     onLiquidGlassChange(listener: LiquidGlassListener): () => void {
