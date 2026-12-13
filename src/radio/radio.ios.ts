@@ -32,5 +32,12 @@ export class IonRadio extends IonRadioBase {
     view.tintColor = resolveIonColor(this, this.ionColor).base.ios;
     view.alpha = this.checked ? (this.isEnabled ? 1 : 0.3) : 0;
     this.opacity = this.isEnabled ? 1 : 0.5;
+    // VoiceOver: the whole row is one button, selected when it is the group's value (the checkmark alone says nothing).
+    const row = this.nativeViewProtected as UIView | undefined;
+    if (row) {
+      row.isAccessibilityElement = true;
+      row.accessibilityLabel = this.accessibilityLabel || this.text || (null as any);
+      row.accessibilityTraits = UIAccessibilityTraitButton | (this.checked ? UIAccessibilityTraitSelected : 0) | (this.isEnabled ? 0 : UIAccessibilityTraitNotEnabled);
+    }
   }
 }

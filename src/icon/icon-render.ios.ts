@@ -1,8 +1,10 @@
 import { Image, ImageSource, knownFolders, path as fsPath } from '@nativescript/core';
+import { LruCache } from '../common/lru';
 import { getIconData, iconKey, type IconShape } from './ionicons';
 export * from './ionicons';
 
-const cache = new Map<string, UIImage>();
+// Bounded: see LruCache.
+const cache = new LruCache<string, UIImage>(256);
 
 function bezier(shape: IconShape) {
   const p = UIBezierPath.bezierPath();
@@ -27,8 +29,9 @@ export function ioniconImage(svg: string, size: number): UIImage {
   const { viewBox, shapes } = getIconData(svg);
   const [vx, vy, vw, vh] = viewBox;
   const scale = Math.min(size / vw, size / vh);
-  UIGraphicsBeginImageContextWithOptions(CGSizeMake(size, size), false, 0);
-  const context = UIGraphicsGetCurrentContext()!;
+  // UIGraphicsImageRenderer (the screen's scale, transparent) replaces the deprecated UIGraphicsBeginImageContext.
+  const drawn = UIGraphicsImageRenderer.alloc().initWithSize(CGSizeMake(size, size)).imageWithActions((rendererContext) => {
+  const context = rendererContext.CGContext;
   // Fit the viewBox, centered, as an <svg> does by default (xMidYMid meet).
   CGContextTranslateCTM(context, (size - vw * scale) / 2 - vx * scale, (size - vh * scale) / 2 - vy * scale);
   CGContextScaleCTM(context, scale, scale);
@@ -44,8 +47,8 @@ export function ioniconImage(svg: string, size: number): UIImage {
       p.stroke();
     }
   }
-  image = UIGraphicsGetImageFromCurrentImageContext()!.imageWithRenderingMode(UIImageRenderingMode.AlwaysTemplate);
-  UIGraphicsEndImageContext();
+  });
+  image = drawn.imageWithRenderingMode(UIImageRenderingMode.AlwaysTemplate);
   cache.set(key, image);
   return image;
 }
