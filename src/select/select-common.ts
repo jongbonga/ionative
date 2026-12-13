@@ -1,4 +1,5 @@
 import { CSSType, Color, GridLayout, Label, Property, booleanConverter, isIOS } from '@nativescript/core';
+import { ionTextColor } from '../common/theme';
 import { resolveIonColor } from '../common/color';
 import { makeIonColorProperty } from '../common/ion-color';
 import { caretDownSharp, chevronExpand } from '../icon/builtin';
@@ -136,7 +137,7 @@ export abstract class IonSelectBase extends GridLayout {
   }
 
   refreshIonStyle() {
-    this.chevron.tintColor = this.ionColor ? resolveIonColor(this, this.ionColor).base : (this.style.color ?? new Color('#000'));
+    this.chevron.tintColor = this.ionColor ? resolveIonColor(this, this.ionColor).base : (this.style.color ?? ionTextColor(this));
   }
 
   /** Native menu anchored to the row. */

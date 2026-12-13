@@ -5,7 +5,7 @@ export * from './content-common';
 @NativeClass()
 class RefreshTarget extends NSObject {
   static ObjCExposedMethods = { refresh: { returns: interop.types.void, params: [] } };
-  owner: WeakRef<IonContent>;
+  owner!: WeakRef<IonContent>;
   refresh() {
     const content = this.owner.deref() as any;
     content?.title(true);

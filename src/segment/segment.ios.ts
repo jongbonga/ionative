@@ -5,7 +5,7 @@ export * from './segment-common';
 @NativeClass
 class SegmentTarget extends NSObject {
   static ObjCExposedMethods = { changed: { returns: interop.types.void, params: [UISegmentedControl] } };
-  owner: WeakRef<IonSegment>;
+  owner!: WeakRef<IonSegment>;
 
   changed(control: UISegmentedControl) {
     this.owner.deref()?.picked(control.selectedSegmentIndex);

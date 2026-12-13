@@ -37,8 +37,17 @@ export class IonOverlay<O = any, T = any> {
     if (!this.close && !this.done) this.close = this.presenter(this);
   }
 
+  /**
+   * Takes the overlay off screen. False when there was nothing on screen. Dismissing an overlay that was
+   * never presented retires it: `onDidDismiss()` resolves (so whoever built its content can release it)
+   * and a later `present()` does nothing.
+   */
   async dismiss(data?: T, role?: string): Promise<boolean> {
-    if (!this.close || this.done) return false;
+    if (this.done) return false;
+    if (!this.close) {
+      this.finish({ data, role });
+      return false;
+    }
     this.result = { data, role };
     this.close();
     return true;
@@ -60,6 +69,55 @@ export class IonOverlay<O = any, T = any> {
     this.done = true;
     this.resolveDismiss(result ?? this.result);
   }
+}
+
+/**
+ * Guards a native presentation that animates in. UIKit and Android ignore (or mishandle) a dismiss that
+ * arrives while the presentation transition is still running, which would leave the overlay on screen and
+ * `onDidDismiss()` pending forever. `close()` before `presented()` is remembered and runs once the
+ * transition ends; later calls to `close()` are ignored.
+ */
+export function transitionGate(dismissNow: () => void) {
+  let presented = false;
+  let wanted = false;
+  let closed = false;
+  const run = () => {
+    if (closed || !presented || !wanted) return;
+    closed = true;
+    dismissNow();
+  };
+  return {
+    /** The presentation transition has finished. */
+    presented() {
+      presented = true;
+      run();
+    },
+    /** Take the overlay off screen, now or as soon as it is fully presented. */
+    close() {
+      wanted = true;
+      run();
+    },
+  };
+}
+
+/**
+ * For a presenter that cannot show its UI yet. `wait(run)` subscribes to whatever it is waiting for and
+ * returns how to unsubscribe; it calls `run(present)` when ready. Closing before that cancels the wait and
+ * calls `cancelled()`; closing after it closes what was presented.
+ */
+export function deferUntil(wait: (run: (present: () => IonOverlayClose) => void) => () => void, cancelled: () => void): IonOverlayClose {
+  let close: IonOverlayClose | undefined;
+  let closed = false;
+  const stop = wait((present) => {
+    if (!closed && !close) close = present();
+  });
+  return () => {
+    if (closed) return;
+    closed = true;
+    if (close) return close();
+    stop();
+    cancelled();
+  };
 }
 
 /** Ionic accepts plain strings as buttons. */

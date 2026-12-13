@@ -55,7 +55,7 @@ export class IonInput extends IonInputBase {
     const edit = layout.getEditText() as android.widget.EditText;
     // Ionic md without fill is an underlined field, which is Material's filled style.
     layout.setBoxBackgroundMode(this.fill === 'outline' ? T.BOX_BACKGROUND_OUTLINE : T.BOX_BACKGROUND_FILLED);
-    edit.setBackground(null);
+    edit.setBackground(null as any);
     // Unfocused, the box keeps the theme's outline color.
     const M = com.google.android.material as any;
     this.defaultStroke ??= M.color.MaterialColors.getColor(layout, M.R.attr.colorOutline) as number;

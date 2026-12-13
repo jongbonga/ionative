@@ -31,7 +31,7 @@ export class IonToolbar extends IonToolbarBase {
             androidx.core.view.MenuItemCompat.setIconTintList(item, tint);
             const title = new android.text.SpannableString(item.getTitle()?.toString() ?? '');
             title.setSpan(new android.text.style.ForegroundColorSpan(text.android), 0, title.length(), 0);
-            item.setTitle(title);
+            item.setTitle(title as any);
           }
         },
       }),

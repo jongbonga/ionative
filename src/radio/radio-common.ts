@@ -8,7 +8,7 @@ import { LabeledControl } from '../common/labeled-control';
  */
 @CSSType('IonRadio')
 export abstract class IonRadioBase extends LabeledControl<View> {
-  value: any;
+  declare value: any;
 
   constructor() {
     super();
@@ -24,7 +24,13 @@ export abstract class IonRadioBase extends LabeledControl<View> {
 
   onLoaded() {
     super.onLoaded();
-    this.checked = this.group ? this.group.value === this.value : this.checked;
+    this.syncChecked();
+  }
+
+  /** Checked when the group's value is this radio's value. */
+  syncChecked() {
+    const group = this.group;
+    if (group) this.checked = group.value === this.value;
   }
 
   protected pick() {
@@ -32,6 +38,8 @@ export abstract class IonRadioBase extends LabeledControl<View> {
   }
 }
 makeIonColorProperty(IonRadioBase);
+// A property, so a bound value that changes later ([value]="item.id") updates the checked state.
+new Property<IonRadioBase, any>({ name: 'value', valueChanged: (r) => r.syncChecked() }).register(IonRadioBase as any);
 
 /**
  * `<IonRadioGroup [value]="x" (ionChange)>`: holds the selected radio's value. Fires `ionChange` with

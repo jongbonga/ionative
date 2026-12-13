@@ -43,7 +43,8 @@ export class IonRippleEffect extends View {
     const value = new android.util.TypedValue();
     const attr = this.type === 'unbounded' ? android.R.attr.selectableItemBackgroundBorderless : android.R.attr.selectableItemBackground;
     view.getContext().getTheme().resolveAttribute(attr, value, true);
-    view.setForeground(view.getContext().getDrawable(value.resourceId));
+    const drawable = view.getContext().getDrawable(value.resourceId);
+    if (drawable) view.setForeground(drawable);
   }
 }
 new Property<IonRippleEffect, string>({ name: 'type', defaultValue: 'bounded', valueChanged: (t) => t.apply() }).register(IonRippleEffect as any);
