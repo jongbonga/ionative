@@ -1,7 +1,9 @@
+import { iconSvg } from '../icon/icon-common';
+import { ioniconImage } from '../icon/icon-render';
 import { Application, Utils } from '@nativescript/core';
 import { IonOverlay, toButtons, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
-import { ICONS, alertValues, type ActionSheetOptions, type AlertOptions, type ToastOptions } from './overlay-common';
+import { alertValues, type ActionSheetOptions, type AlertOptions, type ToastOptions } from './overlay-common';
 export * from './overlay-common';
 
 /** Native callbacks and delegates are held weakly by UIKit: keep them here until their overlay is gone. */
@@ -45,7 +47,11 @@ function topController(): UIViewController {
   return vc;
 }
 
-const symbol = (icon?: string) => (icon ? UIImage.systemImageNamed(ICONS[icon]?.[0] ?? icon) : null);
+/** An overlay button's or toast's Ionicon (`icon`), as a template image. */
+const symbol = (icon?: string) => {
+  const svg = iconSvg(icon);
+  return svg ? ioniconImage(svg, 22) : null;
+};
 
 /** Shows a UIAlertController; buttons whose handler returns false re-present it, so it looks like it stayed open. */
 function presentController(overlay: IonOverlay, controller: UIAlertController, buttons: IonOverlayButton[], value: () => any, data: (b: IonOverlayButton, v: any) => any) {

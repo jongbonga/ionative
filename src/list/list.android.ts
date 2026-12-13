@@ -1,4 +1,6 @@
-import { Color, Label, type View } from '@nativescript/core';
+import { Color, Image, ImageSource, type View } from '@nativescript/core';
+import { chevronForward } from '../icon/builtin';
+import { ioniconImage } from '../icon/icon-render';
 import { IonItemBase, IonListBase } from './list-common';
 import { materialContext } from '../common/material-context';
 export * from './list-common';
@@ -25,9 +27,11 @@ export class IonItem extends IonItemBase {
   protected defaultDetail = false;
 
   protected createChevron(): View {
-    const chevron = new Label();
-    chevron.text = '›';
-    chevron.fontSize = 24;
+    // Ionic's detail icon: chevron-forward at 20.
+    const chevron = new Image();
+    chevron.imageSource = new ImageSource(ioniconImage(chevronForward, 20).getBitmap());
+    chevron.width = 20;
+    chevron.height = 20;
     return chevron;
   }
 
@@ -37,7 +41,7 @@ export class IonItem extends IonItemBase {
     if (!this.ionColor) this.style.backgroundColor = new Color(themeColor(view, M().R.attr.colorSurfaceContainerLow));
     this.style.borderBottomWidth = this.resolvedLines === 'none' ? 0 : 1;
     this.style.borderBottomColor = new Color(themeColor(view, M().R.attr.colorOutlineVariant));
-    if (this.chevron) this.chevron.style.color = new Color(themeColor(view, M().R.attr.colorOnSurfaceVariant));
+    if (this.chevron) (this.chevron as Image).tintColor = new Color(themeColor(view, M().R.attr.colorOnSurfaceVariant));
     let ripple: android.graphics.drawable.Drawable | null = null;
     if (this.button) {
       const value = new android.util.TypedValue();

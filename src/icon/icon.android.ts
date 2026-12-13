@@ -1,16 +1,15 @@
 import { resolveIonColor } from '../common/color';
 import { IonIconBase } from './icon-common';
+import { ioniconImage } from './icon-render';
 export * from './icon-common';
 
-/** Android: a system (or app) drawable, tinted. */
+/** Android: the Ionicon as a bitmap drawable in the ImageView, colored with its tint list. */
 export class IonIcon extends IonIconBase {
   refreshIonStyle(): void {
     const view = this.nativeViewProtected as android.widget.ImageView;
-    if (!view || !this.name) return;
-    const context = view.getContext();
-    const name = this.symbol[1];
-    const id = (android.R.drawable as any)[name] ?? context.getResources().getIdentifier(name, 'drawable', context.getPackageName());
-    if (id) view.setImageResource(id);
+    if (!view) return;
+    const svg = this.svg;
+    view.setImageDrawable(svg ? ioniconImage(svg, this.drawSize) : null);
     const tint = this.ionColor ? resolveIonColor(this, this.ionColor).base : this.style.color;
     view.setImageTintList(tint ? android.content.res.ColorStateList.valueOf(tint.android) : null);
   }

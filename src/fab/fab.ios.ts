@@ -1,9 +1,10 @@
 import { resolveIonColor } from '../common/color';
-import { ICONS } from '../overlay/overlay-common';
+import { iconSvg } from '../icon/icon-common';
+import { ioniconImage } from '../icon/icon-render';
 import { IonFabButtonBase } from './fab-common';
 export * from './fab-common';
 
-/** iOS has no FAB: a filled circular UIButton with an SF Symbol and a soft shadow, like Ionic's ios mode. */
+/** iOS has no FAB: a filled circular UIButton with the Ionicon and a soft shadow, like Ionic's ios mode. */
 export class IonFabButton extends IonFabButtonBase {
   createNativeView() {
     const button = UIButton.buttonWithType(UIButtonType.System);
@@ -20,9 +21,8 @@ export class IonFabButton extends IonFabButtonBase {
     config.cornerStyle = UIButtonConfigurationCornerStyle.Capsule;
     config.baseBackgroundColor = base.ios;
     config.baseForegroundColor = contrast.ios;
-    const symbol = ICONS[this.icon]?.[0] ?? this.icon;
-    const weight = UIImageSymbolConfiguration.configurationWithPointSizeWeight(this.size === 'small' ? 16 : 22, UIImageSymbolWeight.Semibold);
-    config.image = symbol ? UIImage.systemImageNamedWithConfiguration(symbol, weight) : null;
+    const svg = iconSvg(this.icon);
+    config.image = svg ? ioniconImage(svg, this.size === 'small' ? 18 : 24) : null;
     button.configuration = config;
   }
 }

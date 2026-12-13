@@ -1,8 +1,10 @@
+import { iconSvg } from '../icon/icon-common';
+import { ioniconImage } from '../icon/icon-render';
 import { Application, Utils } from '@nativescript/core';
 import { IonOverlay, toButtons, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
 import { materialContext } from '../common/material-context';
-import { ICONS, alertValues, type ActionSheetOptions, type AlertOptions, type ToastOptions } from './overlay-common';
+import { alertValues, type ActionSheetOptions, type AlertOptions, type ToastOptions } from './overlay-common';
 export * from './overlay-common';
 
 // Material's dialog, snackbar and R classes are missing from the bundled typings.
@@ -13,13 +15,13 @@ const themed = () => materialContext(activity() as unknown as android.content.Co
 const themeColor = (context: android.content.Context, attr: number) => M().color.MaterialColors.getColor(context, attr, 0) as number;
 const ionColor = (name: string) => resolveIonColor(Application.getRootView(), name);
 
-function iconDrawable(context: android.content.Context, icon: string | undefined, tint: number) {
-  if (!icon) return null;
-  const name = ICONS[icon]?.[1] ?? icon;
-  const id = (android.R.drawable as any)[name] ?? context.getResources().getIdentifier(name, 'drawable', context.getPackageName());
-  const drawable = id ? context.getDrawable(id)?.mutate() : null;
-  drawable?.setTint(tint);
-  drawable?.setBounds(0, 0, dp(24), dp(24));
+/** An overlay button's or toast's Ionicon (`icon`), tinted. */
+function iconDrawable(_context: android.content.Context, icon: string | undefined, tint: number) {
+  const svg = iconSvg(icon);
+  if (!svg) return null;
+  const drawable = ioniconImage(svg, 24);
+  drawable.setTint(tint);
+  drawable.setBounds(0, 0, dp(24), dp(24));
   return drawable;
 }
 
