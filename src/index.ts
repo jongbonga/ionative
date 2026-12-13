@@ -58,6 +58,15 @@ export { alertController, actionSheetController, loadingController, toastControl
 export type { AlertOptions, AlertInput, ActionSheetOptions, LoadingOptions, ToastOptions } from './overlay/overlay';
 export { IonOverlay } from './common/overlay';
 export type { IonOverlayButton, IonOverlayResult } from './common/overlay';
+export { getLiquidGlassSupport, isLiquidGlassActive, getLiquidGlassMode, setLiquidGlass, onLiquidGlassChange, LIQUID_GLASS_CLASS } from './liquid-glass/liquid-glass';
+export type { LiquidGlassMode, LiquidGlassSupport, LiquidGlassReason, LiquidGlassListener } from './liquid-glass/liquid-glass';
 export { resolveIonColor, isIonColorName } from './common/color';
 export type { IonColorName, ResolvedColor } from './common/color';
 export { ionElements } from './elements';
+export { DeclarativeOverlay } from './common/declarative';
+export type { PresentedOverlay, DeclarativeOverlayHooks } from './common/declarative';
+export { refreshIonTheme, isDarkMode } from './common/theme';
+
+// Components re-read their colors when the system switches between light and dark.
+import { installThemeRefresh } from './common/theme';
+installThemeRefresh();

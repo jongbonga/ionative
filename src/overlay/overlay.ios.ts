@@ -1,9 +1,10 @@
 import { iconSvg } from '../icon/icon-common';
 import { ioniconImage } from '../icon/icon-render';
 import { Application, Utils } from '@nativescript/core';
-import { IonOverlay, toButtons, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
+import { IonOverlay, toButtons, transitionGate, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
 import { alertValues, dismissAfter, type ActionSheetOptions, type AlertOptions, type LoadingOptions, type ToastOptions } from './overlay-common';
+import { glassEffect, isLiquidGlassActive } from '../liquid-glass/liquid-glass.ios';
 export * from './overlay-common';
 
 /** Native callbacks and delegates are held weakly by UIKit: keep them here until their overlay is gone. */
@@ -16,7 +17,7 @@ const keep = (overlay: IonOverlay, ...objects: unknown[]) => {
 @NativeClass
 class Callback extends NSObject {
   static ObjCExposedMethods = { run: { returns: interop.types.void, params: [NSObject] } };
-  fn: (sender: any) => void;
+  fn!: (sender: any) => void;
   static with(fn: (sender: any) => void) {
     const c = Callback.new() as Callback;
     c.fn = fn;
@@ -30,8 +31,8 @@ class Callback extends NSObject {
 @NativeClass
 class BackdropDelegate extends NSObject implements UIAdaptivePresentationControllerDelegate {
   static ObjCProtocols = [UIAdaptivePresentationControllerDelegate];
-  overlay: IonOverlay;
-  allow: boolean;
+  overlay!: IonOverlay;
+  allow!: boolean;
   presentationControllerShouldDismiss() {
     return this.allow;
   }
@@ -47,6 +48,19 @@ function topController(): UIViewController {
   return vc;
 }
 
+/**
+ * Presents `vc` and returns how to close it. A dismiss requested while UIKit is still animating the
+ * presentation would be dropped, so it is held until the transition completes.
+ */
+function presentClosable(overlay: IonOverlay, vc: UIViewController): IonOverlayClose {
+  const gate = transitionGate(() => {
+    if (vc.presentingViewController) vc.dismissViewControllerAnimatedCompletion(true, () => overlay.finish());
+    else overlay.finish();
+  });
+  topController().presentViewControllerAnimatedCompletion(vc, true, () => gate.presented());
+  return gate.close;
+}
+
 /** An overlay button's or toast's Ionicon (`icon`), as a template image. */
 const symbol = (icon?: string) => {
   const svg = iconSvg(icon);
@@ -57,18 +71,29 @@ const symbol = (icon?: string) => {
 function presentController(overlay: IonOverlay, controller: UIAlertController, buttons: IonOverlayButton[], value: () => any, data: (b: IonOverlayButton, v: any) => any) {
   const styles: Record<string, UIAlertActionStyle> = { cancel: UIAlertActionStyle.Cancel, destructive: UIAlertActionStyle.Destructive };
   for (const b of buttons) {
-    const action = UIAlertAction.actionWithTitleStyleHandler(b.text ?? '', styles[b.role!] ?? UIAlertActionStyle.Default, async () => {
+    const action = UIAlertAction.actionWithTitleStyleHandler(b.text ?? '', styles[b.role!] ?? UIAlertActionStyle.Default, () => {
+      // UIKit has already dismissed the alert when an action runs: a handler returning false re-presents it.
       const v = value();
-      if ((await b.handler?.(v)) === false) return topController().presentViewControllerAnimatedCompletion(controller, true, null);
-      overlay.finish({ data: data(b, v), role: b.role });
+      Promise.resolve()
+        .then(() => b.handler?.(v))
+        .then(
+          (result) => {
+            if (result === false) topController().presentViewControllerAnimatedCompletion(controller, true, null as any);
+            else overlay.finish({ data: data(b, v), role: b.role });
+          },
+          (error) => {
+            // A throwing handler must not leave onDidDismiss() pending.
+            overlay.finish({ role: b.role });
+            throw error;
+          },
+        );
     });
     const image = symbol(b.icon);
     if (image) action.setValueForKey(image, 'image');
     if (b.role === 'selected') action.setValueForKey(true, 'checked');
     controller.addAction(action);
   }
-  topController().presentViewControllerAnimatedCompletion(controller, true, null);
-  return () => controller.dismissViewControllerAnimatedCompletion(true, () => overlay.finish());
+  return presentClosable(overlay, controller);
 }
 
 /**
@@ -97,7 +122,7 @@ function choiceList(overlay: IonOverlay, alert: UIAlertController, options: Aler
   });
   const refresh = () =>
     rows.forEach((row, i) => {
-      const config = row.configuration;
+      const config = row.configuration!;
       config.image = UIImage.systemImageNamed(checked[i] ? on : off);
       row.configuration = config;
     });
@@ -132,12 +157,12 @@ function presentAlert(overlay: IonOverlay<AlertOptions>): IonOverlayClose {
     inputs.forEach((input) =>
       alert.addTextFieldWithConfigurationHandler((field) => {
         field.placeholder = input.placeholder ?? input.label ?? '';
-        field.text = input.value ?? '';
+        field.text = input.value == null ? '' : String(input.value);
         field.secureTextEntry = input.type === 'password';
         field.keyboardType = keyboards[input.type!] ?? UIKeyboardType.Default;
       }),
     );
-  const text = () => Array.from({ length: alert.textFields?.count ?? 0 }, (_, i) => alert.textFields.objectAtIndex(i).text);
+  const text = () => Array.from({ length: alert.textFields?.count ?? 0 }, (_, i) => alert.textFields!.objectAtIndex(i).text ?? '');
   return presentController(overlay, alert, toButtons(o.buttons), () => alertValues(inputs, text(), checked), (_, values) => ({ values }));
 }
 
@@ -160,7 +185,7 @@ function presentActionSheet(overlay: IonOverlay<ActionSheetOptions>): IonOverlay
     const delegate = BackdropDelegate.new() as BackdropDelegate;
     delegate.overlay = overlay;
     delegate.allow = allow;
-    sheet.presentationController.delegate = delegate;
+    if (sheet.presentationController) sheet.presentationController.delegate = delegate;
     keep(overlay, delegate);
   } else if (allow) {
     // Before iOS 26 that delegate crashes UIAlertController; watch taps on the dimmed area instead.
@@ -184,8 +209,14 @@ function presentToast(overlay: IonOverlay<ToastOptions>): IonOverlayClose {
   const colored = o.color ? resolveIonColor(Application.getRootView(), o.color) : null;
   const foreground = colored?.contrast.ios ?? UIColor.labelColor;
 
-  const surface = colored ? UIView.new() : UIVisualEffectView.alloc().initWithEffect(UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
-  if (colored) surface.backgroundColor = colored.base.ios;
+  // Liquid Glass (tinted with the color) when active; otherwise the blurred material or a solid color.
+  const glass = glassEffect({ tint: colored?.base.ios, interactive: true });
+  const surface = glass
+    ? UIVisualEffectView.alloc().initWithEffect(glass)
+    : colored
+      ? UIView.new()
+      : UIVisualEffectView.alloc().initWithEffect(UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
+  if (colored && !glass) surface.backgroundColor = colored.base.ios;
   surface.layer.cornerRadius = 24;
   surface.layer.cornerCurve = kCACornerCurveContinuous;
   surface.clipsToBounds = true;
@@ -272,7 +303,11 @@ function presentToast(overlay: IonOverlay<ToastOptions>): IonOverlayClose {
   UIView.animateWithDurationDelayUsingSpringWithDampingInitialSpringVelocityOptionsAnimationsCompletion(0.45, 0, 0.85, 0, 0, () => {
     pill.alpha = 1;
     pill.transform = CGAffineTransformIdentity;
-  }, null);
+  }, null as any);
+
+  // A toast takes no focus, so VoiceOver would never read it: announce it.
+  const spoken = [o.header, o.message].filter(Boolean).join('. ');
+  if (spoken) UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, spoken as any);
 
   if (o.swipeGesture === 'vertical') {
     const pan = Callback.with((recognizer: UIPanGestureRecognizer) => {
@@ -334,8 +369,9 @@ function presentLoading(overlay: IonOverlay<LoadingOptions>): IonOverlayClose {
   vc.modalPresentationStyle = UIModalPresentationStyle.OverFullScreen;
   vc.modalTransitionStyle = UIModalTransitionStyle.CrossDissolve;
   vc.view.backgroundColor = UIColor.blackColor.colorWithAlphaComponent(o.showBackdrop === false ? 0 : 0.3);
-  const box = UIVisualEffectView.alloc().initWithEffect(UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
-  box.layer.cornerRadius = 8;
+  const box = UIVisualEffectView.alloc().initWithEffect(glassEffect() ?? UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
+  box.layer.cornerRadius = isLiquidGlassActive() ? 24 : 8;
+  box.layer.cornerCurve = kCACornerCurveContinuous;
   box.clipsToBounds = true;
   const row = UIStackView.new();
   row.axis = UILayoutConstraintAxis.Horizontal;
@@ -370,9 +406,8 @@ function presentLoading(overlay: IonOverlay<LoadingOptions>): IonOverlayClose {
     vc.view.addGestureRecognizer(UITapGestureRecognizer.alloc().initWithTargetAction(tap, 'run'));
     keep(overlay, tap);
   }
-  topController().presentViewControllerAnimatedCompletion(vc, true, null);
   dismissAfter(overlay, o.duration);
-  return () => vc.dismissViewControllerAnimatedCompletion(true, () => overlay.finish());
+  return presentClosable(overlay, vc);
 }
 
 /** Ionic's `loadingController`. */

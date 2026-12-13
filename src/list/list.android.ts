@@ -15,7 +15,7 @@ export class IonList extends IonListBase {
   protected applyNativeStyle(): void {
     // Clip the items to the card's rounded outline.
     const view = this.nativeViewProtected as android.view.View;
-    view.setOutlineProvider(this.inset ? android.view.ViewOutlineProvider.BACKGROUND : null);
+    view.setOutlineProvider(this.inset ? android.view.ViewOutlineProvider.BACKGROUND : (null as any));
     view.setClipToOutline(this.inset);
     if (this.inset) this.style.backgroundColor = new Color(themeColor(view, M().R.attr.colorSurfaceContainerLow));
   }
@@ -48,6 +48,6 @@ export class IonItem extends IonItemBase {
       view.getContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, value, true);
       ripple = view.getContext().getDrawable(value.resourceId);
     }
-    view.setForeground(ripple);
+    view.setForeground(ripple as any);
   }
 }

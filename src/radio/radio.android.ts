@@ -47,7 +47,10 @@ export class IonRadio extends IonRadioBase {
   protected applyNativeStyle(): void {
     const button = this.control.nativeViewProtected as android.widget.RadioButton;
     const { base } = resolveIonColor(this, this.ionColor);
-    button.setButtonTintList(colorStates([android.R.attr.state_checked, base], [0, android.graphics.Color.GRAY]));
+    // The theme's unchecked color (follows light / dark), as Material's own radio uses.
+    const M = com.google.android.material as any;
+    const onSurfaceVariant = M.color.MaterialColors.getColor(button.getContext(), M.R.attr.colorOnSurfaceVariant, android.graphics.Color.GRAY) as number;
+    button.setButtonTintList(colorStates([android.R.attr.state_checked, base], [0, onSurfaceVariant]));
     button.setEnabled(this.isEnabled);
   }
 }

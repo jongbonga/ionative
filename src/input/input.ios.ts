@@ -76,7 +76,7 @@ export class IonInput extends IonInputBase {
     field.borderRadius = this.fill ? 10 : 0;
     field.borderWidth = this.fill === 'outline' ? (focused ? 2 : 1) : 0;
     field.borderColor = focused ? base : ios(UIColor.separatorColor);
-    field.backgroundColor = this.fill === 'solid' ? ios(UIColor.tertiarySystemFillColor) : undefined;
+    field.backgroundColor = this.fill === 'solid' ? ios(UIColor.tertiarySystemFillColor) : (undefined as any);
     field.padding = this.fill ? '10 12' : '8 0';
 
     // Helper or error text, and the counter.

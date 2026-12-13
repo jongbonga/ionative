@@ -1,4 +1,4 @@
-import { CSSType, ContentView, GridLayout, Label, Property, ScrollView, StackLayout, View, booleanConverter, isIOS, type ScrollEventData } from '@nativescript/core';
+import { CSSType, ContentView, GridLayout, Label, Property, ScrollView, StackLayout, View, booleanConverter, isIOS, type EventData } from '@nativescript/core';
 import { IonSpinner } from '../spinner/spinner';
 
 /** Ionic's `complete()` events: `event.target.complete()` or `event.detail.complete()`. */
@@ -106,7 +106,7 @@ export class IonInfiniteScroll extends StackLayout {
   private scroller?: ScrollView;
   private spinner = new IonSpinner();
   private content?: IonInfiniteScrollContent;
-  private onScroll = (args: ScrollEventData) => this.check(args.object as ScrollView);
+  private onScroll = (args: EventData) => this.check(args.object as ScrollView);
 
   constructor() {
     super();

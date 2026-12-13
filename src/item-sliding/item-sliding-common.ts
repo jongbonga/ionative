@@ -1,4 +1,5 @@
 import { CSSType, Color, CoreTypes, GridLayout, Label, Property, StackLayout, booleanConverter, isIOS, type View } from '@nativescript/core';
+import { ionBackgroundColor, themeColor } from '../common/theme';
 import { resolveIonColor } from '../common/color';
 import { makeIonColorProperty } from '../common/ion-color';
 
@@ -86,7 +87,7 @@ export abstract class IonItemSlidingBase extends GridLayout {
       this.item = child;
       // In front of the options, and opaque so they stay hidden until it slides.
       child.style.zIndex = 1;
-      if (!child.style.backgroundColor) child.style.backgroundColor = new Color(this.style.getCssVariable('--ion-item-background') || this.style.getCssVariable('--ion-background-color') || '#ffffff');
+      if (!child.style.backgroundColor) child.style.backgroundColor = themeColor(this, '--ion-item-background', ionBackgroundColor(this).hex);
       child.on('tap', () => this.amount && this.close());
     }
   }
@@ -99,6 +100,12 @@ export abstract class IonItemSlidingBase extends GridLayout {
 
   private optionsWidth(side: 'start' | 'end') {
     return this.options(side)?.getActualSize().width ?? 0;
+  }
+
+  onUnloaded(): void {
+    // The static must not keep a row of a page that is gone.
+    if (IonItemSlidingBase.opened === this) IonItemSlidingBase.opened = undefined;
+    super.onUnloaded();
   }
 
   getOpenAmount() {

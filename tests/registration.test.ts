@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeElementName, planRegistrations } from '../src/common/registration.ts';
+import { normalizeElementName, planRegistrations } from '../src/common/registration';
 
 const A = class A {};
 const B = class B {};

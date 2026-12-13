@@ -11,7 +11,7 @@ export * from './popover-common';
 class PopoverDelegate extends NSObject implements UIPopoverPresentationControllerDelegate {
   static ObjCProtocols = [UIPopoverPresentationControllerDelegate];
   next: any;
-  allow: boolean;
+  allow!: boolean;
   adaptivePresentationStyleForPresentationController() {
     return UIModalPresentationStyle.None;
   }
@@ -47,13 +47,14 @@ function present(overlay: IonOverlay<IonPopoverOptions>): IonOverlayClose {
   const fit = () => {
     const vc = content.viewController as UIViewController;
     const width = o.size === 'cover' && anchor ? anchor.getActualSize().width : 200;
-    const { measuredHeight } = View.measureChild(null, content, Utils.layout.makeMeasureSpec(Utils.layout.toDevicePixels(width), Utils.layout.EXACTLY), Utils.layout.makeMeasureSpec(0, Utils.layout.UNSPECIFIED));
+    const { measuredHeight } = View.measureChild(null as any, content, Utils.layout.makeMeasureSpec(Utils.layout.toDevicePixels(width), Utils.layout.EXACTLY), Utils.layout.makeMeasureSpec(0, Utils.layout.UNSPECIFIED));
     if (vc) vc.preferredContentSize = CGSizeMake(width, Utils.layout.toDeviceIndependentPixels(measuredHeight));
   };
   content.once(View.loadedEvent, fit);
   content.once(View.showingModallyEvent, () => {
     const vc = content.viewController as UIViewController;
     const pc = vc.popoverPresentationController;
+    if (!pc) return;
     delegate.next = pc.delegate;
     pc.delegate = delegate;
     pc.permittedArrowDirections = arrows[o.side!] ?? UIPopoverArrowDirection.Any;

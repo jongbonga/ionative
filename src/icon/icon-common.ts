@@ -49,6 +49,7 @@ export abstract class IonIconBase extends Image {
    */
   // @ts-ignore: an accessor pair over View's getter, typed as View types it.
   get ios(): any {
+    // @ts-ignore: View declares `ios` as a field in its typings, but it is a prototype getter at runtime.
     return super.ios;
   }
   set ios(value: any) {

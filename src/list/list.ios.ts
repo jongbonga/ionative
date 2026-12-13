@@ -44,7 +44,8 @@ export class IonItem extends IonItemBase {
     // Through NativeScript's style, which owns the view's background.
     if (this.cellColor) this.style.backgroundColor = Color.fromIosColor(this.cellColor);
     if (!this.separator.superlayer) view.layer.addSublayer(this.separator);
-    this.separator.backgroundColor = UIColor.separatorColor.CGColor;
+    // A CGColor is fixed: resolve the dynamic color for this view's light / dark appearance.
+    this.separator.backgroundColor = UIColor.separatorColor.resolvedColorWithTraitCollection(view.traitCollection).CGColor;
     this.separator.hidden = this.resolvedLines === 'none';
     this.layoutSeparator();
   }

@@ -51,7 +51,7 @@ export class IonCheckbox extends IonCheckboxBase {
     const { base, contrast } = resolveIonColor(this, this.ionColor);
     this.defaultTint ??= box.getButtonTintList().getDefaultColor();
     const indeterminate = (com.google.android.material as any).R.attr.state_indeterminate as number;
-    box.setButtonTintList(colorStates([indeterminate, base], [android.R.attr.state_checked, base], [0, this.defaultTint]));
+    box.setButtonTintList(colorStates([indeterminate, base], [android.R.attr.state_checked, base], [0, this.defaultTint!]));
     box.setButtonIconTintList(colorStates([0, contrast]));
     box.setAlpha(this.isEnabled ? 1 : 0.38);
   }

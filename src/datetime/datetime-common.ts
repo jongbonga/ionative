@@ -8,6 +8,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** Ionic's ISO 8601 strings, read as local time ('2026-12-13' would otherwise parse as UTC). */
 export function parseIso(value: string | undefined): Date | undefined {
   if (!value) return undefined;
+  // Ionic's datetime ignores time zones: "2026-05-01T09:30:00Z" is 09:30 on the wall clock, wherever the device is.
+  if (value.includes('T') || /^\d{2}:\d{2}/.test(value)) value = value.replace(/(Z|[+-]\d{2}:?\d{2})$/i, '');
   if (/^\d{2}:\d{2}/.test(value)) value = `1970-01-01T${value}`;
   else if (/^\d{4}-\d{2}$/.test(value)) value += '-01T00:00';
   else if (/^\d{4}-\d{2}-\d{2}$/.test(value)) value += 'T00:00';
@@ -78,7 +80,11 @@ new Property<IonDatetimeBase, boolean>({
   name: 'disabled',
   defaultValue: false,
   valueConverter: booleanConverter,
-  valueChanged: (t, _o, v) => (t.isEnabled = !v),
+  valueChanged: (t, _o, v) => {
+    t.isEnabled = !v;
+    // The platform view may be a container: let it pass the state on to its pickers.
+    if (t.nativeViewProtected) t.sync();
+  },
 }).register(IonDatetimeBase);
 makeIonColorProperty(IonDatetimeBase);
 
@@ -91,13 +97,14 @@ makeIonColorProperty(IonDatetimeBase);
 export abstract class IonDatetimeButtonBase extends View {
   datetime = '';
   private linkedView?: IonDatetimeBase;
+  private onLinkedChange = () => this.sync();
 
   get linked(): IonDatetimeBase | undefined {
     if (this.linkedView) return this.linkedView;
     const found = this.page?.getViewById(this.datetime);
     if (found instanceof IonDatetimeBase) {
       this.linkedView = found;
-      found.on('ionChange', () => this.sync());
+      found.on('ionChange', this.onLinkedChange);
     }
     return this.linkedView;
   }
@@ -105,6 +112,13 @@ export abstract class IonDatetimeButtonBase extends View {
   onLoaded() {
     super.onLoaded();
     this.sync();
+  }
+
+  onUnloaded(): void {
+    // Looked up again on the next load: the datetime must not keep this button alive through its listener.
+    this.linkedView?.off('ionChange', this.onLinkedChange);
+    this.linkedView = undefined;
+    super.onUnloaded();
   }
 
   abstract sync(): void;
