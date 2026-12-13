@@ -28,6 +28,7 @@
   "peerDependencies": {
     "@nativescript/core": ">=9.0.0",
     "@angular/core": ">=20.0.0",
+    "@angular/router": ">=20.0.0",
     "@nativescript/angular": ">=20.0.0"
   },
   "devDependencies": {
@@ -43,6 +44,9 @@
   },
   "peerDependenciesMeta": {
     "@angular/core": {
+      "optional": true
+    },
+    "@angular/router": {
       "optional": true
     },
     "@nativescript/angular": {

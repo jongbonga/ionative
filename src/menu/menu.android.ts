@@ -133,7 +133,7 @@ export class IonMenu extends IonMenuBase {
     const direction = this.type !== 'overlay';
     // To the sheet's inner edge on screen: Material caps the sheet below the requested width.
     const shift = () => {
-      const sheet = (this.nativeViewProtected as android.view.View).getParent() as android.view.View;
+      const sheet = (this.nativeViewProtected as android.view.View).getParent() as unknown as android.view.View;
       const at = Array.create('int', 2);
       sheet.getLocationOnScreen(at);
       return end ? at[0] - page.getWidth() : at[0] + sheet.getWidth();

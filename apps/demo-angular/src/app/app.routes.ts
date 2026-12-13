@@ -10,6 +10,7 @@ import { PickersComponent } from './pickers/pickers.component';
 import { DisplayComponent } from './display/display.component';
 import { SplitComponent } from './split/split.component';
 import { RowsComponent } from './rows/rows.component';
+import { TabPageComponent, TabsComponent } from './tabs/tabs.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -23,4 +24,13 @@ export const routes: Routes = [
   { path: 'display', component: DisplayComponent },
   { path: 'split', component: SplitComponent },
   { path: 'rows', component: RowsComponent },
+  {
+    path: 'tabs',
+    component: TabsComponent,
+    children: [
+      { path: '', redirectTo: 'feed', pathMatch: 'full' },
+      { path: 'feed', component: TabPageComponent, data: { title: 'Feed' } },
+      { path: 'saved', component: TabPageComponent, data: { title: 'Saved' } },
+    ],
+  },
 ];

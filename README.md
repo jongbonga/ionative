@@ -18,7 +18,7 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-list` / `ion-item` / `ion-label` / `ion-note` | Inset-grouped table cells | Material list items |
 | `ion-header` / `ion-toolbar` / `ion-title` / `ion-buttons` | `UINavigationBar` + bar button items | Material `Toolbar` + menu items |
 | `ion-menu` / `ion-menu-button` / `ion-menu-toggle` | slide-in panel over the window | Material `SideSheetDialog` |
-| `ion-tabs` / `ion-tab` / `ion-tab-bar` / `ion-tab-button` | `UITabBar` | Material `BottomNavigationView` |
+| `ion-tabs` / `ion-tab` / `ion-tab-bar` / `ion-tab-button` (also router-driven, `slot="top"`) | `UITabBar` (bottom or top) | Material `BottomNavigationView`; `TabLayout` for `slot="top"` |
 | `ion-badge` | capsule label (native tab badge inside `ion-tab-button`) | capsule label (Material `BadgeDrawable` in tabs) |
 | `ion-range` (`dualKnobs`, `pin`, `ticks`) | `UISlider`; two-knob slider drawn by IONative | Material `RangeSlider` |
 | `ion-radio` / `ion-radio-group` | checkmark row (Ionic's ios look) | Material `MaterialRadioButton` |

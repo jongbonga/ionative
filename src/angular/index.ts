@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, Injectable, Injector, TemplateRef, afterNextRender, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
 import { Page } from '@nativescript/core';
+import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { DetachedLoader, ListViewComponent, TEMPLATED_ITEMS_COMPONENT, generateNativeScriptView, registerElement } from '@nativescript/angular';
 import { ionElements } from '../elements';
 import { modalController, type IonModal, type IonModalOptions, type IonModalResult } from '../modal/modal';
@@ -219,6 +220,34 @@ export class IonMenuDirective {
   }
 }
 
+/**
+ * Router-driven `<ion-tabs>`: with a `<router-outlet>` inside, a picked tab button navigates to its `tab` as a
+ * child route, and the selected tab follows the route (as Ionic Angular's tabs do with `ion-router-outlet`).
+ */
+@Directive({ selector: 'ion-tabs, IonTabs' })
+export class IonTabsDirective {
+  private el = inject(ElementRef);
+  private router = inject(Router, { optional: true });
+  private route = inject(ActivatedRoute, { optional: true });
+  private outlet = contentChild(RouterOutlet);
+
+  constructor() {
+    afterNextRender(() => {
+      const outlet = this.outlet();
+      if (!outlet || !this.router) return;
+      const tabs = this.el.nativeElement;
+      const current = () => (outlet.isActivated ? outlet.activatedRoute.routeConfig?.path : undefined);
+      tabs.on('ionTabsDidChange', (e: any) => e.tab !== current() && this.router!.navigate([e.tab], { relativeTo: this.route }));
+      const follow = () => {
+        const tab = current();
+        if (tab) tabs.select(tab);
+      };
+      outlet.activateEvents.subscribe(follow);
+      follow();
+    });
+  }
+}
+
 /** `<ion-virtual-list [items]>` with an `<ng-template let-item>`: NativeScript's ListView component on an `IonVirtualList`. */
 @Component({
   selector: 'ion-virtual-list, IonVirtualList',
@@ -229,7 +258,7 @@ export class IonMenuDirective {
 })
 export class IonVirtualListComponent extends ListViewComponent {}
 
-export const IonicNativeModule = [IonModalComponent, IonPopoverComponent, IonToolbarComponent, IonMenuDirective, IonVirtualListComponent] as const;
+export const IonicNativeModule = [IonModalComponent, IonPopoverComponent, IonToolbarComponent, IonMenuDirective, IonVirtualListComponent, IonTabsDirective] as const;
 
 /** Ionic Angular's `MenuController`. */
 @Injectable({ providedIn: 'root' })

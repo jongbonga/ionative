@@ -51,6 +51,8 @@ new Property<IonTabButton, boolean>({ name: 'disabled', defaultValue: false, val
 export abstract class IonTabBarBase extends View {
   declare ionColor: string;
   readonly buttons: IonTabButton[] = [];
+  /** Ionic's `slot="top"` puts the bar above the tabs (Material tabs on Android); the default is the bottom bar. */
+  declare slot: string;
   selectedTab?: string;
   tabs?: { select(tab: string): void };
 
@@ -81,7 +83,8 @@ makeIonColorProperty(IonTabBarBase as any);
 
 /**
  * `<IonTabs>`: `<IonTab>` children and an `<IonTabBar>`, as in Ionic. Fires `ionTabsWillChange` and
- * `ionTabsDidChange` with `detail.tab`; `select(tab)` and `getSelected()` work like Ionic's.
+ * `ionTabsDidChange` with `detail.tab`; `select(tab)` and `getSelected()` work like Ionic's. In Angular, a
+ * `<router-outlet>` in place of the `<IonTab>`s makes the tabs follow the router (each button's `tab` is a child route).
  */
 @CSSType('IonTabs')
 export class IonTabs extends GridLayout {
@@ -97,12 +100,16 @@ export class IonTabs extends GridLayout {
   _registerLayoutChild(child: View) {
     super._registerLayoutChild(child);
     if (child instanceof IonTabBarBase) {
-      GridLayout.setRow(child, 1);
+      const top = child.slot === 'top';
+      this.rows = top ? 'auto, *' : '*, auto';
+      for (const c of this.getChildren()) GridLayout.setRow(c, c === child ? (top ? 0 : 1) : top ? 1 : 0);
       this.bar = child;
       child.tabs = this;
       child.selectedTab = this.selected;
       child.applySelection();
-    } else if (child instanceof IonTab) {
+    } else {
+      GridLayout.setRow(child, this.bar?.slot === 'top' ? 1 : 0);
+      if (!(child instanceof IonTab)) return;
       if (this.selected === undefined) this.select(child.tab);
       else child.visibility = child.tab === this.selected ? 'visible' : 'collapse';
     }

@@ -95,7 +95,10 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
   navigation bar, so put a plain title in the menu for now. The menu stays registered until its Angular page is destroyed.
   On a pushed iOS page the native back button stays beside the menu button. `side="end"` and `menuController.enable()`
   verified on both platforms; with no `menu` given, the enabled start menu is used, else any enabled one (as in Ionic).
-- `ion-tabs`: Ionic's non-router form only (`<ion-tab tab="x">` content). Bottom bar only; Android shows at most five
+- `ion-tabs`: `<ion-tab tab="x">` content, or (Angular) a `<router-outlet>` with each button's `tab` a child route.
+  The router form uses Angular's plain `router-outlet`, so a tab's page is recreated when you come back to it (Ionic
+  keeps a navigation stack per tab). `slot="top"`: Material `TabLayout` on Android; iOS has no top tab bar, so it is
+  a `UITabBar` placed above the content (on iOS 26 the floating glass capsule). Android's bottom bar shows at most five
   tabs and uses system drawables, so icons are approximations. An `ion-badge` in a tab button becomes the native badge
   (`UITabBarItem.badgeValue` / Material `BadgeDrawable`). `ion-tab` is a GridLayout, so a lone child stretches (wrap content
   in a StackLayout). On iOS 26 a `color` paints the bar's full-width view behind the floating glass capsule (not the safe
