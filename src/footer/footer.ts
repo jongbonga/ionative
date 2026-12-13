@@ -1,4 +1,5 @@
 import { CSSType, Color, GridLayout, isIOS, type View } from '@nativescript/core';
+import { isDarkMode, styleDefault } from '../common/theme';
 
 /**
  * `<IonFooter>`: a bar under the page content, styled like Ionic's footer toolbar (a translucent bar with a
@@ -15,14 +16,22 @@ export class IonFooter extends GridLayout {
     this.minHeight = isIOS ? 44 : 56;
     this.padding = '4 8';
     this.verticalAlignment = 'bottom';
+    if (isIOS) this.style.borderTopWidth = 0.55;
+    else this.androidElevation = 4;
+  }
+
+  onLoaded() {
+    super.onLoaded();
+    this.refreshIonStyle();
+  }
+
+  /** Ionic's toolbar colors for light and dark, unless the app's CSS set its own; re-applied on a theme change. */
+  refreshIonStyle(): void {
+    const dark = isDarkMode();
     if (isIOS) {
-      this.style.backgroundColor = new Color('#f7f7f7');
-      this.style.borderTopWidth = 0.55;
-      this.style.borderTopColor = new Color('rgba(0, 0, 0, 0.2)');
-    } else {
-      this.style.backgroundColor = new Color('#ffffff');
-      this.androidElevation = 4;
-    }
+      styleDefault(this, 'backgroundColor', new Color(dark ? '#1c1c1d' : '#f7f7f7'));
+      styleDefault(this, 'borderTopColor', new Color(dark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'));
+    } else styleDefault(this, 'backgroundColor', new Color(dark ? '#1f1f1f' : '#ffffff'));
   }
 
   _registerLayoutChild(child: View) {

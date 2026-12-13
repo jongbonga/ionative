@@ -25,18 +25,40 @@ export interface ResolvedColor {
   contrast: Color;
 }
 
+/** Black or white, whichever reads better on `c` (the YIQ brightness Ionic's color generator uses). */
+export function contrastFor(c: { r: number; g: number; b: number }): '#000000' | '#ffffff' {
+  return (c.r * 299 + c.g * 587 + c.b * 114) / 1000 >= 128 ? '#000000' : '#ffffff';
+}
+
+const warned = new Set<string>();
+
 /**
  * Resolves Ionic's `color` attribute the same way Ionic does: a named color reads
  * `--ion-color-<name>` and `--ion-color-<name>-contrast` from CSS (inherited down the view tree,
- * so `.ns-dark` or a parent class can re-theme a subtree). Any other value is used as a literal color.
+ * so `.ns-dark` or a parent class can re-theme a subtree). Any other value is used as a literal color,
+ * with black or white as its contrast. A value that is not a color at all (a typo) falls back to
+ * `fallback` with one console warning, instead of throwing inside a view's style refresh.
+ *
+ * The CSS variables are read on every call, so calling it again after a theme change gives the new colors.
  */
 export function resolveIonColor(view: Styled, color: string | undefined, fallback: IonColorName = 'primary'): ResolvedColor {
-  const name = color || fallback;
+  let name = (color || fallback).trim();
   if (!isIonColorName(name)) {
-    return { base: new Color(name), contrast: new Color('#ffffff') };
+    if (Color.isValid(name)) {
+      const base = new Color(name);
+      return { base, contrast: new Color(contrastFor(base)) };
+    }
+    if (!warned.has(name)) {
+      warned.add(name);
+      console.warn(`IONative: "${name}" is not an Ionic color name or a CSS color; using "${fallback}".`);
+    }
+    name = fallback;
   }
-  const css = (v: string) => view.style.getCssVariable(v)?.trim() || null;
-  const [base, contrast] = DEFAULTS[name];
+  const css = (v: string) => {
+    const value = view.style.getCssVariable(v)?.trim();
+    return value && Color.isValid(value) ? value : null;
+  };
+  const [base, contrast] = DEFAULTS[name as IonColorName];
   return {
     base: new Color(css(`--ion-color-${name}`) ?? base),
     contrast: new Color(css(`--ion-color-${name}-contrast`) ?? contrast),

@@ -1,4 +1,5 @@
 import { CSSType, Color, Image, Label, Property, StackLayout, WrapLayout, booleanConverter, isIOS, type View } from '@nativescript/core';
+import { ionTextColor } from '../common/theme';
 import { resolveIonColor, withAlpha } from '../common/color';
 import { makeIonColorProperty } from '../common/ion-color';
 import { chevronForwardOutline } from '../icon/builtin';
@@ -92,7 +93,7 @@ export class IonBreadcrumbs extends WrapLayout {
     // Not eachLayoutChild: it skips the collapsed crumbs.
     const crumbs: IonBreadcrumb[] = [];
     this.eachChildView((c) => (c instanceof IonBreadcrumb && crumbs.push(c), true));
-    const text = new Color(this.style.getCssVariable('--ion-text-color') || '#000000');
+    const text = ionTextColor(this);
     const tone = this.ionColor ? resolveIonColor(this, this.ionColor).base : withAlpha(text, 0.6);
     const max = Number(this.maxItems) || 0;
     const before = Number(this.itemsBeforeCollapse ?? 1), after = Number(this.itemsAfterCollapse ?? 1);

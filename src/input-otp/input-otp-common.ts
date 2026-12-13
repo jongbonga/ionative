@@ -1,4 +1,5 @@
 import { CSSType, Color, GridLayout, Label, Property, StackLayout, TextField, booleanConverter } from '@nativescript/core';
+import { isDarkMode } from '../common/theme';
 import { resolveIonColor } from '../common/color';
 import { makeIonColorProperty } from '../common/ion-color';
 
@@ -83,14 +84,15 @@ export abstract class IonInputOtpBase extends GridLayout {
     const value = this.value ?? '';
     if (this.field.text !== value) this.field.text = value;
     const { base } = resolveIonColor(this, this.ionColor);
+    const dark = isDarkMode();
     const radius = this.shape === 'rectangular' ? 0 : this.shape === 'soft' ? 6 : 12;
     this.boxes.forEach((box, i) => {
       box.text = value[i] ?? '';
       const active = i === Math.min(value.length, length - 1);
       box.borderRadius = radius;
       box.borderWidth = this.fill === 'solid' ? (active ? 2 : 0) : active ? 2 : 1;
-      box.borderColor = active ? base : new Color('#c8c8cc');
-      box.backgroundColor = this.fill === 'solid' ? new Color('#f0f0f3') : new Color('transparent');
+      box.borderColor = active ? base : new Color(dark ? '#48484a' : '#c8c8cc');
+      box.backgroundColor = this.fill === 'solid' ? new Color(dark ? '#2c2c2e' : '#f0f0f3') : new Color('transparent');
     });
     this.opacity = this.isEnabled ? 1 : 0.5;
   }

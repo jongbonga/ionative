@@ -37,8 +37,17 @@ export class IonOverlay<O = any, T = any> {
     if (!this.close && !this.done) this.close = this.presenter(this);
   }
 
+  /**
+   * Takes the overlay off screen. False when there was nothing on screen. Dismissing an overlay that was
+   * never presented retires it: `onDidDismiss()` resolves (so whoever built its content can release it)
+   * and a later `present()` does nothing.
+   */
   async dismiss(data?: T, role?: string): Promise<boolean> {
-    if (!this.close || this.done) return false;
+    if (this.done) return false;
+    if (!this.close) {
+      this.finish({ data, role });
+      return false;
+    }
     this.result = { data, role };
     this.close();
     return true;

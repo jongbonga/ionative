@@ -72,6 +72,12 @@ export class IonModal<T = any> {
 
   /** Closes the modal. `role` is undefined unless given, as in Ionic. False when there is nothing to close. */
   async dismiss(data?: T, role?: string): Promise<boolean> {
+    if (this.state === 'created') {
+      // Never presented: retire it, so whoever built the content can release it.
+      this.state = 'closed';
+      this.resolveDismiss({ data, role });
+      return false;
+    }
     if (this.state !== 'open' || !this.handle) return false;
     this.state = 'closing';
     this.result = { data, role };

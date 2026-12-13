@@ -1,4 +1,5 @@
 import { CSSType, Color, Property, StackLayout, booleanConverter } from '@nativescript/core';
+import { ionTextColor } from '../common/theme';
 
 /**
  * `<IonSkeletonText animated style="width: 60%">`: a rounded placeholder bar, the same view on both platforms
@@ -21,7 +22,7 @@ export class IonSkeletonText extends StackLayout {
   onLoaded() {
     super.onLoaded();
     // Ionic: rgba(var(--ion-text-color-rgb), .065).
-    const text = new Color(this.style.getCssVariable('--ion-text-color') || '#000000');
+    const text = ionTextColor(this);
     this.style.backgroundColor = new Color(Math.round(0.065 * 255), text.r, text.g, text.b);
     this.refreshAnimation();
   }

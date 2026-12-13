@@ -1,4 +1,5 @@
 import { CSSType, Color, GridLayout, Property, booleanConverter, type View } from '@nativescript/core';
+import { ionBackgroundColor, isDarkMode } from '../common/theme';
 import { menuController, type IonMenuBase } from '../menu/menu';
 
 const breakpoints: Record<string, number> = { xs: 0, sm: 576, md: 768, lg: 992, xl: 1200 };
@@ -47,9 +48,9 @@ export class IonSplitPane extends GridLayout {
       menu.disabled = true;
       menu.width = Math.max(270, Math.min(width * 0.28, 400));
       menu.translateX = 0;
-      if (!menu.style.backgroundColor) menu.style.backgroundColor = new Color(this.style.getCssVariable('--ion-background-color') || '#ffffff');
+      if (!menu.style.backgroundColor) menu.style.backgroundColor = ionBackgroundColor(this);
       menu.style.borderRightWidth = 0.5;
-      menu.style.borderRightColor = new Color('rgba(0, 0, 0, 0.13)');
+      menu.style.borderRightColor = new Color(isDarkMode() ? 'rgba(255, 255, 255, 0.13)' : 'rgba(0, 0, 0, 0.13)');
       GridLayout.setColumn(menu, 0);
       this.insertChild(menu, 0);
     } else {

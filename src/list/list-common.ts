@@ -1,4 +1,5 @@
 import { CSSType, Color, ContentView, FlexboxLayout, Label, Property, StackLayout, View, booleanConverter, isIOS } from '@nativescript/core';
+import { ionTextColor, ionBackgroundColor } from '../common/theme';
 import { makeIonColorProperty } from '../common/ion-color';
 import { resolveIonColor, withAlpha } from '../common/color';
 
@@ -170,7 +171,7 @@ new Property<IonItemBase, boolean>({ name: 'detail', valueConverter: booleanConv
 new Property<IonItemBase, IonItemLines>({ name: 'lines', valueChanged: refreshItem }).register(IonItemBase);
 makeIonColorProperty(IonItemBase);
 
-const textColor = (view: View) => new Color(view.style.getCssVariable('--ion-text-color') || '#000000');
+const textColor = (view: View) => ionTextColor(view);
 
 /**
  * `<IonListHeader>`: a section title above a list, usually an `<IonLabel>` and an optional `<IonButton>`.
@@ -237,7 +238,7 @@ export class IonItemDivider extends FlexboxLayout {
   refreshIonStyle() {
     const text = textColor(this);
     const { base, contrast } = resolveIonColor(this, this.ionColor);
-    this.style.backgroundColor = this.ionColor ? base : isIOS ? withAlpha(text, 0.06) : new Color(this.style.getCssVariable('--ion-background-color') || '#ffffff');
+    this.style.backgroundColor = this.ionColor ? base : isIOS ? withAlpha(text, 0.06) : ionBackgroundColor(this);
     this.style.color = this.ionColor ? contrast : withAlpha(text, 0.6);
     this.style.borderBottomWidth = isIOS ? 0 : 1;
     this.style.borderBottomColor = withAlpha(text, 0.13);

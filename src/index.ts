@@ -61,3 +61,10 @@ export type { IonOverlayButton, IonOverlayResult } from './common/overlay';
 export { resolveIonColor, isIonColorName } from './common/color';
 export type { IonColorName, ResolvedColor } from './common/color';
 export { ionElements } from './elements';
+export { DeclarativeOverlay } from './common/declarative';
+export type { PresentedOverlay, DeclarativeOverlayHooks } from './common/declarative';
+export { refreshIonTheme, isDarkMode } from './common/theme';
+
+// Components re-read their colors when the system switches between light and dark.
+import { installThemeRefresh } from './common/theme';
+installThemeRefresh();

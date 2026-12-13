@@ -1,4 +1,5 @@
 import { Utils } from '@nativescript/core';
+import { isDarkMode } from '../common/theme';
 import { resolveIonColor, withAlpha } from '../common/color';
 import { materialContext } from '../common/material-context';
 import { IonDatetimeBase, IonDatetimeButtonBase, IonDatetimePresentation, parseIso } from './datetime-common';
@@ -130,13 +131,15 @@ export class IonDatetimeButton extends IonDatetimeButtonBase {
    * MaterialComponents, which NativeScript's AppCompat AppTheme is not.
    */
   private open() {
+    // The platform dialog theme for the current appearance (a fixed Light theme stayed white in dark mode).
+    const dialogTheme = () => (isDarkMode() ? android.R.style.Theme_Material_Dialog : android.R.style.Theme_Material_Light_Dialog);
     const dt = this.linked;
     if (!dt) return;
     const date = dt.date;
     const pickTime = () =>
       new android.app.TimePickerDialog(
         this._context,
-        android.R.style.Theme_Material_Light_Dialog,
+        dialogTheme(),
         new android.app.TimePickerDialog.OnTimeSetListener({
           onTimeSet: (_v, hour, minute) => {
             date.setHours(hour, minute);
@@ -150,7 +153,7 @@ export class IonDatetimeButton extends IonDatetimeButtonBase {
     if (dt.presentation === 'time') return pickTime();
     const dialog = new android.app.DatePickerDialog(
       this._context,
-      android.R.style.Theme_Material_Light_Dialog,
+      dialogTheme(),
       new android.app.DatePickerDialog.OnDateSetListener({
         onDateSet: (_v, y, m, d) => {
           date.setFullYear(y, m, d);

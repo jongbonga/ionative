@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "paths": { "ionative": ["./src/index.ts"] } },
+  "include": ["references.d.ts", "src/angular/**/*.ts"]
+}

@@ -1,8 +1,9 @@
 import { CSSType, Color, Label, StackLayout, isIOS } from '@nativescript/core';
+import { ionTextColor, ionBackgroundColor } from '../common/theme';
 import { resolveIonColor, withAlpha } from '../common/color';
 import { makeIonColorProperty } from '../common/ion-color';
 
-const textColor = (view: StackLayout | Label) => new Color(view.style.getCssVariable('--ion-text-color') || '#000000');
+const textColor = (view: StackLayout | Label) => ionTextColor(view);
 
 /**
  * `<IonCard color>` with `<IonCardHeader>` (`<IonCardSubtitle>`, `<IonCardTitle>`) and `<IonCardContent>`.
@@ -29,7 +30,7 @@ export class IonCard extends StackLayout {
 
   refreshIonStyle() {
     const { base, contrast } = resolveIonColor(this, this.ionColor);
-    this.style.backgroundColor = this.ionColor ? base : new Color(this.style.getCssVariable('--ion-background-color') || '#ffffff');
+    this.style.backgroundColor = this.ionColor ? base : ionBackgroundColor(this);
     this.style.color = this.ionColor ? contrast : withAlpha(textColor(this), isIOS ? 0.6 : 0.55);
   }
 }
