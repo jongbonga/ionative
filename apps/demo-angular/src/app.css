@@ -7,3 +7,14 @@
 .ns-root, .ns-modal {
   --ion-color-primary: #3880ff;
 }
+
+/* NativeScript stack layouts ignore Tailwind's gap-*: space their children with margins instead. */
+.stack > * {
+  margin-bottom: 12;
+}
+
+.section {
+  font-size: 13;
+  color: var(--ion-color-medium);
+  margin-top: 12;
+}

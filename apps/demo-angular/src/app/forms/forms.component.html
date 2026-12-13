@@ -1,0 +1,26 @@
+<ActionBar title="Form controls"></ActionBar>
+<ScrollView class="bg-light">
+  <StackLayout class="p-4 stack">
+    <Label [text]="log()" class="text-medium"></Label>
+
+    <Label text="ion-toggle" class="section"></Label>
+    <ion-toggle [checked]="wifi()" (ionChange)="wifi.set($any($event).detail.checked); changed('wifi', $any($event).detail.checked)">Wi-Fi</ion-toggle>
+    <ion-toggle checked="true" color="success" (ionChange)="changed('success', $any($event).detail.checked)">Success color</ion-toggle>
+    <ion-toggle labelPlacement="end" color="danger">Label at the end</ion-toggle>
+    <ion-toggle checked="true" disabled="true">Disabled</ion-toggle>
+
+    <Label text="ion-checkbox" class="section"></Label>
+    <ion-checkbox checked="true" (ionChange)="changed('terms', $any($event).detail.checked)">Accept terms</ion-checkbox>
+    <ion-checkbox indeterminate="true" color="tertiary">Indeterminate</ion-checkbox>
+    <ion-checkbox labelPlacement="end" color="warning">Label at the end</ion-checkbox>
+    <ion-checkbox checked="true" disabled="true">Disabled</ion-checkbox>
+
+    <Label text="ion-spinner" class="section"></Label>
+    <StackLayout orientation="horizontal">
+      <ion-spinner [paused]="!spinning()" class="mr-4"></ion-spinner>
+      <ion-spinner color="primary" class="mr-4"></ion-spinner>
+      <ion-spinner name="lines-small" color="danger" class="mr-4"></ion-spinner>
+      <ion-button text="Pause / play" fill="clear" (tap)="spinning.set(!spinning())"></ion-button>
+    </StackLayout>
+  </StackLayout>
+</ScrollView>
