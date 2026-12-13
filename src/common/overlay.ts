@@ -1,0 +1,67 @@
+/** Ionic's overlay result: `onDidDismiss()` resolves with `{ data, role }`. */
+export interface IonOverlayResult<T = any> {
+  data?: T;
+  role?: string;
+}
+
+/** A button in an alert, action sheet or toast. A handler returning `false` keeps the overlay open, as in Ionic. */
+export interface IonOverlayButton {
+  text?: string;
+  role?: 'cancel' | 'destructive' | 'selected' | string;
+  icon?: string;
+  data?: any;
+  handler?: (value?: any) => boolean | void | Promise<boolean | void>;
+}
+
+/** What a platform presenter returns: how to take the overlay off screen. */
+export type IonOverlayClose = () => void;
+
+/**
+ * What `alertController.create()`, `actionSheetController.create()` and `toastController.create()` return:
+ * `present()`, `dismiss(data, role)` and `onDidDismiss()`, like Ionic's overlay elements.
+ * The presenter shows the native UI and calls `finish(result)` once it is gone.
+ */
+export class IonOverlay<O = any, T = any> {
+  private close?: IonOverlayClose;
+  private result: IonOverlayResult<T> = { role: 'backdrop' };
+  private resolveDismiss!: (r: IonOverlayResult<T>) => void;
+  private readonly dismissed = new Promise<IonOverlayResult<T>>((resolve) => (this.resolveDismiss = resolve));
+  private done = false;
+
+  constructor(
+    readonly options: O,
+    private readonly presenter: (overlay: IonOverlay<O, T>) => IonOverlayClose,
+  ) {}
+
+  async present(): Promise<void> {
+    if (!this.close && !this.done) this.close = this.presenter(this);
+  }
+
+  async dismiss(data?: T, role?: string): Promise<boolean> {
+    if (!this.close || this.done) return false;
+    this.result = { data, role };
+    this.close();
+    return true;
+  }
+
+  onDidDismiss(): Promise<IonOverlayResult<T>> {
+    return this.dismissed;
+  }
+
+  /** Runs a button's handler; dismisses with the button's role unless the handler returned false. */
+  async press(button: IonOverlayButton, value?: any, data: any = button.data) {
+    if ((await button.handler?.(value)) === false) return;
+    this.dismiss(data, button.role);
+  }
+
+  /** For presenters: the native UI is gone. Resolves `onDidDismiss()` once. */
+  finish(result?: IonOverlayResult<T>) {
+    if (this.done) return;
+    this.done = true;
+    this.resolveDismiss(result ?? this.result);
+  }
+}
+
+/** Ionic accepts plain strings as buttons. */
+export const toButtons = (buttons: (string | IonOverlayButton)[] = []): IonOverlayButton[] =>
+  buttons.map((b) => (typeof b === 'string' ? { text: b } : b));

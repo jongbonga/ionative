@@ -1,6 +1,7 @@
 import { Component, Injectable, Injector, TemplateRef, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
 import { generateNativeScriptView } from '@nativescript/angular';
 import { modalController, type IonModal, type IonModalOptions, type IonModalResult } from '../modal/modal';
+import { actionSheetController, alertController, toastController, type ActionSheetOptions, type AlertOptions, type ToastOptions } from '../overlay/overlay';
 
 export interface ModalOptions extends Omit<IonModalOptions, 'content' | 'componentProps'> {
   /** A standalone component, or an `<ng-template>`. */
@@ -90,3 +91,21 @@ export class IonModalComponent {
 
 /** Standalone imports for components using IONative's Angular API. */
 export const IonicNativeModule = [IonModalComponent] as const;
+
+/** Ionic Angular's `AlertController`. */
+@Injectable({ providedIn: 'root' })
+export class AlertController {
+  create = (options: AlertOptions) => alertController.create(options);
+}
+
+/** Ionic Angular's `ActionSheetController`. */
+@Injectable({ providedIn: 'root' })
+export class ActionSheetController {
+  create = (options: ActionSheetOptions) => actionSheetController.create(options);
+}
+
+/** Ionic Angular's `ToastController`. */
+@Injectable({ providedIn: 'root' })
+export class ToastController {
+  create = (options: ToastOptions) => toastController.create(options);
+}
