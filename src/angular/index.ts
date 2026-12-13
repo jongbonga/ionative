@@ -1,0 +1,92 @@
+import { Component, Injectable, Injector, TemplateRef, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
+import { generateNativeScriptView } from '@nativescript/angular';
+import { modalController, type IonModal, type IonModalOptions, type IonModalResult } from '../modal/modal';
+
+export interface ModalOptions extends Omit<IonModalOptions, 'content' | 'componentProps'> {
+  /** A standalone component, or an `<ng-template>`. */
+  component: Type<unknown> | TemplateRef<unknown>;
+  /** Assigned to the component instance, like Ionic's componentProps. */
+  componentProps?: Record<string, unknown>;
+  injector?: Injector;
+}
+
+/** Ionic Angular's `ModalController`, rendering Angular content into IONative's native modals. */
+@Injectable({ providedIn: 'root' })
+export class ModalController {
+  private injector = inject(Injector);
+  private stack: IonModal[] = [];
+
+  async create<T = any>({ component, componentProps, injector = this.injector, ...options }: ModalOptions): Promise<IonModal<T>> {
+    const view = generateNativeScriptView(component, { injector });
+    if (componentProps && !(component instanceof TemplateRef)) {
+      Object.assign((view.ref as ComponentRef<any>).instance, componentProps);
+    }
+    ('changeDetectorRef' in view.ref ? view.ref.changeDetectorRef : view.ref).detectChanges();
+    const modal = await modalController.create<T>({ ...options, content: view.firstNativeLikeView });
+    this.stack.push(modal);
+    modal.onDidDismiss().then(() => {
+      this.stack.splice(this.stack.indexOf(modal), 1);
+      view.ref.destroy();
+    });
+    return modal;
+  }
+
+  /** Dismisses the top-most modal, like Ionic's `modalCtrl.dismiss(data, role)` from inside a modal. */
+  dismiss(data?: unknown, role?: string) {
+    return this.stack.at(-1)?.dismiss(data, role) ?? Promise.resolve(false);
+  }
+
+  getTop() {
+    return Promise.resolve(this.stack.at(-1));
+  }
+}
+
+/**
+ * Declarative modal, as in Ionic Angular:
+ *   <ion-modal [isOpen]="open()" [breakpoints]="[0, 0.5, 1]" (didDismiss)="open.set(false)">
+ *     <ng-template>...</ng-template>
+ *   </ion-modal>
+ */
+@Component({ selector: 'ion-modal', template: '' })
+export class IonModalComponent {
+  readonly isOpen = input(false);
+  readonly breakpoints = input<number[]>();
+  readonly initialBreakpoint = input<number>();
+  readonly handle = input(true);
+  readonly canDismiss = input(true);
+  readonly didPresent = output<void>();
+  readonly didDismiss = output<IonModalResult>();
+
+  private template = contentChild.required(TemplateRef);
+  private controller = inject(ModalController);
+  private injector = inject(Injector);
+  private modal?: IonModal;
+
+  constructor() {
+    effect(() => (this.isOpen() ? this.present() : this.dismiss()));
+  }
+
+  async present() {
+    if (this.modal) return;
+    this.modal = await this.controller.create({
+      component: this.template(),
+      injector: this.injector,
+      breakpoints: this.breakpoints(),
+      initialBreakpoint: this.initialBreakpoint(),
+      handle: this.handle(),
+      canDismiss: this.canDismiss(),
+    });
+    await this.modal.present();
+    this.didPresent.emit();
+    const result = await this.modal.onDidDismiss();
+    this.modal = undefined;
+    this.didDismiss.emit(result);
+  }
+
+  dismiss(data?: unknown, role?: string) {
+    return this.modal?.dismiss(data, role) ?? Promise.resolve(false);
+  }
+}
+
+/** Standalone imports for components using IONative's Angular API. */
+export const IonicNativeModule = [IonModalComponent] as const;

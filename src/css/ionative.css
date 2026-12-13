@@ -5,6 +5,8 @@
  * .ns-root is NativeScript's app root, .ns-modal the root of every modal.
  */
 .ns-root, .ns-modal {
+  --ion-text-color: #000000;
+  --ion-background-color: #ffffff;
   --ion-color-primary: #0054e9;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-secondary: #0163aa;
@@ -27,11 +29,18 @@
 
 /* NativeScript adds .ns-dark to the root in dark mode. */
 .ns-dark {
+  --ion-text-color: #ffffff;
+  --ion-background-color: #000000;
   --ion-color-primary: #4d8dff;
   --ion-color-light: #222428;
   --ion-color-light-contrast: #ffffff;
   --ion-color-dark: #f4f5f8;
   --ion-color-dark-contrast: #000000;
+}
+
+/* The app and every modal (a separate root) use Ionic's text color; Android text otherwise defaults to grey. */
+.ns-root, .ns-modal {
+  color: var(--ion-text-color);
 }
 
 /* MaterialButton's own padding is lost to CSS resets such as Tailwind's preflight (* { padding: 0 }). */

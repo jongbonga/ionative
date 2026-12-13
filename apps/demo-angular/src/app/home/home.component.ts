@@ -1,35 +1,37 @@
-import { Component, Injector, NO_ERRORS_SCHEMA, OnDestroy, TemplateRef, ViewContainerRef, inject, signal, viewChild } from '@angular/core';
-import { NativeScriptCommonModule, generateNativeScriptView } from '@nativescript/angular';
-import { modalController, type IonModal } from 'ionative';
+import { Component, NO_ERRORS_SCHEMA, OnDestroy, TemplateRef, inject, signal, viewChild } from '@angular/core';
+import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
+import { IonicNativeModule, ModalController } from 'ionative/angular';
 
 @Component({
   selector: 'ns-home',
   templateUrl: './home.component.html',
-  imports: [NativeScriptCommonModule],
+  imports: [NativeScriptCommonModule, IonicNativeModule],
   schemas: [NO_ERRORS_SCHEMA],
 })
 export class HomeComponent implements OnDestroy {
-  private injector = inject(Injector);
-  private vcr = inject(ViewContainerRef);
+  private modalCtrl = inject(ModalController);
+  private router = inject(RouterExtensions);
   private sheet = viewChild.required<TemplateRef<unknown>>('sheet');
-  private modal?: IonModal;
 
   progress = signal(0);
+  declarativeOpen = signal(false);
   private timer = setInterval(() => this.progress.update((p) => (p >= 1 ? 0 : +(p + 0.05).toFixed(2))), 300);
 
   openSheet = () => this.open({ breakpoints: [0, 0.5, 1], initialBreakpoint: 0.5 });
   openCard = () => this.open({});
 
+  go(page: string) {
+    this.router.navigate([page]);
+  }
+
   close() {
-    this.modal?.dismiss({ saved: true }, 'confirm');
+    this.modalCtrl.dismiss({ saved: true }, 'confirm');
   }
 
   private async open(opts: { breakpoints?: number[]; initialBreakpoint?: number }) {
-    const view = generateNativeScriptView(this.sheet(), { viewContainerRef: this.vcr, injector: this.injector });
-    this.modal = await modalController.create({ content: view.firstNativeLikeView, ...opts });
-    await this.modal.present();
-    const { data, role } = await this.modal.onDidDismiss();
-    view.ref.destroy();
+    const modal = await this.modalCtrl.create({ component: this.sheet(), ...opts });
+    await modal.present();
+    const { data, role } = await modal.onDidDismiss();
     console.log('modal dismissed', role, data);
   }
 

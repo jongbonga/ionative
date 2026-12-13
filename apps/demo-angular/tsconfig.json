@@ -14,6 +14,10 @@
       "~/*": ["./src/*"],
       "@/*": ["./src/*"],
       "ionative": ["../../src/index.ts"],
+      "ionative/angular": ["../../src/angular/index.ts"],
+      "@angular/*": ["./node_modules/@angular/*"],
+      "@nativescript/angular": ["./node_modules/@nativescript/angular"],
+      "rxjs": ["./node_modules/rxjs"],
       "@nativescript/core": ["./node_modules/@nativescript/core"],
       "@nativescript/core/*": ["./node_modules/@nativescript/core/*"]
     }

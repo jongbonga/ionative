@@ -1,1 +1,1 @@
-{ "extends": "./tsconfig.json", "compilerOptions": { "moduleSuffixes": [".ios", ""], "paths": { "ionative": ["./src/index.ts"] } }, "exclude": ["src/**/*.android.ts"] }
+{ "extends": "./tsconfig.json", "compilerOptions": { "moduleSuffixes": [".ios", ""], "paths": { "ionative": ["./src/index.ts"] } }, "exclude": ["src/**/*.android.ts", "src/angular/**"] }

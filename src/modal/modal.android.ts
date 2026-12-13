@@ -25,12 +25,14 @@ function presentSheet(modal: IonModal, onClosed: () => void): IonModalPlatformHa
   content.parent = Application.getRootView();
   content._isAddedToNativeVisualTree = true;
 
-  const container = new android.widget.LinearLayout(context);
-  container.setOrientation(android.widget.LinearLayout.VERTICAL);
+  // Like Ionic, the handle floats over the top of the content instead of pushing it down.
+  content.cssClasses.add('ns-modal');
+  const container = new android.widget.FrameLayout(context);
+  container.addView(content.nativeViewProtected, new android.widget.FrameLayout.LayoutParams(-1, -1));
   if (handle) {
-    container.addView(new (com.google.android.material.bottomsheet as any).BottomSheetDragHandleView(context));
+    const handleView = new (com.google.android.material.bottomsheet as any).BottomSheetDragHandleView(context);
+    container.addView(handleView, new android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.TOP));
   }
-  container.addView(content.nativeViewProtected, new android.widget.LinearLayout.LayoutParams(-1, -1));
 
   const dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(context);
   dialog.setContentView(container, new android.view.ViewGroup.LayoutParams(-1, maxHeight));
