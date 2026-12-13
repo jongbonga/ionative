@@ -17,7 +17,8 @@ export class IonSpinner extends IonSpinnerBase {
   protected applyNativeStyle(): void {
     const indicator = this.nativeViewProtected as Indicator;
     const colors = Array.create('int', 1);
-    colors[0] = resolveIonColor(this, this.ionColor).base.android;
+    // Like Ionic (currentColor), an uncolored spinner takes the text color.
+    colors[0] = this.ionColor || !this.style.color ? resolveIonColor(this, this.ionColor).base.android : this.style.color.android;
     indicator.setIndicatorColor(colors);
     indicator.setIndicatorSize(Utils.layout.toDevicePixels(this.small ? 20 : 28));
     indicator.setTrackThickness(Utils.layout.toDevicePixels(this.small ? 3 : 4));

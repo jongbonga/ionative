@@ -10,11 +10,11 @@ export class IonSpinner extends IonSpinnerBase {
 
   protected applyNativeStyle(): void {
     const view = this.nativeViewProtected as UIActivityIndicatorView;
-    // Ionic's ios spinner is grey unless a color is set.
-    view.color = this.ionColor ? resolveIonColor(this, this.ionColor).base.ios : UIColor.secondaryLabelColor;
+    // Like Ionic (currentColor), an uncolored spinner takes the text color.
+    view.color = this.ionColor ? resolveIonColor(this, this.ionColor).base.ios : (this.style.color?.ios ?? UIColor.labelColor);
     view.transform = this.small ? CGAffineTransformMakeScale(0.75, 0.75) : CGAffineTransformIdentity;
+    view.hidesWhenStopped = false;
     if (this.paused) view.stopAnimating();
     else view.startAnimating();
-    view.hidesWhenStopped = false;
   }
 }

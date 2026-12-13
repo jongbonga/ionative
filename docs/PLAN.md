@@ -47,7 +47,10 @@ Tailwind bridge, Core XML example. Type-checked for both platforms.
 - Declarative `<ion-modal [isOpen]>` wrappers for Angular and Vue on top of `modalController`.
 - Visual tests: screenshot each component in both modes.
 
-**Phase 2: the everyday set.** `ion-toggle` (UISwitch / MaterialSwitch), `ion-checkbox`, `ion-input` / `ion-textarea`,
+Phase 1 is done (branch `phase1/angular-demo`): the Angular demo runs on both platforms, and `ionative/angular`
+ships `ModalController` and `<ion-modal [isOpen]>`.
+
+**Phase 2: the everyday set.** Done so far: toggle, checkbox, spinner. `ion-toggle` (UISwitch / MaterialSwitch), `ion-checkbox`, `ion-input` / `ion-textarea`,
 `ion-searchbar` (UISearchBar / SearchView), `ion-segment` (UISegmentedControl / MaterialButtonToggleGroup),
 `ion-spinner`, `ion-alert` and `ion-action-sheet` (UIAlertController / MaterialAlertDialog / BottomSheet),
 `ion-toast` (Snackbar), `ion-list` / `ion-item` on top of ListView.
@@ -58,6 +61,12 @@ adapter for Angular.
 
 **Phase 4: release.** npm package with framework sub-entry points (`ionative/angular`, `ionative/vue`), docs site with
 side-by-side Ionic vs IONative snippets, CI building the example on both platforms.
+
+## Platform gaps
+
+- Tailwind `gap-*`: NativeScript only supports `gap` on Android `FlexboxLayout`; StackLayout/GridLayout ignore it.
+- `ion-spinner`: native spinners only (no bubbles/dots/crescent shapes); Android `paused` is a still arc.
+- `ion-checkbox` on iOS: UIKit has no checkbox, so it is a UIButton drawing SF Symbols.
 
 ## Open questions
 

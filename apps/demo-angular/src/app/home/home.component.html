@@ -9,6 +9,7 @@
     <ion-button text="Open sheet modal" (tap)="openSheet()"></ion-button>
     <ion-button text="Open card modal" fill="outline" color="secondary" (tap)="openCard()"></ion-button>
     <ion-button text="Declarative ion-modal" fill="outline" (tap)="declarativeOpen.set(true)"></ion-button>
+    <ion-button text="Component modal" fill="outline" color="tertiary" (tap)="openComponent()"></ion-button>
     <ion-button text="Clear" fill="clear" color="danger"></ion-button>
     <ion-button text="Block, round, large" expand="block" shape="round" size="large" color="tertiary"></ion-button>
     <ion-button text="Disabled" disabled="true"></ion-button>
@@ -29,7 +30,7 @@
   </StackLayout>
 </ng-template>
 
-<ion-modal [isOpen]="declarativeOpen()" [breakpoints]="[0, 0.4, 1]" [initialBreakpoint]="0.4" (didDismiss)="declarativeOpen.set(false)">
+<ion-modal [isOpen]="declarativeOpen()" [breakpoints]="[0, 0.4, 1]" [initialBreakpoint]="0.4" (didDismiss)="declarativeOpen.set(false); log('ion-modal didDismiss', $event)">
   <ng-template>
     <StackLayout class="p-6 stack">
       <Label text="Declarative ion-modal" class="text-xl font-bold"></Label>

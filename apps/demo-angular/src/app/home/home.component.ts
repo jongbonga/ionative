@@ -1,6 +1,7 @@
 import { Component, NO_ERRORS_SCHEMA, OnDestroy, TemplateRef, inject, signal, viewChild } from '@angular/core';
 import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
 import { IonicNativeModule, ModalController } from 'ionative/angular';
+import { ProfileModalComponent } from './profile-modal.component';
 
 @Component({
   selector: 'ns-home',
@@ -20,6 +21,17 @@ export class HomeComponent implements OnDestroy {
   openSheet = () => this.open({ breakpoints: [0, 0.5, 1], initialBreakpoint: 0.5 });
   openCard = () => this.open({});
 
+  async openComponent() {
+    const modal = await this.modalCtrl.create({ component: ProfileModalComponent, componentProps: { name: 'Ada' }, breakpoints: [0, 0.5], initialBreakpoint: 0.5 });
+    await modal.present();
+    const { data, role } = await modal.onDidDismiss();
+    console.log('component modal dismissed', role, JSON.stringify(data));
+  }
+
+  log(label: string, result: { role?: string; data?: unknown }) {
+    console.log(label, result.role, JSON.stringify(result.data));
+  }
+
   go(page: string) {
     this.router.navigate([page]);
   }
@@ -32,7 +44,7 @@ export class HomeComponent implements OnDestroy {
     const modal = await this.modalCtrl.create({ component: this.sheet(), ...opts });
     await modal.present();
     const { data, role } = await modal.onDidDismiss();
-    console.log('modal dismissed', role, data);
+    console.log('modal dismissed', role, JSON.stringify(data));
   }
 
   ngOnDestroy() {
