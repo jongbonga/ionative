@@ -102,6 +102,12 @@ export abstract class IonItemSlidingBase extends GridLayout {
     return this.options(side)?.getActualSize().width ?? 0;
   }
 
+  onUnloaded(): void {
+    // The static must not keep a row of a page that is gone.
+    if (IonItemSlidingBase.opened === this) IonItemSlidingBase.opened = undefined;
+    super.onUnloaded();
+  }
+
   getOpenAmount() {
     return Promise.resolve(this.amount);
   }

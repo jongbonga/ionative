@@ -298,6 +298,10 @@ function presentToast(overlay: IonOverlay<ToastOptions>): IonOverlayClose {
     pill.transform = CGAffineTransformIdentity;
   }, null as any);
 
+  // A toast takes no focus, so VoiceOver would never read it: announce it.
+  const spoken = [o.header, o.message].filter(Boolean).join('. ');
+  if (spoken) UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, spoken as any);
+
   if (o.swipeGesture === 'vertical') {
     const pan = Callback.with((recognizer: UIPanGestureRecognizer) => {
       const dy = recognizer.translationInView(pill).y;

@@ -98,6 +98,9 @@ export class IonDatetime extends IonDatetimeBase {
       this.month.setValue(d.getMonth());
       this.year!.setValue(d.getFullYear());
     }
+    // `disabled` on the container does not reach the pickers inside it.
+    for (const picker of [this.datePicker, this.timePicker, this.month, this.year]) picker?.setEnabled(this.isEnabled);
+    (this.nativeViewProtected as android.view.View)?.setAlpha(this.isEnabled ? 1 : 0.38);
     this.syncing = false;
   }
 
