@@ -32,6 +32,11 @@ export abstract class IonSearchbarBase extends SearchBar {
     this.refreshIonStyle();
   }
 
+  onUnloaded(): void {
+    clearTimeout(this.timer);
+    super.onUnloaded();
+  }
+
   refreshIonStyle(): void {
     this.hint = this.placeholder ?? '';
     if (this.nativeViewProtected) this.applyNativeStyle();

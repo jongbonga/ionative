@@ -1,18 +1,12 @@
+import { BREAKPOINTS, FIXED, activeBreakpoints } from './breakpoints';
 import { Application, CSSType, FlexboxLayout, Property, Screen, StackLayout, booleanConverter, type View } from '@nativescript/core';
 
-/** Ionic's grid breakpoints (min width, dp). */
-const BREAKPOINTS = [
-  ['Xl', 1200],
-  ['Lg', 992],
-  ['Md', 768],
-  ['Sm', 576],
-  ['Xs', 0],
-] as const;
-/** `fixed` grid widths per breakpoint. */
-const FIXED: Record<string, number> = { Sm: 540, Md: 720, Lg: 960, Xl: 1140 };
-
-/** The breakpoints that apply at the current window width, widest first. */
-const active = () => BREAKPOINTS.filter(([, min]) => Screen.mainScreen.widthDIPs >= min).map(([name]) => name);
+/**
+ * The width breakpoints are measured against: the app window (split view, a resized window, a tablet in
+ * multi-window), falling back to the screen before the app has laid out.
+ */
+const windowWidth = () => Application.getRootView()?.getActualSize().width || Screen.mainScreen.widthDIPs;
+const active = () => activeBreakpoints(windowWidth());
 
 /** `<IonGrid fixed>`: padding around rows; `fixed` caps the width per breakpoint, like Ionic. */
 @CSSType('IonGrid')

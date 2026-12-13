@@ -6,7 +6,7 @@ export * from './searchbar-common';
 @NativeClass
 class IonSearchBarDelegate extends NSObject implements UISearchBarDelegate {
   static ObjCProtocols = [UISearchBarDelegate];
-  owner: WeakRef<IonSearchbar>;
+  owner!: WeakRef<IonSearchbar>;
 
   static with(owner: IonSearchbar) {
     const delegate = IonSearchBarDelegate.new() as IonSearchBarDelegate;

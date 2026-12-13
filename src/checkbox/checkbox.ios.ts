@@ -34,6 +34,10 @@ export class IonCheckbox extends IonCheckboxBase {
     button.setImageForState(UIImage.systemImageNamed(symbol), UIControlState.Normal);
     button.tintColor = on ? resolveIonColor(this, this.ionColor).base.ios : UIColor.systemGray3Color;
     button.alpha = this.isEnabled ? 1 : 0.3;
-    button.accessibilityTraits = UIAccessibilityTraitButton | (this.checked ? UIAccessibilityTraitSelected : 0);
+    // VoiceOver: a button named by the label, selected when checked, "mixed" when indeterminate.
+    button.isAccessibilityElement = true;
+    button.accessibilityLabel = this.accessibilityLabel || this.text || (null as any);
+    button.accessibilityValue = this.indeterminate ? 'mixed' : (null as any);
+    button.accessibilityTraits = UIAccessibilityTraitButton | (this.checked ? UIAccessibilityTraitSelected : 0) | (this.isEnabled ? 0 : UIAccessibilityTraitNotEnabled);
   }
 }

@@ -1,4 +1,5 @@
 import { Application, CSSType, Color, CoreTypes, GridLayout, StackLayout, isAndroid, isIOS, type View } from '@nativescript/core';
+import { ionBackgroundColor } from '../common/theme';
 
 /**
  * `<IonNav>`: Ionic's stand-alone navigation stack (not tied to the router or the page's navigation bar).
@@ -96,7 +97,7 @@ export class IonNav extends GridLayout {
     const width = this.getActualSize().width;
     const duration = isIOS ? 350 : 250;
     const curve = CoreTypes.AnimationCurve.easeOut;
-    if (!top.style.backgroundColor) top.style.backgroundColor = new Color(this.style.getCssVariable('--ion-background-color') || '#ffffff');
+    if (!top.style.backgroundColor) top.style.backgroundColor = ionBackgroundColor(this);
     if (isIOS) {
       top.translateX = forward ? width : 0;
       under.translateX = forward ? 0 : -width / 3;

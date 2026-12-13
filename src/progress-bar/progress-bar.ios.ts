@@ -53,6 +53,9 @@ export class IonProgressBar extends IonProgressBarBase {
     slide.toValue = width * 1.2;
     slide.duration = 1.5;
     slide.repeatCount = Number.POSITIVE_INFINITY;
+    // Core Animation drops animations when the app goes to the background or the view leaves the window;
+    // keeping it attached lets it resume by itself.
+    slide.removedOnCompletion = false;
     slide.timingFunction = CAMediaTimingFunction.functionWithName(kCAMediaTimingFunctionEaseInEaseOut);
     this.bar.addAnimationForKey(slide, ANIMATION_KEY);
   }

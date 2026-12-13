@@ -76,17 +76,22 @@ export class IonInput extends IonInputBase {
     field.borderRadius = this.fill ? 10 : 0;
     field.borderWidth = this.fill === 'outline' ? (focused ? 2 : 1) : 0;
     field.borderColor = focused ? base : ios(UIColor.separatorColor);
-    field.backgroundColor = this.fill === 'solid' ? ios(UIColor.tertiarySystemFillColor) : undefined;
+    field.backgroundColor = this.fill === 'solid' ? ios(UIColor.tertiarySystemFillColor) : (undefined as any);
     field.padding = this.fill ? '10 12' : '8 0';
 
     // Helper or error text, and the counter.
     const error = this.errorText;
     this.note.text = error || this.helperText || '';
     this.note.color = error ? resolveIonColor(this, 'danger').base : ios(UIColor.secondaryLabelColor);
-    this.count.text = this.counter && this.maxlength ? this.counterText : '';
     this.count.color = ios(UIColor.secondaryLabelColor);
-    this.bottom.visibility = this.note.text || this.count.text ? 'visible' : 'collapse';
+    this.applyValueStyle();
     this.opacity = this.isEnabled ? 1 : 0.4;
+  }
+
+  /** The counter is the only part that follows the text (Android's TextInputLayout counts by itself). */
+  protected applyValueStyle(): void {
+    this.count.text = this.counter && this.maxlength ? this.counterText : '';
+    this.bottom.visibility = this.note.text || this.count.text ? 'visible' : 'collapse';
   }
 
   private applyPasswordToggle(field: UITextField) {

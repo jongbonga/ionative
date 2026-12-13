@@ -24,7 +24,8 @@ export class IonReorder extends ContentView {
     this.content = handleGlyph();
     this.verticalAlignment = 'middle';
     if (isIOS) {
-      this.on('pan', (e: PanGestureEventData) => {
+      this.on('pan', (args) => {
+        const e = args as PanGestureEventData;
         const group = this.group;
         if (e.state === GestureStateTypes.began) group?.dragStart(this.dragRow);
         else if (e.state === GestureStateTypes.changed) group?.dragMove(e.deltaY);
@@ -33,7 +34,8 @@ export class IonReorder extends ContentView {
     } else {
       // Android: take the touch from the first move so the scroll view doesn't claim it.
       let startY = 0;
-      this.on('touch', (e: TouchGestureEventData) => {
+      this.on('touch', (args) => {
+        const e = args as TouchGestureEventData;
         const group = this.group;
         const y = Utils.layout.toDeviceIndependentPixels((e.android as android.view.MotionEvent).getRawY());
         if (e.action === 'down') {

@@ -1,3 +1,4 @@
+import { currentActivity } from '../common/android-activity';
 import { Application, Color, Frame, Utils } from '@nativescript/core';
 import { materialContext } from '../common/material-context';
 import { IonMenuBase, swipeMenu } from './menu-common';
@@ -53,28 +54,28 @@ function installEdgeSwipe(activity: android.app.Activity) {
       }
       return original.dispatchTouchEvent(e);
     },
-    dispatchKeyEvent: (e) => original.dispatchKeyEvent(e),
-    dispatchKeyShortcutEvent: (e) => original.dispatchKeyShortcutEvent(e),
-    dispatchTrackballEvent: (e) => original.dispatchTrackballEvent(e),
-    dispatchGenericMotionEvent: (e) => original.dispatchGenericMotionEvent(e),
-    dispatchPopulateAccessibilityEvent: (e) => original.dispatchPopulateAccessibilityEvent(e),
-    onCreatePanelView: (id) => original.onCreatePanelView(id),
-    onCreatePanelMenu: (id, menu) => original.onCreatePanelMenu(id, menu),
-    onPreparePanel: (id, view, menu) => original.onPreparePanel(id, view, menu),
-    onMenuOpened: (id, menu) => original.onMenuOpened(id, menu),
-    onMenuItemSelected: (id, item) => original.onMenuItemSelected(id, item),
-    onWindowAttributesChanged: (attrs) => original.onWindowAttributesChanged(attrs),
+    dispatchKeyEvent: (e: any) => original.dispatchKeyEvent(e),
+    dispatchKeyShortcutEvent: (e: any) => original.dispatchKeyShortcutEvent(e),
+    dispatchTrackballEvent: (e: any) => original.dispatchTrackballEvent(e),
+    dispatchGenericMotionEvent: (e: any) => original.dispatchGenericMotionEvent(e),
+    dispatchPopulateAccessibilityEvent: (e: any) => original.dispatchPopulateAccessibilityEvent(e),
+    onCreatePanelView: (id: any) => original.onCreatePanelView(id),
+    onCreatePanelMenu: (id: any, menu: any) => original.onCreatePanelMenu(id, menu),
+    onPreparePanel: (id: any, view: any, menu: any) => original.onPreparePanel(id, view, menu),
+    onMenuOpened: (id: any, menu: any) => original.onMenuOpened(id, menu),
+    onMenuItemSelected: (id: any, item: any) => original.onMenuItemSelected(id, item),
+    onWindowAttributesChanged: (attrs: any) => original.onWindowAttributesChanged(attrs),
     onContentChanged: () => original.onContentChanged(),
-    onWindowFocusChanged: (focus) => original.onWindowFocusChanged(focus),
+    onWindowFocusChanged: (focus: any) => original.onWindowFocusChanged(focus),
     onAttachedToWindow: () => original.onAttachedToWindow(),
     onDetachedFromWindow: () => original.onDetachedFromWindow(),
-    onPanelClosed: (id, menu) => original.onPanelClosed(id, menu),
+    onPanelClosed: (id: any, menu: any) => original.onPanelClosed(id, menu),
     onSearchRequested: (event?: any) => (event ? original.onSearchRequested(event) : original.onSearchRequested()),
     onWindowStartingActionMode: (cb: any, type?: number) => (type === undefined ? original.onWindowStartingActionMode(cb) : original.onWindowStartingActionMode(cb, type)),
-    onActionModeStarted: (mode) => original.onActionModeStarted(mode),
-    onActionModeFinished: (mode) => original.onActionModeFinished(mode),
-    onProvideKeyboardShortcuts: (data, menu, id) => original.onProvideKeyboardShortcuts(data, menu, id),
-    onPointerCaptureChanged: (capture) => original.onPointerCaptureChanged(capture),
+    onActionModeStarted: (mode: any) => original.onActionModeStarted(mode),
+    onActionModeFinished: (mode: any) => original.onActionModeFinished(mode),
+    onProvideKeyboardShortcuts: (data: any, menu: any, id: any) => original.onProvideKeyboardShortcuts(data, menu, id),
+    onPointerCaptureChanged: (capture: any) => original.onPointerCaptureChanged(capture),
   } as any);
   (callback as any).ionEdgeSwipe = true;
   window.setCallback(callback);
@@ -98,6 +99,8 @@ function slideCallback(onSlide: (offset: number) => void) {
  * Android: Material's modal side sheet, which brings the scrim, the swipe to close and the back button.
  * `push` and `reveal` slide the page along with the sheet (the sheet always slides in, so `reveal` looks like `push`).
  */
+let watchingActivities = false;
+
 export class IonMenu extends IonMenuBase {
   private surfaceText?: Color;
 
@@ -105,11 +108,16 @@ export class IonMenu extends IonMenuBase {
     super();
     const activity = Application.android.foregroundActivity ?? Application.android.startActivity;
     if (activity) installEdgeSwipe(activity);
-    else Application.android.once('activityResumed', (e: any) => installEdgeSwipe(e.activity));
+    // Every resumed activity, not only the first: a recreated activity (rotation with configChanges off,
+    // a theme change, process restore) has a new window. installEdgeSwipe skips windows it already wrapped.
+    if (!watchingActivities) {
+      watchingActivities = true;
+      Application.android.on('activityResumed', (e: any) => installEdgeSwipe(e.activity));
+    }
   }
 
   protected present(opened: () => void, closed: () => void) {
-    const activity = Application.android.foregroundActivity as android.app.Activity;
+    const activity = currentActivity();
     const view = this as any;
     // Attach the view tree as a root, like the sheet modal does.
     view._setupAsRootView(activity);

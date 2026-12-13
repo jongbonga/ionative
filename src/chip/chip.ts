@@ -1,4 +1,5 @@
 import { CSSType, Color, Property, StackLayout, booleanConverter } from '@nativescript/core';
+import { ionTextColor } from '../common/theme';
 import { resolveIonColor, withAlpha } from '../common/color';
 import { makeIonColorProperty } from '../common/ion-color';
 
@@ -33,7 +34,7 @@ export class IonChip extends StackLayout {
 
   refreshIonStyle() {
     // Ionic: rgba(color, .08) on rgba(text, .12) by default; text in the color's shade (rgba(text, .87) by default).
-    const tone = this.ionColor ? resolveIonColor(this, this.ionColor).base : new Color(this.style.getCssVariable('--ion-text-color') || '#000000');
+    const tone = this.ionColor ? resolveIonColor(this, this.ionColor).base : ionTextColor(this);
     this.style.backgroundColor = this.outline ? new Color('transparent') : withAlpha(tone, this.ionColor ? 0.08 : 0.12);
     this.style.borderWidth = this.outline ? 1 : 0;
     this.style.borderColor = withAlpha(tone, 0.32);

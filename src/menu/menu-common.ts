@@ -1,11 +1,13 @@
 import { CSSType, Property, Screen, StackLayout, View, booleanConverter } from '@nativescript/core';
+import { WeakRegistry } from '../common/weak-registry';
 import { menuButtonHandler } from '../toolbar/toolbar-common';
 
 export interface IonMenuHandle {
   close(): void;
 }
 
-const menus: IonMenuBase[] = [];
+// Weak: a menu whose page is gone must not be kept alive (or found) by the controller.
+const registry = new WeakRegistry<IonMenuBase>();
 
 /**
  * `<IonMenu>`: a side menu presented over the whole screen, navigation bar included
@@ -28,7 +30,7 @@ export abstract class IonMenuBase extends StackLayout {
   constructor() {
     super();
     this.cssClasses.add('ion-menu');
-    menus.push(this);
+    registry.add(this);
   }
 
   /** Ionic's menu width: 304, leaving at least 56 of the page visible. */
@@ -82,7 +84,7 @@ export abstract class IonMenuBase extends StackLayout {
 
   /** Removes the menu from `menuController`, e.g. when its page is destroyed. */
   destroy() {
-    menus.splice(menus.indexOf(this) >>> 0, 1);
+    registry.delete(this);
   }
 
   protected abstract present(opened: () => void, closed: () => void): IonMenuHandle;
@@ -94,24 +96,24 @@ new Property<IonMenuBase, boolean>({ name: 'swipeGesture', defaultValue: true, v
 
 /** The menu whose `menuId` or `side` matches, else (as in Ionic) the enabled start menu, else any enabled one. */
 function find(menu?: string) {
-  const enabled = menus.filter((m) => !m.disabled);
+  const enabled = registry.values().filter((m) => !m.disabled);
   if (menu) return enabled.filter((m) => m.menuId === menu || m.side === menu).at(-1);
   return enabled.filter((m) => m.side === 'start').at(-1) ?? enabled.at(-1);
 }
 
 /** The enabled menu with a swipe gesture on this side, for the platform's edge swipe. */
 export function swipeMenu(side: 'start' | 'end') {
-  return menus.filter((m) => !m.disabled && m.swipeGesture && m.side === side).at(-1);
+  return registry.values().filter((m) => !m.disabled && m.swipeGesture && m.side === side).at(-1);
 }
 
 /** Ionic's `menuController`. */
 export const menuController = {
   open: async (menu?: string) => (await find(menu)?.open()) ?? false,
-  close: async (menu?: string) => (await (menu ? find(menu) : menus.find((m) => m.isOpen))?.close()) ?? false,
+  close: async (menu?: string) => (await (menu ? find(menu) : registry.values().find((m) => m.isOpen))?.close()) ?? false,
   toggle: async (menu?: string) => (await find(menu)?.toggle()) ?? false,
-  isOpen: async (menu?: string) => (menu ? !!find(menu)?.isOpen : menus.some((m) => m.isOpen)),
+  isOpen: async (menu?: string) => (menu ? !!find(menu)?.isOpen : registry.values().some((m) => m.isOpen)),
   enable: async (enable: boolean, menu?: string) => {
-    const m = menus.filter((m) => !menu || m.menuId === menu || m.side === menu).at(-1);
+    const m = registry.values().filter((m) => !menu || m.menuId === menu || m.side === menu).at(-1);
     if (m) m.disabled = !enable;
     return m;
   },

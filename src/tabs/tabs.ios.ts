@@ -51,7 +51,8 @@ export class IonTabBar extends IonTabBarBase {
   applySelection() {
     const bar = this.nativeViewProtected as UITabBar;
     const index = this.buttons.findIndex((b) => b.tab === this.selectedTab);
-    if (bar && index >= 0 && index < bar.items.count) bar.selectedItem = bar.items.objectAtIndex(index);
+    const items = bar?.items;
+    if (items && index >= 0 && index < items.count) bar.selectedItem = items.objectAtIndex(index);
   }
 
   refreshIonStyle() {
@@ -78,14 +79,15 @@ export class IonTabBar extends IonTabBarBase {
     bar.scrollEdgeAppearance = appearance;
     // The appearance's badge color would override each item's: give colored badges their own appearance.
     this.buttons.forEach((button, i) => {
-      if (!button.badge?.ionColor || i >= bar.items.count) return;
+      const items = bar.items;
+      if (!button.badge?.ionColor || !items || i >= items.count) return;
       const own = appearance.copy() as UITabBarAppearance;
       const badge = resolveIonColor(button.badge, button.badge.ionColor).base.ios;
       for (const layout of [own.stackedLayoutAppearance, own.inlineLayoutAppearance, own.compactInlineLayoutAppearance]) {
         layout.normal.badgeBackgroundColor = badge;
         layout.selected.badgeBackgroundColor = badge;
       }
-      bar.items.objectAtIndex(i).standardAppearance = own;
+      items.objectAtIndex(i).standardAppearance = own;
     });
   }
 }

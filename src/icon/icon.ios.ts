@@ -1,4 +1,5 @@
 import { Color, ImageSource } from '@nativescript/core';
+import { ionTextColor } from '../common/theme';
 import { resolveIonColor } from '../common/color';
 import { IonIconBase } from './icon-common';
 import { ioniconImage } from './icon-render';
@@ -9,6 +10,6 @@ export class IonIcon extends IonIconBase {
   refreshIonStyle(): void {
     const svg = this.svg;
     this.imageSource = svg ? new ImageSource(ioniconImage(svg, this.drawSize)) : (null as any);
-    this.tintColor = this.ionColor ? resolveIonColor(this, this.ionColor).base : (this.style.color ?? new Color('#000'));
+    this.tintColor = this.ionColor ? resolveIonColor(this, this.ionColor).base : (this.style.color ?? ionTextColor(this));
   }
 }

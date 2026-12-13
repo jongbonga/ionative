@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, reflectComponentType, untracked, ElementRef, Injectable, Injector, TemplateRef, afterNextRender, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, reflectComponentType, untracked, ElementRef, Injectable, Injector, TemplateRef, afterNextRender, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
 import { Page } from '@nativescript/core';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { DetachedLoader, ListViewComponent, TEMPLATED_ITEMS_COMPONENT, generateNativeScriptView, registerElement } from '@nativescript/angular';
@@ -7,6 +7,7 @@ import { modalController, type IonModal, type IonModalOptions, type IonModalResu
 import { menuController } from '../menu/menu';
 import { popoverController, type IonPopoverOptions } from '../popover/popover';
 import type { IonOverlay, IonOverlayResult } from '../common/overlay';
+import { DeclarativeOverlay as OverlayState } from '../common/declarative';
 import { actionSheetController, alertController, loadingController, toastController, type ActionSheetOptions, type AlertOptions, type LoadingOptions, type ToastOptions } from '../overlay/overlay';
 
 export interface ModalOptions extends Omit<IonModalOptions, 'content' | 'componentProps'> {
@@ -15,6 +16,17 @@ export interface ModalOptions extends Omit<IonModalOptions, 'content' | 'compone
   /** Assigned to the component instance, like Ionic's componentProps. */
   componentProps?: Record<string, unknown>;
   injector?: Injector;
+}
+
+/**
+ * Ionic's `trigger`: taps on the view with that id (in the same page) run `open`.
+ * The listener is removed when the host component is destroyed.
+ */
+function bindTrigger(page: Page | null, id: string | undefined, destroyRef: DestroyRef, open: (event: any) => void) {
+  const view = id ? page?.getViewById(id) : undefined;
+  if (!view) return;
+  view.on('tap', open);
+  destroyRef.onDestroy(() => view.off('tap', open));
 }
 
 /** Renders a component or template into a NativeScript view, assigning `componentProps` to the instance. */
@@ -76,31 +88,35 @@ export class IonModalComponent {
   private template = contentChild.required(TemplateRef);
   private controller = inject(ModalController);
   private injector = inject(Injector);
-  private modal?: IonModal;
+  private state = new OverlayState<IonModal, IonModalResult>({
+    didPresent: () => this.didPresent.emit(),
+    didDismiss: (result) => this.didDismiss.emit(result),
+  });
 
   constructor() {
-    effect(() => (this.isOpen() ? this.present() : this.dismiss()));
+    effect(() => {
+      const open = this.isOpen();
+      // Only `isOpen` drives this effect: the options are read when the modal is created.
+      untracked(() => (open ? this.present() : this.dismiss()));
+    });
+    inject(DestroyRef).onDestroy(() => this.state.destroy());
   }
 
-  async present() {
-    if (this.modal) return;
-    this.modal = await this.controller.create({
-      component: this.template(),
-      injector: this.injector,
-      breakpoints: this.breakpoints(),
-      initialBreakpoint: this.initialBreakpoint(),
-      handle: this.handle(),
-      canDismiss: this.canDismiss(),
-    });
-    await this.modal.present();
-    this.didPresent.emit();
-    const result = await this.modal.onDidDismiss();
-    this.modal = undefined;
-    this.didDismiss.emit(result);
+  present() {
+    return this.state.present(() =>
+      this.controller.create({
+        component: this.template(),
+        injector: this.injector,
+        breakpoints: this.breakpoints(),
+        initialBreakpoint: this.initialBreakpoint(),
+        handle: this.handle(),
+        canDismiss: this.canDismiss(),
+      }),
+    );
   }
 
   dismiss(data?: unknown, role?: string) {
-    return this.modal?.dismiss(data, role) ?? Promise.resolve(false);
+    return this.state.dismiss(data, role);
   }
 }
 
@@ -155,35 +171,36 @@ export class IonPopoverComponent {
   private controller = inject(PopoverController);
   private injector = inject(Injector);
   private page = inject(Page, { optional: true });
-  private popover?: IonOverlay;
+  private state = new OverlayState<IonOverlay, IonOverlayResult>({
+    didPresent: () => this.didPresent.emit(),
+    didDismiss: (result) => this.didDismiss.emit(result),
+  });
 
   constructor() {
-    effect(() => (this.isOpen() ? this.present(this.event()) : this.dismiss()));
-    afterNextRender(() => {
-      const id = this.trigger();
-      if (id) this.page?.getViewById(id)?.on('tap', (e) => this.present(e));
+    const destroyRef = inject(DestroyRef);
+    effect(() => {
+      const open = this.isOpen();
+      untracked(() => (open ? this.present(this.event()) : this.dismiss()));
     });
+    afterNextRender(() => bindTrigger(this.page, this.trigger(), destroyRef, (e) => this.present(e)));
+    destroyRef.onDestroy(() => this.state.destroy());
   }
 
-  async present(event?: { object?: any }) {
-    if (this.popover) return;
-    this.popover = await this.controller.create({
-      component: this.template(),
-      injector: this.injector,
-      event,
-      side: this.side(),
-      size: this.size(),
-      backdropDismiss: this.backdropDismiss(),
-    });
-    await this.popover.present();
-    this.didPresent.emit();
-    const result = await this.popover.onDidDismiss();
-    this.popover = undefined;
-    this.didDismiss.emit(result);
+  present(event?: { object?: any }) {
+    return this.state.present(() =>
+      this.controller.create({
+        component: this.template(),
+        injector: this.injector,
+        event,
+        side: this.side(),
+        size: this.size(),
+        backdropDismiss: this.backdropDismiss(),
+      }),
+    );
   }
 
   dismiss(data?: unknown, role?: string) {
-    return this.popover?.dismiss(data, role) ?? Promise.resolve(false);
+    return this.state.dismiss(data, role);
   }
 }
 
@@ -198,33 +215,29 @@ abstract class DeclarativeOverlay<O> {
   readonly didPresent = output<void>();
   readonly didDismiss = output<IonOverlayResult>();
   private page = inject(Page, { optional: true });
-  private overlay?: IonOverlay;
+  private state = new OverlayState<IonOverlay<O>, IonOverlayResult>({
+    didPresent: () => this.didPresent.emit(),
+    didDismiss: (result) => this.didDismiss.emit(result),
+  });
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     effect(() => {
       const open = this.isOpen();
       untracked(() => (open ? this.present() : this.dismiss()));
     });
-    afterNextRender(() => {
-      const id = this.trigger();
-      if (id) this.page?.getViewById(id)?.on('tap', () => this.present());
-    });
+    afterNextRender(() => bindTrigger(this.page, this.trigger(), destroyRef, () => this.present()));
+    destroyRef.onDestroy(() => this.state.destroy());
   }
 
   protected abstract create(): Promise<IonOverlay<O>>;
 
-  async present() {
-    if (this.overlay) return;
-    this.overlay = await this.create();
-    await this.overlay.present();
-    this.didPresent.emit();
-    const result = await this.overlay.onDidDismiss();
-    this.overlay = undefined;
-    this.didDismiss.emit(result);
+  present() {
+    return this.state.present(() => this.create());
   }
 
   dismiss(data?: unknown, role?: string) {
-    return this.overlay?.dismiss(data, role) ?? Promise.resolve(false);
+    return this.state.dismiss(data, role);
   }
 }
 
