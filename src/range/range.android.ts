@@ -22,8 +22,9 @@ export class IonRange extends IonRangeBase {
     );
     s.addOnSliderTouchListener(
       new (slider().RangeSlider.OnSliderTouchListener)({
-        // Material keeps the values sorted, so the focused thumb's index is 0 for lower and 1 for upper.
-        onStartTrackingTouch: (view: any) => this.knobStart(view.getFocusedThumbIndex?.() === 1 ? 'upper' : 'lower'),
+        // Material keeps the values sorted, so the touched (active) thumb's index is 0 for lower and 1 for upper.
+        // The focused index still names the previous thumb at this point.
+        onStartTrackingTouch: (view: any) => this.knobStart(view.getActiveThumbIndex() === 1 ? 'upper' : 'lower'),
         onStopTrackingTouch: () => this.knobEnd(),
       }),
     );

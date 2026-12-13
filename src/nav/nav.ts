@@ -33,6 +33,7 @@ export class IonNav extends GridLayout {
     if (!this.swipeGesture) {
       if (this.edge) this.removeChild(this.edge);
       this.edge = undefined;
+      this.pageSwipeBack(true);
       return;
     }
     let edge = this.edge;
@@ -48,6 +49,17 @@ export class IonNav extends GridLayout {
     if (edge.parent === this) this.removeChild(edge);
     this.addChild(edge);
     edge.visibility = this.canGoBack() ? 'visible' : 'collapse';
+    this.pageSwipeBack(!this.canGoBack());
+  }
+
+  /** On iOS the page's own edge swipe would pop the whole page first; hand the edge to this stack while it can go back. */
+  private pageSwipeBack(enabled: boolean) {
+    if (!isIOS) return;
+    const nav = (this.page?.ios as UIViewController | undefined)?.navigationController as any;
+    // iOS 26+ also pops on a swipe from anywhere in the content.
+    for (const recognizer of [nav?.interactivePopGestureRecognizer, nav?.interactiveContentPopGestureRecognizer]) {
+      if (recognizer) recognizer.enabled = enabled && this.page.enableSwipeBackNavigation;
+    }
   }
 
   private onEdgePan(e: PanGestureEventData) {
@@ -89,10 +101,17 @@ export class IonNav extends GridLayout {
   onLoaded() {
     super.onLoaded();
     this.syncEdge();
+    // The page turns its own back swipe on again each time it appears.
+    this.page?.on('navigatedTo', this.onPageShown);
     if (isAndroid) Application.android.on('activityBackPressed', this.onBack);
   }
 
+  // `navigatedTo` fires just before the page re-enables its swipe, so sync right after.
+  private onPageShown = () => setTimeout(() => this.isLoaded && this.syncEdge());
+
   onUnloaded() {
+    this.page?.off('navigatedTo', this.onPageShown);
+    this.pageSwipeBack(true);
     if (isAndroid) Application.android.off('activityBackPressed', this.onBack);
     super.onUnloaded();
   }

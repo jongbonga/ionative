@@ -7,7 +7,7 @@
     <Label [text]="'Volume ' + volume()" class="text-medium"></Label>
     <ion-range min="0" max="100" step="5" snaps="true" ticks="true" pin="true" [value]="volume()" (ionInput)="volume.set($any($event).detail.value)" (ionChange)="changed('volume', $event)"></ion-range>
     <Label [text]="'Price ' + price().lower + ' – ' + price().upper" class="text-medium"></Label>
-    <ion-range dualKnobs="true" min="0" max="100" color="success" [value]="price()" (ionInput)="price.set($any($event).detail.value)" (ionChange)="changed('price', $event)"></ion-range>
+    <ion-range dualKnobs="true" min="0" max="100" color="success" [value]="price()" (ionInput)="price.set($any($event).detail.value)" (ionChange)="changed('price', $event)" (ionKnobMoveStart)="changed('price ' + $any($event).detail.knob + ' knob', $event)"></ion-range>
     <ion-range value="30" disabled="true" color="danger"></ion-range>
 
     <Label text="ion-radio-group" class="section"></Label>
