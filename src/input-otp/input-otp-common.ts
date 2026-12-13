@@ -1,4 +1,4 @@
-import { CSSType, Color, GridLayout, Label, Property, StackLayout, TextField } from '@nativescript/core';
+import { CSSType, Color, GridLayout, Label, Property, StackLayout, TextField, booleanConverter } from '@nativescript/core';
 import { resolveIonColor } from '../common/color';
 import { makeIonColorProperty } from '../common/ion-color';
 
@@ -114,7 +114,7 @@ for (const [name, defaultValue] of [['fill', 'outline'], ['shape', 'round'], ['s
 new Property<IonInputOtpBase, boolean>({
   name: 'disabled',
   defaultValue: false,
-  valueConverter: (v) => v === true || v === 'true' || v === '',
+  valueConverter: booleanConverter,
   valueChanged: (t, _o, v) => {
     t.isEnabled = !v;
     t.render();

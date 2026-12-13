@@ -60,7 +60,7 @@ export abstract class IonSelectBase extends GridLayout {
       this.options.push(value);
       value.on('textChange', () => this.refresh());
       this.refresh();
-    } else super._addChildFromBuilder(name, value);
+    } else this.addChild(value);
   }
 
   _removeView(view: any): void {

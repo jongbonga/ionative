@@ -1,10 +1,12 @@
-import { Component, Directive, ElementRef, Injectable, Injector, TemplateRef, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
+import { Component, Directive, ElementRef, Injectable, Injector, TemplateRef, afterNextRender, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
 import { Page } from '@nativescript/core';
 import { generateNativeScriptView, registerElement } from '@nativescript/angular';
 import { ionElements } from '../elements';
 import { modalController, type IonModal, type IonModalOptions, type IonModalResult } from '../modal/modal';
 import { menuController } from '../menu/menu';
-import { actionSheetController, alertController, toastController, type ActionSheetOptions, type AlertOptions, type ToastOptions } from '../overlay/overlay';
+import { popoverController, type IonPopoverOptions } from '../popover/popover';
+import type { IonOverlay, IonOverlayResult } from '../common/overlay';
+import { actionSheetController, alertController, loadingController, toastController, type ActionSheetOptions, type AlertOptions, type LoadingOptions, type ToastOptions } from '../overlay/overlay';
 
 export interface ModalOptions extends Omit<IonModalOptions, 'content' | 'componentProps'> {
   /** A standalone component, or an `<ng-template>`. */
@@ -14,6 +16,16 @@ export interface ModalOptions extends Omit<IonModalOptions, 'content' | 'compone
   injector?: Injector;
 }
 
+/** Renders a component or template into a NativeScript view, assigning `componentProps` to the instance. */
+function render(component: Type<unknown> | TemplateRef<unknown>, componentProps: Record<string, unknown> | undefined, injector: Injector) {
+  const view = generateNativeScriptView(component, { injector });
+  if (componentProps && !(component instanceof TemplateRef)) {
+    Object.assign((view.ref as ComponentRef<any>).instance, componentProps);
+  }
+  ('changeDetectorRef' in view.ref ? view.ref.changeDetectorRef : view.ref).detectChanges();
+  return view;
+}
+
 /** Ionic Angular's `ModalController`, rendering Angular content into IONative's native modals. */
 @Injectable({ providedIn: 'root' })
 export class ModalController {
@@ -21,11 +33,7 @@ export class ModalController {
   private stack: IonModal[] = [];
 
   async create<T = any>({ component, componentProps, injector = this.injector, ...options }: ModalOptions): Promise<IonModal<T>> {
-    const view = generateNativeScriptView(component, { injector });
-    if (componentProps && !(component instanceof TemplateRef)) {
-      Object.assign((view.ref as ComponentRef<any>).instance, componentProps);
-    }
-    ('changeDetectorRef' in view.ref ? view.ref.changeDetectorRef : view.ref).detectChanges();
+    const view = render(component, componentProps, injector);
     const modal = await modalController.create<T>({ ...options, content: view.firstNativeLikeView });
     this.stack.push(modal);
     modal.onDidDismiss().then(() => {
@@ -92,6 +100,89 @@ export class IonModalComponent {
   }
 }
 
+export interface PopoverOptions extends Omit<IonPopoverOptions, 'content' | 'componentProps'> {
+  /** A standalone component, or an `<ng-template>`. */
+  component: Type<unknown> | TemplateRef<unknown>;
+  componentProps?: Record<string, unknown>;
+  injector?: Injector;
+}
+
+/** Ionic Angular's `PopoverController`, rendering Angular content into IONative's native popovers. */
+@Injectable({ providedIn: 'root' })
+export class PopoverController {
+  private injector = inject(Injector);
+  private stack: IonOverlay[] = [];
+
+  async create({ component, componentProps, injector = this.injector, ...options }: PopoverOptions) {
+    const view = render(component, componentProps, injector);
+    const popover = await popoverController.create({ ...options, content: view.firstNativeLikeView });
+    this.stack.push(popover);
+    popover.onDidDismiss().then(() => {
+      this.stack.splice(this.stack.indexOf(popover), 1);
+      view.ref.destroy();
+    });
+    return popover;
+  }
+
+  /** Dismisses the top-most popover, like Ionic's `popoverCtrl.dismiss(data, role)` from inside one. */
+  dismiss(data?: unknown, role?: string) {
+    return this.stack.at(-1)?.dismiss(data, role) ?? Promise.resolve(false);
+  }
+}
+
+/**
+ * Declarative popover, as in Ionic Angular:
+ *   <IonButton id="more">More</IonButton>
+ *   <ion-popover trigger="more"><ng-template>...</ng-template></ion-popover>
+ * or `[isOpen]` + `[event]`.
+ */
+@Component({ selector: 'ion-popover', template: '' })
+export class IonPopoverComponent {
+  readonly isOpen = input(false);
+  readonly trigger = input<string>();
+  readonly event = input<{ object?: any }>();
+  readonly side = input<IonPopoverOptions['side']>('bottom');
+  readonly size = input<IonPopoverOptions['size']>('auto');
+  readonly backdropDismiss = input(true);
+  readonly didPresent = output<void>();
+  readonly didDismiss = output<IonOverlayResult>();
+
+  private template = contentChild.required(TemplateRef);
+  private controller = inject(PopoverController);
+  private injector = inject(Injector);
+  private page = inject(Page, { optional: true });
+  private popover?: IonOverlay;
+
+  constructor() {
+    effect(() => (this.isOpen() ? this.present(this.event()) : this.dismiss()));
+    afterNextRender(() => {
+      const id = this.trigger();
+      if (id) this.page?.getViewById(id)?.on('tap', (e) => this.present(e));
+    });
+  }
+
+  async present(event?: { object?: any }) {
+    if (this.popover) return;
+    this.popover = await this.controller.create({
+      component: this.template(),
+      injector: this.injector,
+      event,
+      side: this.side(),
+      size: this.size(),
+      backdropDismiss: this.backdropDismiss(),
+    });
+    await this.popover.present();
+    this.didPresent.emit();
+    const result = await this.popover.onDidDismiss();
+    this.popover = undefined;
+    this.didDismiss.emit(result);
+  }
+
+  dismiss(data?: unknown, role?: string) {
+    return this.popover?.dismiss(data, role) ?? Promise.resolve(false);
+  }
+}
+
 /**
  * Registers every IONative element (`<ion-button>`, `<IonButton>`...). Call once in main.ts.
  * `ion-header` / `ion-toolbar` / `ion-menu` aren't drawn in place: the toolbar becomes the page's navigation bar, the menu opens over the window.
@@ -128,7 +219,7 @@ export class IonMenuDirective {
   }
 }
 
-export const IonicNativeModule = [IonModalComponent, IonToolbarComponent, IonMenuDirective] as const;
+export const IonicNativeModule = [IonModalComponent, IonPopoverComponent, IonToolbarComponent, IonMenuDirective] as const;
 
 /** Ionic Angular's `MenuController`. */
 @Injectable({ providedIn: 'root' })
@@ -157,4 +248,10 @@ export class ActionSheetController {
 @Injectable({ providedIn: 'root' })
 export class ToastController {
   create = (options: ToastOptions) => toastController.create(options);
+}
+
+/** Ionic Angular's `LoadingController`. */
+@Injectable({ providedIn: 'root' })
+export class LoadingController {
+  create = (options?: LoadingOptions) => loadingController.create(options);
 }

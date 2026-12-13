@@ -1,0 +1,27 @@
+<ActionBar title="Display"></ActionBar>
+<ScrollView class="bg-light">
+  <StackLayout class="p-4">
+    <Label [text]="log()" class="text-medium"></Label>
+
+    <Label text="ion-chip" class="section"></Label>
+    <WrapLayout>
+      <ion-chip (tap)="log.set('Default chip')"><ion-label>Default</ion-label></ion-chip>
+      <ion-chip color="primary" (tap)="log.set('Primary chip')"><ion-label>Primary</ion-label></ion-chip>
+      <ion-chip color="success" outline="true" (tap)="log.set('Outline chip')"><ion-label>Outline</ion-label></ion-chip>
+      <ion-chip color="danger"><ion-label>Danger</ion-label></ion-chip>
+      <ion-chip disabled="true"><ion-label>Disabled</ion-label></ion-chip>
+    </WrapLayout>
+
+    <Label text="ion-skeleton-text" class="section"></Label>
+    <ion-button [text]="loading() ? 'Show content' : 'Show skeleton'" fill="outline" (tap)="loading.set(!loading())" class="mb-2"></ion-button>
+    @if (loading()) {
+      <ion-skeleton-text animated="true" width="40%" height="20"></ion-skeleton-text>
+      <ion-skeleton-text animated="true" width="90%"></ion-skeleton-text>
+      <ion-skeleton-text animated="true" width="70%"></ion-skeleton-text>
+      <ion-skeleton-text width="60%"></ion-skeleton-text>
+    } @else {
+      <Label text="Loaded title" class="text-lg font-bold"></Label>
+      <Label text="The content replaced the animated skeleton placeholders." textWrap="true"></Label>
+    }
+  </StackLayout>
+</ScrollView>

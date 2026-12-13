@@ -14,6 +14,8 @@ import { IonBackButton, IonButtons, IonHeader, IonMenuButton, IonTitle, IonToolb
 import { IonMenu, IonMenuToggle } from './menu/menu';
 import { IonTab, IonTabBar, IonTabButton, IonTabs } from './tabs/tabs';
 import { IonBadge } from './badge/badge';
+import { IonChip } from './chip/chip';
+import { IonSkeletonText } from './skeleton-text/skeleton-text';
 import { IonRange } from './range/range';
 import { IonRadio, IonRadioGroup } from './radio/radio';
 import { IonSelect, IonSelectOption } from './select/select';
@@ -87,6 +89,10 @@ export const ionElements = {
   'ion-menu': IonMenu,
   IonBadge,
   'ion-badge': IonBadge,
+  IonChip,
+  'ion-chip': IonChip,
+  IonSkeletonText,
+  'ion-skeleton-text': IonSkeletonText,
   IonRange,
   'ion-range': IonRange,
   IonRadio,

@@ -1,7 +1,7 @@
 import { Application, Utils } from '@nativescript/core';
 import { IonOverlay, toButtons, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
-import { ICONS, alertValues, type ActionSheetOptions, type AlertOptions, type ToastOptions } from './overlay-common';
+import { ICONS, alertValues, dismissAfter, type ActionSheetOptions, type AlertOptions, type LoadingOptions, type ToastOptions } from './overlay-common';
 export * from './overlay-common';
 
 /** Native callbacks and delegates are held weakly by UIKit: keep them here until their overlay is gone. */
@@ -315,5 +315,63 @@ export const actionSheetController = {
 export const toastController = {
   async create(options: ToastOptions) {
     return new IonOverlay(options, presentToast);
+  },
+};
+
+/**
+ * Ionic's ios loading: spinner and message in a blurred rounded box over a dimmed backdrop.
+ * UIKit has no loading HUD, so it is a full-screen controller built from UIKit views.
+ */
+function presentLoading(overlay: IonOverlay<LoadingOptions>): IonOverlayClose {
+  const o = overlay.options;
+  const vc = UIViewController.new();
+  vc.modalPresentationStyle = UIModalPresentationStyle.OverFullScreen;
+  vc.modalTransitionStyle = UIModalTransitionStyle.CrossDissolve;
+  vc.view.backgroundColor = UIColor.blackColor.colorWithAlphaComponent(o.showBackdrop === false ? 0 : 0.3);
+  const box = UIVisualEffectView.alloc().initWithEffect(UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
+  box.layer.cornerRadius = 8;
+  box.clipsToBounds = true;
+  const row = UIStackView.new();
+  row.axis = UILayoutConstraintAxis.Horizontal;
+  row.alignment = UIStackViewAlignment.Center;
+  row.spacing = 16;
+  if (o.spinner !== null) {
+    const spinner = UIActivityIndicatorView.alloc().initWithActivityIndicatorStyle(UIActivityIndicatorViewStyle.Large);
+    spinner.startAnimating();
+    row.addArrangedSubview(spinner);
+  }
+  if (o.message) {
+    const label = UILabel.new();
+    label.text = o.message;
+    label.numberOfLines = 0;
+    label.font = UIFont.boldSystemFontOfSize(15);
+    row.addArrangedSubview(label);
+  }
+  for (const v of [box, row] as UIView[]) v.translatesAutoresizingMaskIntoConstraints = false;
+  box.contentView.addSubview(row);
+  vc.view.addSubview(box);
+  NSLayoutConstraint.activateConstraints(NSArray.arrayWithArray([
+    box.centerXAnchor.constraintEqualToAnchor(vc.view.centerXAnchor),
+    box.centerYAnchor.constraintEqualToAnchor(vc.view.centerYAnchor),
+    box.widthAnchor.constraintLessThanOrEqualToConstant(270),
+    row.topAnchor.constraintEqualToAnchorConstant(box.contentView.topAnchor, 24),
+    row.bottomAnchor.constraintEqualToAnchorConstant(box.contentView.bottomAnchor, -24),
+    row.leadingAnchor.constraintEqualToAnchorConstant(box.contentView.leadingAnchor, 34),
+    row.trailingAnchor.constraintEqualToAnchorConstant(box.contentView.trailingAnchor, -34),
+  ]));
+  if (o.backdropDismiss) {
+    const tap = Callback.with(() => overlay.dismiss(undefined, 'backdrop'));
+    vc.view.addGestureRecognizer(UITapGestureRecognizer.alloc().initWithTargetAction(tap, 'run'));
+    keep(overlay, tap);
+  }
+  topController().presentViewControllerAnimatedCompletion(vc, true, null);
+  dismissAfter(overlay, o.duration);
+  return () => vc.dismissViewControllerAnimatedCompletion(true, () => overlay.finish());
+}
+
+/** Ionic's `loadingController`. */
+export const loadingController = {
+  async create(options: LoadingOptions = {}) {
+    return new IonOverlay(options, presentLoading);
   },
 };

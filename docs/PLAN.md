@@ -111,6 +111,13 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
 - `ion-picker`: one wheel per column, no `ion-picker` highlight band styling; Android `NumberPicker` reports a pick
   when the scroll settles.
 - `ion-input-otp`: boxes are labels over one hidden field, so no per-box caret; `pattern` isn't supported.
+- `ion-popover`: `trigger` (tap only; no `triggerAction="context-menu"|"hover"`), `event`, `side` (axis only: UIKit and
+  PopupWindow flip to the side that fits), `size="cover"`, `backdropDismiss`. No `alignment`, `dismissOnSelect`,
+  `showBackdrop` or nested popovers. iOS width is 200pt, Android 250dp (Ionic's defaults); height follows the content.
+- `loadingController`: the spinner is the platform's (any `spinner` name shows it; `null` hides it); no `cssClass`.
+- `ion-chip` / `ion-skeleton-text`: styled NativeScript views on both platforms. Material's `Chip` holds only text and
+  one icon, and UIKit has none, so a chip is a row that hosts `ion-label` / `ion-icon` / `ion-avatar` like Ionic's.
+  `animated` skeletons pulse opacity rather than Ionic's sliding shimmer.
 - Android toolbar: system drawables used for icon buttons (e.g. `settings`) are multicolour bitmaps and don't take the
   contrast tint on a colored bar.
 - `ion-content`: no `scrollEvents`/`ionScroll`, `fullscreen` or `scrollToTop()` yet; it stays inside the iOS safe area.

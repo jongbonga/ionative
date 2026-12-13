@@ -26,12 +26,16 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-datetime` / `ion-datetime-button` | inline / compact `UIDatePicker` | `DatePicker` / `TimePicker` / `NumberPicker`; dialogs from the button |
 | `ion-picker` / `ion-picker-column` | `UIPickerView` per column | `NumberPicker` per column |
 | `ion-input-otp` | boxes over a one-time-code `UITextField` | boxes over an SMS-OTP autofill field |
+| `ion-chip` | capsule row (Ionic styling; no native chip hosts children) | capsule row (Ionic md styling) |
+| `ion-skeleton-text` | rounded bar, pulsing when `animated` | rounded bar, pulsing when `animated` |
 | `ion-content` + `ion-refresher` | `UIScrollView` + `UIRefreshControl` | `ScrollView` in a `SwipeRefreshLayout` |
 | `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
 | `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |
 | `ion-icon` | SF Symbols | Android system drawables |
 | `alertController` | `UIAlertController` | `MaterialAlertDialogBuilder` |
 | `actionSheetController` | `UIAlertController` (action sheet) | Material `BottomSheetDialog` |
+| `loadingController` | blurred box with `UIActivityIndicatorView` | Material dialog with `CircularProgressIndicator` |
+| `popoverController` / `ion-popover` | `UIPopoverPresentationController` (kept a popover on iPhone) | elevated `PopupWindow` |
 | `toastController` | Floating material pill | Material `Snackbar` |
 
 Ionic's `ios` / `md` modes stop being CSS skins: on iOS you get UIKit, on Android Material.

@@ -21,6 +21,10 @@ export { IonHeader, IonToolbar, IonToolbarBase, IonTitle, IonButtons, IonBackBut
 export { IonMenu, IonMenuBase, IonMenuToggle, menuController } from './menu/menu';
 export { IonTabs, IonTab, IonTabBar, IonTabBarBase, IonTabButton } from './tabs/tabs';
 export { IonBadge } from './badge/badge';
+export { IonChip } from './chip/chip';
+export { IonSkeletonText } from './skeleton-text/skeleton-text';
+export { popoverController } from './popover/popover';
+export type { IonPopoverOptions } from './popover/popover';
 export { IonRange, IonRangeBase, type IonRangeValue } from './range/range';
 export { IonRadio, IonRadioBase, IonRadioGroup } from './radio/radio';
 export { IonSelect, IonSelectBase, IonSelectOption } from './select/select';
@@ -29,8 +33,8 @@ export { IonPicker, IonPickerColumn, IonPickerColumnBase, IonPickerColumnOption 
 export { IonInputOtp, IonInputOtpBase } from './input-otp/input-otp';
 export { modalController, IonModal } from './modal/modal';
 export type { IonModalOptions, IonModalResult } from './modal/modal';
-export { alertController, actionSheetController, toastController } from './overlay/overlay';
-export type { AlertOptions, AlertInput, ActionSheetOptions, ToastOptions } from './overlay/overlay';
+export { alertController, actionSheetController, loadingController, toastController } from './overlay/overlay';
+export type { AlertOptions, AlertInput, ActionSheetOptions, LoadingOptions, ToastOptions } from './overlay/overlay';
 export { IonOverlay } from './common/overlay';
 export type { IonOverlayButton, IonOverlayResult } from './common/overlay';
 export { resolveIonColor, isIonColorName } from './common/color';

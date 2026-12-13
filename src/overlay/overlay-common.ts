@@ -41,6 +41,22 @@ export interface ToastOptions {
   swipeGesture?: 'vertical';
 }
 
+/** Options mirror Ionic's `loadingController.create()`. */
+export interface LoadingOptions {
+  message?: string;
+  /** Milliseconds; 0 keeps it until dismissed (Ionic's default). */
+  duration?: number;
+  /** Set to `null` to hide the spinner (any other name shows the platform spinner). */
+  spinner?: string | null;
+  backdropDismiss?: boolean;
+  showBackdrop?: boolean;
+}
+
+/** Ionic's `duration`: dismiss after it, unless already dismissed. */
+export function dismissAfter(overlay: { dismiss(data?: any, role?: string): Promise<boolean> }, ms?: number) {
+  if (ms) setTimeout(() => overlay.dismiss(undefined, 'timeout'), ms);
+}
+
 /**
  * The value an alert dismisses with, as in Ionic: the checked radio's value, the checked checkboxes' values,
  * or text inputs keyed by name (or index).

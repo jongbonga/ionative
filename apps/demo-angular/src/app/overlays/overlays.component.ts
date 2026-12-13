@@ -1,6 +1,6 @@
-import { Component, NO_ERRORS_SCHEMA, inject, signal } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA, TemplateRef, inject, signal } from '@angular/core';
 import { NativeScriptCommonModule } from '@nativescript/angular';
-import { ActionSheetController, AlertController, IonicNativeModule, ToastController } from 'ionative/angular';
+import { ActionSheetController, AlertController, IonicNativeModule, LoadingController, PopoverController, ToastController } from 'ionative/angular';
 import type { IonOverlay } from 'ionative';
 
 @Component({
@@ -13,6 +13,8 @@ export class OverlaysComponent {
   private alertCtrl = inject(AlertController);
   private sheetCtrl = inject(ActionSheetController);
   private toastCtrl = inject(ToastController);
+  private loadingCtrl = inject(LoadingController);
+  private popoverCtrl = inject(PopoverController);
   log = signal('Open an overlay');
 
   async alert() {
@@ -91,6 +93,18 @@ export class OverlaysComponent {
         buttons: color ? [] : [{ text: 'Undo', role: 'undo' }],
       }),
     );
+  }
+
+  async loading(backdropDismiss = false) {
+    this.show(await this.loadingCtrl.create({ message: backdropDismiss ? 'Tap outside to cancel' : 'Saving…', duration: backdropDismiss ? 0 : 2000, backdropDismiss }));
+  }
+
+  async popover(event: any, menu: TemplateRef<unknown>) {
+    this.show(await this.popoverCtrl.create({ component: menu, event, side: 'bottom' }));
+  }
+
+  pick(action: string) {
+    this.popoverCtrl.dismiss({ action }, 'select');
   }
 
   private async show(overlay: IonOverlay) {

@@ -2,7 +2,7 @@ import { Application, Utils } from '@nativescript/core';
 import { IonOverlay, toButtons, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
 import { materialContext } from '../common/material-context';
-import { ICONS, alertValues, type ActionSheetOptions, type AlertOptions, type ToastOptions } from './overlay-common';
+import { ICONS, alertValues, dismissAfter, type ActionSheetOptions, type AlertOptions, type LoadingOptions, type ToastOptions } from './overlay-common';
 export * from './overlay-common';
 
 // Material's dialog, snackbar and R classes are missing from the bundled typings.
@@ -228,5 +228,41 @@ export const actionSheetController = {
 export const toastController = {
   async create(options: ToastOptions) {
     return new IonOverlay(options, presentToast);
+  },
+};
+
+/** Ionic's md loading: a Material dialog with an indeterminate CircularProgressIndicator beside the message. */
+function presentLoading(overlay: IonOverlay<LoadingOptions>): IonOverlayClose {
+  const o = overlay.options;
+  const context = themed();
+  const row = new android.widget.LinearLayout(context);
+  row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+  row.setPadding(dp(24), dp(24), dp(24), dp(24));
+  if (o.spinner !== null) {
+    const spinner = new (M().progressindicator.CircularProgressIndicator)(context);
+    spinner.setIndeterminate(true);
+    const colors = Array.create('int', 1);
+    colors[0] = ionColor('primary').base.android;
+    spinner.setIndicatorColor(colors);
+    row.addView(spinner);
+  }
+  if (o.message) {
+    const label = text(context, o.message, 14, themeColor(context, M().R.attr.colorOnSurface));
+    label.setPadding(o.spinner !== null ? dp(16) : 0, 0, 0, 0);
+    row.addView(label);
+  }
+  const dialog = new (M().dialog.MaterialAlertDialogBuilder)(context).setView(row).setCancelable(!!o.backdropDismiss).create();
+  dialog.setCanceledOnTouchOutside(!!o.backdropDismiss);
+  dialog.setOnCancelListener(new android.content.DialogInterface.OnCancelListener({ onCancel: () => overlay.dismiss(undefined, 'backdrop') }));
+  dialog.setOnDismissListener(new android.content.DialogInterface.OnDismissListener({ onDismiss: () => overlay.finish() }));
+  if (o.showBackdrop === false) dialog.getWindow()?.setDimAmount(0);
+  dialog.show();
+  dismissAfter(overlay, o.duration);
+  return () => dialog.dismiss();
+}
+
+export const loadingController = {
+  async create(options: LoadingOptions = {}) {
+    return new IonOverlay(options, presentLoading);
   },
 };
