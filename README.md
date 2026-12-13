@@ -213,6 +213,10 @@ Toggle and checkbox take their label as child text and fire `ionChange` with `de
 <ion-checkbox indeterminate="true" labelPlacement="end">Select all</ion-checkbox>
 ```
 
+## Other frameworks
+
+`ionative/vue` and `ionative/react` register the same elements for NativeScript Vue and React NativeScript (type-checked, not yet run on a device). See [docs/FRAMEWORKS.md](docs/FRAMEWORKS.md).
+
 ## Differences from Ionic
 
 - `color` means Ionic's color (`primary`, `danger`, `#ff00aa`). Set text color with CSS or Tailwind (`text-white`).
