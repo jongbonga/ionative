@@ -2,6 +2,7 @@ import { Component, NO_ERRORS_SCHEMA, OnDestroy, TemplateRef, inject, signal, vi
 import { NativeScriptCommonModule, RouterExtensions } from '@nativescript/angular';
 import { File, knownFolders } from '@nativescript/core';
 import { IonicNativeModule, ModalController } from 'ionative/angular';
+import { getLiquidGlassSupport, isLiquidGlassActive, setLiquidGlass } from 'ionative';
 import { ProfileModalComponent } from './profile-modal.component';
 
 @Component({
@@ -16,6 +17,10 @@ export class HomeComponent implements OnDestroy {
   private sheet = viewChild.required<TemplateRef<unknown>>('sheet');
 
   progress = signal(0);
+  // App-level Liquid Glass toggle: starts on 'auto' (follow the system), the switch forces it on or off.
+  glassSupport = getLiquidGlassSupport();
+  glass = signal(isLiquidGlassActive());
+  glassStatus = signal(this.describeGlass());
   declarativeOpen = signal(false);
   private timer = setInterval(() => this.progress.update((p) => (p >= 1 ? 0 : +(p + 0.05).toFixed(2))), 300);
 
@@ -36,6 +41,19 @@ export class HomeComponent implements OnDestroy {
     await modal.present();
     const { data, role } = await modal.onDidDismiss();
     console.log('component modal dismissed', role, JSON.stringify(data));
+  }
+
+  setGlass(on: boolean) {
+    setLiquidGlass(on);
+    this.glass.set(isLiquidGlassActive());
+    this.glassStatus.set(this.describeGlass());
+  }
+
+  private describeGlass() {
+    const s = getLiquidGlassSupport();
+    const why = { platform: 'Liquid Glass is iOS only', 'os-version': `iOS ${s.osVersion}: Liquid Glass needs iOS 26`, 'sdk-version': `built with the iOS ${s.sdkVersion} SDK: the system keeps the old design`, 'compatibility-mode': 'UIDesignRequiresCompatibility: system bars use the classic design' };
+    const system = s.reason ? why[s.reason] : `iOS ${s.osVersion}, SDK ${s.sdkVersion || '?'}: system bars use Liquid Glass`;
+    return `${system}${s.reduceTransparency ? ' (Reduce Transparency is on)' : ''}.`;
   }
 
   log(label: string, result: { role?: string; data?: unknown }) {

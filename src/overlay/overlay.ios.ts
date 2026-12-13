@@ -4,6 +4,7 @@ import { Application, Utils } from '@nativescript/core';
 import { IonOverlay, toButtons, transitionGate, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
 import { alertValues, dismissAfter, type ActionSheetOptions, type AlertOptions, type LoadingOptions, type ToastOptions } from './overlay-common';
+import { glassEffect, isLiquidGlassActive } from '../liquid-glass/liquid-glass';
 export * from './overlay-common';
 
 /** Native callbacks and delegates are held weakly by UIKit: keep them here until their overlay is gone. */
@@ -208,8 +209,14 @@ function presentToast(overlay: IonOverlay<ToastOptions>): IonOverlayClose {
   const colored = o.color ? resolveIonColor(Application.getRootView(), o.color) : null;
   const foreground = colored?.contrast.ios ?? UIColor.labelColor;
 
-  const surface = colored ? UIView.new() : UIVisualEffectView.alloc().initWithEffect(UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
-  if (colored) surface.backgroundColor = colored.base.ios;
+  // Liquid Glass (tinted with the color) when active; otherwise the blurred material or a solid color.
+  const glass = glassEffect({ tint: colored?.base.ios, interactive: true });
+  const surface = glass
+    ? UIVisualEffectView.alloc().initWithEffect(glass)
+    : colored
+      ? UIView.new()
+      : UIVisualEffectView.alloc().initWithEffect(UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
+  if (colored && !glass) surface.backgroundColor = colored.base.ios;
   surface.layer.cornerRadius = 24;
   surface.layer.cornerCurve = kCACornerCurveContinuous;
   surface.clipsToBounds = true;
@@ -362,8 +369,9 @@ function presentLoading(overlay: IonOverlay<LoadingOptions>): IonOverlayClose {
   vc.modalPresentationStyle = UIModalPresentationStyle.OverFullScreen;
   vc.modalTransitionStyle = UIModalTransitionStyle.CrossDissolve;
   vc.view.backgroundColor = UIColor.blackColor.colorWithAlphaComponent(o.showBackdrop === false ? 0 : 0.3);
-  const box = UIVisualEffectView.alloc().initWithEffect(UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
-  box.layer.cornerRadius = 8;
+  const box = UIVisualEffectView.alloc().initWithEffect(glassEffect() ?? UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
+  box.layer.cornerRadius = isLiquidGlassActive() ? 24 : 8;
+  box.layer.cornerCurve = kCACornerCurveContinuous;
   box.clipsToBounds = true;
   const row = UIStackView.new();
   row.axis = UILayoutConstraintAxis.Horizontal;
