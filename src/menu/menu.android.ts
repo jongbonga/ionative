@@ -1,3 +1,4 @@
+import { currentActivity } from '../common/android-activity';
 import { Application, Color, Frame, Utils } from '@nativescript/core';
 import { materialContext } from '../common/material-context';
 import { IonMenuBase, swipeMenu } from './menu-common';
@@ -109,7 +110,7 @@ export class IonMenu extends IonMenuBase {
   }
 
   protected present(opened: () => void, closed: () => void) {
-    const activity = Application.android.foregroundActivity as android.app.Activity;
+    const activity = currentActivity();
     const view = this as any;
     // Attach the view tree as a root, like the sheet modal does.
     view._setupAsRootView(activity);

@@ -1,7 +1,7 @@
 import { iconSvg } from '../icon/icon-common';
 import { ioniconImage } from '../icon/icon-render';
 import { Application, Utils } from '@nativescript/core';
-import { IonOverlay, toButtons, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
+import { IonOverlay, deferUntil, toButtons, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
 import { materialContext } from '../common/material-context';
 import { alertValues, dismissAfter, type ActionSheetOptions, type AlertOptions, type LoadingOptions, type ToastOptions } from './overlay-common';
@@ -10,10 +10,42 @@ export * from './overlay-common';
 // Material's dialog, snackbar and R classes are missing from the bundled typings.
 const M = () => com.google.android.material as any;
 const dp = (v: number) => Utils.layout.toDevicePixels(v);
-const activity = () => Application.android.foregroundActivity as android.app.Activity;
-const themed = () => materialContext(activity() as unknown as android.content.Context);
+type Activity = android.app.Activity;
+const foreground = () => (Application.android.foregroundActivity ?? null) as Activity | null;
+const themed = (activity: Activity) => materialContext(activity as unknown as android.content.Context);
+
+/**
+ * Runs a presenter with the foreground activity. With the app in the background there is none (an overlay
+ * presented after a network call, say): the overlay then waits for the next activity to resume instead of crashing.
+ */
+function withActivity<O>(present: (overlay: IonOverlay<O>, activity: Activity) => IonOverlayClose) {
+  return (overlay: IonOverlay<O>): IonOverlayClose => {
+    const current = foreground();
+    if (current) return present(overlay, current);
+    return deferUntil(
+      (run) => {
+        const onResume = () => {
+          const activity = foreground();
+          if (!activity) return;
+          Application.android.off('activityResumed', onResume);
+          run(() => present(overlay, activity));
+        };
+        Application.android.on('activityResumed', onResume);
+        return () => Application.android.off('activityResumed', onResume);
+      },
+      () => overlay.finish(),
+    );
+  };
+}
 const themeColor = (context: android.content.Context, attr: number) => M().color.MaterialColors.getColor(context, attr, 0) as number;
 const ionColor = (name: string) => resolveIonColor(Application.getRootView(), name);
+
+/** The top system bar inset, through WindowInsetsCompat (getSystemWindowInsetTop is deprecated). */
+function statusBarInset(view: android.view.View): number {
+  const X = androidx.core.view as any;
+  const insets = X.ViewCompat.getRootWindowInsets(view);
+  return insets?.getInsets(X.WindowInsetsCompat.Type.systemBars()).top ?? 0;
+}
 
 /** An overlay button's or toast's Ionicon (`icon`), tinted. */
 function iconDrawable(_context: android.content.Context, icon: string | undefined, tint: number) {
@@ -34,9 +66,9 @@ function text(context: android.content.Context, value: string, sizeSp: number, c
 }
 
 /** MaterialAlertDialogBuilder. Buttons: `cancel` role → negative, the last other → positive, one more → neutral. */
-function presentAlert(overlay: IonOverlay<AlertOptions>): IonOverlayClose {
+function presentAlert(overlay: IonOverlay<AlertOptions>, activity: Activity): IonOverlayClose {
   const o = overlay.options;
-  const context = themed();
+  const context = themed(activity);
   const inputs = o.inputs ?? [];
   const choices = ['radio', 'checkbox'].includes(inputs[0]?.type!);
   const checked = inputs.map((i) => !!i.checked);
@@ -85,7 +117,8 @@ function presentAlert(overlay: IonOverlay<AlertOptions>): IonOverlayClose {
       const edit = new (M().textfield.TextInputEditText)(layout.getContext());
       edit.setInputType(types[input.type!] ?? 1);
       edit.setTypeface(android.graphics.Typeface.DEFAULT);
-      edit.setText(input.value ?? '');
+      // A string always: a number would pick setText(int resId) and crash.
+      edit.setText(input.value == null ? '' : String(input.value));
       layout.setHint(input.label ?? input.placeholder ?? '');
       layout.addView(edit);
       form.addView(layout);
@@ -126,9 +159,9 @@ function presentAlert(overlay: IonOverlay<AlertOptions>): IonOverlayClose {
 }
 
 /** A Material bottom sheet of rows, like Ionic's md action sheet. Theme colors, so dark mode follows the system. */
-function presentActionSheet(overlay: IonOverlay<ActionSheetOptions>): IonOverlayClose {
+function presentActionSheet(overlay: IonOverlay<ActionSheetOptions>, activity: Activity): IonOverlayClose {
   const o = overlay.options;
-  const context = themed();
+  const context = themed(activity);
   const dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(context);
   dialog.setCancelable(o.backdropDismiss !== false);
   const list = new android.widget.LinearLayout(context);
@@ -175,12 +208,12 @@ function presentActionSheet(overlay: IonOverlay<ActionSheetOptions>): IonOverlay
 }
 
 /** Material Snackbar. One action (the first button); `top` / `middle` move it with layout gravity. */
-function presentToast(overlay: IonOverlay<ToastOptions>): IonOverlayClose {
+function presentToast(overlay: IonOverlay<ToastOptions>, activity: Activity): IonOverlayClose {
   const o = overlay.options;
   const Snackbar = M().snackbar.Snackbar;
-  const parent = activity().findViewById(android.R.id.content);
+  const parent = activity.findViewById(android.R.id.content);
   const message = [o.header, o.message].filter(Boolean).join('\n');
-  const bar = Snackbar.make(themed(), parent, message, o.duration ? o.duration : Snackbar.LENGTH_INDEFINITE);
+  const bar = Snackbar.make(themed(activity), parent, message, o.duration ? o.duration : Snackbar.LENGTH_INDEFINITE);
   const view = bar.getView() as android.view.View;
   const label = view.findViewById(M().R.id.snackbar_text) as android.widget.TextView;
   label.setMaxLines(4);
@@ -201,7 +234,7 @@ function presentToast(overlay: IonOverlay<ToastOptions>): IonOverlayClose {
   if (o.position && o.position !== 'bottom') {
     const params = view.getLayoutParams() as android.widget.FrameLayout.LayoutParams;
     params.gravity = (o.position === 'top' ? android.view.Gravity.TOP : android.view.Gravity.CENTER_VERTICAL) | android.view.Gravity.CENTER_HORIZONTAL;
-    if (o.position === 'top') params.topMargin += parent.getRootWindowInsets()?.getSystemWindowInsetTop() ?? 0;
+    if (o.position === 'top') params.topMargin += statusBarInset(parent);
     view.setLayoutParams(params);
   }
   const Callback = Snackbar.Callback.extend({
@@ -217,26 +250,26 @@ function presentToast(overlay: IonOverlay<ToastOptions>): IonOverlayClose {
 
 export const alertController = {
   async create(options: AlertOptions) {
-    return new IonOverlay(options, presentAlert);
+    return new IonOverlay(options, withActivity(presentAlert));
   },
 };
 
 export const actionSheetController = {
   async create(options: ActionSheetOptions) {
-    return new IonOverlay(options, presentActionSheet);
+    return new IonOverlay(options, withActivity(presentActionSheet));
   },
 };
 
 export const toastController = {
   async create(options: ToastOptions) {
-    return new IonOverlay(options, presentToast);
+    return new IonOverlay(options, withActivity(presentToast));
   },
 };
 
 /** Ionic's md loading: a Material dialog with an indeterminate CircularProgressIndicator beside the message. */
-function presentLoading(overlay: IonOverlay<LoadingOptions>): IonOverlayClose {
+function presentLoading(overlay: IonOverlay<LoadingOptions>, activity: Activity): IonOverlayClose {
   const o = overlay.options;
-  const context = themed();
+  const context = themed(activity);
   const row = new android.widget.LinearLayout(context);
   row.setGravity(android.view.Gravity.CENTER_VERTICAL);
   row.setPadding(dp(24), dp(24), dp(24), dp(24));
@@ -265,6 +298,6 @@ function presentLoading(overlay: IonOverlay<LoadingOptions>): IonOverlayClose {
 
 export const loadingController = {
   async create(options: LoadingOptions = {}) {
-    return new IonOverlay(options, presentLoading);
+    return new IonOverlay(options, withActivity(presentLoading));
   },
 };

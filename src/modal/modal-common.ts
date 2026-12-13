@@ -32,6 +32,7 @@ export interface IonModalPlatformHandle {
 /** What `modalController.create()` returns: same methods as Ionic's HTMLIonModalElement. */
 export class IonModal<T = any> {
   private handle?: IonModalPlatformHandle;
+  private state: 'created' | 'open' | 'closing' | 'closed' = 'created';
   private result: IonModalResult<T> = { role: 'backdrop' };
   private resolveDismiss!: (r: IonModalResult<T>) => void;
   private readonly dismissed = new Promise<IonModalResult<T>>((resolve) => (this.resolveDismiss = resolve));
@@ -53,13 +54,26 @@ export class IonModal<T = any> {
     return this.options.presentingElement ?? Application.getRootView();
   }
 
-  async present(): Promise<void> {
-    if (this.handle) return;
-    this.handle = this.presenter(this, () => this.resolveDismiss(this.result));
+  /** True between `present()` and the modal leaving the screen. */
+  get isOpen() {
+    return this.state === 'open' || this.state === 'closing';
   }
 
-  async dismiss(data?: T, role = 'cancel'): Promise<boolean> {
-    if (!this.handle) return false;
+  async present(): Promise<void> {
+    // A modal is presented once, like Ionic's element: a closed modal is not shown again.
+    if (this.state !== 'created') return;
+    this.state = 'open';
+    this.handle = this.presenter(this, () => {
+      this.state = 'closed';
+      this.handle = undefined;
+      this.resolveDismiss(this.result);
+    });
+  }
+
+  /** Closes the modal. `role` is undefined unless given, as in Ionic. False when there is nothing to close. */
+  async dismiss(data?: T, role?: string): Promise<boolean> {
+    if (this.state !== 'open' || !this.handle) return false;
+    this.state = 'closing';
     this.result = { data, role };
     this.handle.close();
     return true;
@@ -68,6 +82,15 @@ export class IonModal<T = any> {
   onDidDismiss(): Promise<IonModalResult<T>> {
     return this.dismissed;
   }
+}
+
+/**
+ * The breakpoint a sheet opens at: `initialBreakpoint` when it is one of the non-zero breakpoints,
+ * otherwise the lowest non-zero one (0 means "swiped away", so a sheet cannot open there).
+ */
+export function initialStop(breakpoints: number[] = [], initialBreakpoint?: number): number | undefined {
+  const stops = breakpoints.filter((b) => b > 0).sort((a, b) => a - b);
+  return initialBreakpoint !== undefined && stops.includes(initialBreakpoint) ? initialBreakpoint : stops[0];
 }
 
 /** Regular (non-sheet) modal, shared by both platforms: NativeScript's native modal presentation. */

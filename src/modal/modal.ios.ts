@@ -1,5 +1,5 @@
 import { Utils, type View } from '@nativescript/core';
-import { IonModal, presentCardModal, type IonModalOptions, type IonModalPlatformHandle } from './modal-common';
+import { IonModal, initialStop, presentCardModal, type IonModalOptions, type IonModalPlatformHandle } from './modal-common';
 export * from './modal-common';
 
 /**
@@ -39,7 +39,8 @@ function present(modal: IonModal, onClosed: () => void): IonModalPlatformHandle 
       );
     sheet.animateChanges(() => {
       sheet.detents = NSArray.arrayWithArray(detents);
-      sheet.selectedDetentIdentifier = id(initialBreakpoint ?? breakpoints.find((b) => b > 0)!);
+      const first = initialStop(breakpoints, initialBreakpoint);
+      if (first !== undefined) sheet.selectedDetentIdentifier = id(first);
       sheet.prefersGrabberVisible = grabber;
       sheet.prefersScrollingExpandsWhenScrolledToEdge = false;
     });

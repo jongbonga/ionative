@@ -1,4 +1,5 @@
 import { Application, Color, Utils } from '@nativescript/core';
+import { currentActivity } from '../common/android-activity';
 import { IonOverlay, type IonOverlayClose } from '../common/overlay';
 import { popoverParts, type IonPopoverOptions } from './popover-common';
 export * from './popover-common';
@@ -9,7 +10,7 @@ const dp = (v: number) => Utils.layout.toDevicePixels(v);
 function present(overlay: IonOverlay<IonPopoverOptions>): IonOverlayClose {
   const o = overlay.options;
   const { content, anchor } = popoverParts(o);
-  const context = Application.android.foregroundActivity as android.content.Context;
+  const context = currentActivity() as unknown as android.content.Context;
   // Not a NativeScript modal, so take the app's CSS and the root class that carries the --ion-* variables.
   content._inheritStyleScope(((anchor ?? Application.getRootView()) as any)._styleScope);
   content.cssClasses.add('ns-modal');

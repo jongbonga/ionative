@@ -91,6 +91,26 @@ export function transitionGate(dismissNow: () => void) {
   };
 }
 
+/**
+ * For a presenter that cannot show its UI yet. `wait(run)` subscribes to whatever it is waiting for and
+ * returns how to unsubscribe; it calls `run(present)` when ready. Closing before that cancels the wait and
+ * calls `cancelled()`; closing after it closes what was presented.
+ */
+export function deferUntil(wait: (run: (present: () => IonOverlayClose) => void) => () => void, cancelled: () => void): IonOverlayClose {
+  let close: IonOverlayClose | undefined;
+  let closed = false;
+  const stop = wait((present) => {
+    if (!closed && !close) close = present();
+  });
+  return () => {
+    if (closed) return;
+    closed = true;
+    if (close) return close();
+    stop();
+    cancelled();
+  };
+}
+
 /** Ionic accepts plain strings as buttons. */
 export const toButtons = (buttons: (string | IonOverlayButton)[] = []): IonOverlayButton[] =>
   buttons.map((b) => (typeof b === 'string' ? { text: b } : b));

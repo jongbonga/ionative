@@ -1,5 +1,6 @@
 import { Application, Screen, Utils } from '@nativescript/core';
-import { IonModal, presentCardModal, type IonModalOptions, type IonModalPlatformHandle } from './modal-common';
+import { currentActivity } from '../common/android-activity';
+import { IonModal, initialStop, presentCardModal, type IonModalOptions, type IonModalPlatformHandle } from './modal-common';
 import { materialContext } from '../common/material-context';
 export * from './modal-common';
 
@@ -11,13 +12,13 @@ const Behavior = com.google.android.material.bottomsheet.BottomSheetBehavior;
  * the expanded height. More than two stops are approximated for now (see docs/PLAN.md).
  */
 function presentSheet(modal: IonModal, onClosed: () => void): IonModalPlatformHandle {
-  const activity = (modal.parent._context ?? Application.android.foregroundActivity) as android.app.Activity;
+  const activity = (modal.parent._context ?? currentActivity()) as android.app.Activity;
   const context = materialContext(activity as unknown as android.content.Context);
   const { breakpoints = [], initialBreakpoint, handle = true, canDismiss = true } = modal.options;
   const stops = breakpoints.filter((b) => b > 0).sort((a, b) => a - b);
   const screenHeight = Utils.layout.toDevicePixels(Screen.mainScreen.heightDIPs);
   const maxHeight = Math.round(screenHeight * stops[stops.length - 1]);
-  const initial = initialBreakpoint && initialBreakpoint > 0 ? initialBreakpoint : stops[0];
+  const initial = initialStop(breakpoints, initialBreakpoint) ?? stops[0];
 
   // Attach the NativeScript view tree as a root, the same way NativeScript's own modals do.
   const content = modal.content as any;
@@ -61,6 +62,7 @@ function presentSheet(modal: IonModal, onClosed: () => void): IonModalPlatformHa
         content.callUnloaded();
         content._tearDownUI(true);
         content._isAddedToNativeVisualTree = false;
+        content.parent = undefined;
         onClosed();
       },
     }),
