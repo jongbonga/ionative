@@ -27,14 +27,14 @@ class DualKnobSlider extends UIControl {
   static ObjCExposedMethods = { pan: { returns: interop.types.void, params: [UIPanGestureRecognizer] } };
   // Native classes don't run field initializers: everything is set up in create().
   /** Knob positions, 0..1. */
-  a: number;
-  b: number;
-  tint: UIColor;
+  a!: number;
+  b!: number;
+  tint!: UIColor;
   owner?: WeakRef<IonRange>;
-  private active: number;
-  private track: CALayer;
-  private fill: CALayer;
-  private knobs: UIView[];
+  private active!: number;
+  private track!: CALayer;
+  private fill!: CALayer;
+  private knobs!: UIView[];
 
   static create() {
     const s = DualKnobSlider.new() as DualKnobSlider;

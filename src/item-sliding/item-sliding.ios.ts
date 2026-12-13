@@ -5,7 +5,7 @@ export * from './item-sliding-common';
 class SlideTarget extends NSObject implements UIGestureRecognizerDelegate {
   static ObjCProtocols = [UIGestureRecognizerDelegate];
   static ObjCExposedMethods = { pan: { returns: interop.types.void, params: [UIPanGestureRecognizer] } };
-  owner: WeakRef<IonItemSliding>;
+  owner!: WeakRef<IonItemSliding>;
 
   static create(owner: IonItemSliding) {
     const t = SlideTarget.new() as SlideTarget;

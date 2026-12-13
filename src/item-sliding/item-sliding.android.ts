@@ -9,7 +9,8 @@ export class IonItemSliding extends IonItemSlidingBase {
 
   constructor() {
     super();
-    this.on('pan', (e: PanGestureEventData) => {
+    this.on('pan', (args) => {
+      const e = args as PanGestureEventData;
       if (this.disabled) return;
       const now = Date.now();
       if (e.state === GestureStateTypes.began) this.horizontal = undefined;

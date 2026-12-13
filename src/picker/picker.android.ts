@@ -40,7 +40,7 @@ export class IonPickerColumn extends IonPickerColumnBase {
     const p = this.nativeViewProtected as android.widget.NumberPicker;
     if (!p || !this.options.length) return;
     // setDisplayedValues must not be shorter than the current range: reset the range first.
-    p.setDisplayedValues(null);
+    p.setDisplayedValues(null as any);
     p.setMinValue(0);
     p.setMaxValue(this.options.length - 1);
     p.setDisplayedValues(this.options.map((o) => o.text ?? '') as any);

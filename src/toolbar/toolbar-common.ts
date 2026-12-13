@@ -67,7 +67,10 @@ export const menuButtonHandler: { toggle?: (menu?: string) => void } = {};
 @CSSType('IonToolbar')
 export abstract class IonToolbarBase extends ActionBar {
   declare ionColor: string;
-  private titleView?: IonTitle;
+  // The <IonTitle> is stored in ActionBar's own `titleView`, which also makes it a child for CSS.
+  private get ionTitle(): IonTitle | undefined {
+    return this.titleView as IonTitle | undefined;
+  }
   private groups: IonButtons[] = [];
   private syncTitle = () => this.refreshItems();
 
@@ -85,12 +88,12 @@ export abstract class IonToolbarBase extends ActionBar {
     } else if (value instanceof IonButtons) {
       value.toolbar = this;
       this.groups.push(value);
-    } else return super._addChildFromBuilder(name, value);
+    } else return (ActionBar.prototype as any)._addChildFromBuilder.call(this, name, value);
     this.refreshItems();
   }
 
   _removeView(view: any): void {
-    if (view === this.titleView) this.titleView = undefined;
+    if (view === this.titleView) this.titleView = undefined as any;
     else if (view instanceof IonButtons) this.groups.splice(this.groups.indexOf(view), 1);
     else return super._removeView(view);
     this.refreshItems();
@@ -98,8 +101,8 @@ export abstract class IonToolbarBase extends ActionBar {
 
   /** Rebuilds the title, navigation button and action items from the children. */
   refreshItems(): void {
-    this.title = this.titleView?.text ?? '';
-    this.iosLargeTitle = this.titleView?.size === 'large';
+    this.title = this.ionTitle?.text ?? '';
+    (this as any).iosLargeTitle = this.ionTitle?.size === 'large';
     let navigation: NavigationButton | undefined;
     const items: ActionItem[] = [];
     for (const group of this.groups) {
@@ -111,7 +114,7 @@ export abstract class IonToolbarBase extends ActionBar {
           if (isIOS) {
             item.ios.position = 'left';
             items.push(item as ActionItem);
-          } else navigation = item;
+          } else navigation = item as NavigationButton;
           continue;
         }
         const item = new ActionItem();
@@ -126,7 +129,7 @@ export abstract class IonToolbarBase extends ActionBar {
       }
     }
     this.navigationButton = navigation!;
-    this.actionItems.setItems(items);
+    (this.actionItems as any).setItems(items);
     if (this.nativeViewProtected) this.applyNativeStyle();
   }
 
