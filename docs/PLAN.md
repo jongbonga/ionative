@@ -58,10 +58,25 @@ ships `ModalController` and `<ion-modal [isOpen]>`.
 **Phase 3: navigation and structure.** Done: `ion-content`, `ion-refresher`, `ion-infinite-scroll`, `ion-fab`, `ion-icon`,
 `ion-header` / `ion-toolbar` / `ion-title` / `ion-buttons` / `ion-back-button` (native navigation bar), `ion-menu` /
 `ion-menu-button` / `ion-menu-toggle` / `menuController` (Material SideSheetDialog / slide-in panel), `ion-tabs` / `ion-tab` /
-`ion-tab-bar` / `ion-tab-button` (UITabBar / BottomNavigationView). Left: router-driven tabs (`ion-router-outlet` per tab).
+`ion-tab-bar` / `ion-tab-button` (UITabBar / BottomNavigationView), router-driven tabs and a top tab bar, menu
+edge-swipe and push / reveal, `ion-nav` / `ion-nav-link`. Left: a navigation stack per tab (Ionic's
+`ion-router-outlet`), swipe-back in `ion-nav`.
 
-**Phase 4: release.** npm package with framework sub-entry points (`ionative/angular`, `ionative/vue`), docs site with
-side-by-side Ionic vs IONative snippets, CI building the example on both platforms.
+**Phase 4: release and other frameworks.** npm package with framework sub-entry points (`ionative/angular`, `ionative/vue`,
+`ionative/react`), docs site with side-by-side Ionic vs IONative snippets, CI building the example on both platforms.
+
+Vue and React adapters are not started. The elements already work there through `ionElements` and each flavor's
+`registerElement`; what `ionative/angular` adds on top, and the adapters would need to repeat, is:
+- Overlay controllers bound to the framework's renderer: `modalController.create({ component })` and popover need a
+  way to render a Vue / React component into a native view (`createNativeView` in nativescript-vue,
+  `render` into a `StackLayout` in React NativeScript), plus declarative `<ion-modal :is-open>` / `<IonModal isOpen>`.
+- Router integration: tabs driven by `vue-router` / React Router, `ion-nav` pushing framework components with props.
+- Toolbar into the page's ActionBar (the Angular `IonToolbarComponent` moves its content to the native bar).
+- `ion-virtual-list` with the flavor's ListView templating, and `ionMenu` / item-sliding helpers where Angular uses
+  directives.
+- Event names: Vue's `@ion-change` works as is; React NativeScript needs `onIonChange` mapped to `ionChange`.
+Plan: nativescript-vue 3 first (closer to Angular's template model), then React NativeScript, each with its own demo
+app and the same screenshots.
 
 ## Platform gaps
 
@@ -159,14 +174,13 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
   FAB is Material 3 (rounded square), Ionic md draws a circle.
 - `ion-icon`: SF Symbols on iOS; Android system drawables (no bundled Ionicons/Material icon font).
 - `ion-checkbox` on iOS: UIKit has no checkbox, so it is a UIButton drawing SF Symbols.
-
-## Open questions
-
-- Which framework flavor to lead with (Angular recommended, as Ionic's biggest audience).
-- Package name and GitHub location.
-
 - `ion-nav` / `ion-nav-link` (custom on both platforms; neither has a nested navigation stack that isn't tied to
   the page's navigation bar): a GridLayout stack with Ionic's ios slide / md rise-in transitions. In Angular,
   `IonNavDirective` gives `push` / `pop` / `popToRoot` / `setRoot` / `canGoBack` / `getLength` and is injectable in
   pushed pages; `componentProps` go through `setInput`, so signal inputs work. No swipe-back gesture and no
   `insert` / `removeIndex` yet.
+
+## Open questions
+
+- Which framework flavor to lead with (Angular recommended, as Ionic's biggest audience).
+- Package name and GitHub location.

@@ -85,7 +85,9 @@ Core XML:
 ```
 
 Angular: call `registerIonElements()` once in main.ts and add `IonicNativeModule` to a component's imports.
-Vue / React: register `ionElements` the same way with their `registerElement`. Then keep Ionic's tag names.
+Vue / React: register `ionElements` the same way with their `registerElement`. Then keep Ionic's tag names. The
+controllers, router tabs, `ion-nav` and toolbar helpers are Angular-only for now; Vue and React adapters are planned
+for Phase 4 (see `docs/PLAN.md`).
 
 ```ts
 import { registerIonElements } from 'ionative/angular';
