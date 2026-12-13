@@ -12,6 +12,7 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-toggle` | `UISwitch` | Material 3 `MaterialSwitch` |
 | `ion-checkbox` | SF Symbols circle (Ionic's ios look) | Material `MaterialCheckBox` |
 | `ion-spinner` | `UIActivityIndicatorView` | Material `CircularProgressIndicator` |
+| `ion-input` / `ion-textarea` | `UITextField` / `UITextView` + labels | Material `TextInputLayout` |
 
 Ionic's `ios` / `md` modes stop being CSS skins: on iOS you get UIKit, on Android Material.
 
@@ -102,6 +103,8 @@ Toggle and checkbox take their label as child text and fire `ionChange` with `de
 - Tailwind `gap-*` doesn't space NativeScript stack layouts (only `FlexboxLayout` on Android); use margins.
 - `ion-spinner` `name` only picks the size: each platform draws its native spinner. Android can't freeze its
   indeterminate animation, so `paused` shows a still arc.
+- `ion-input` on Android: the label always floats (Material's style), so `start` / `fixed` behave like `floating`;
+  no `fill` looks like Material's filled field. `errorText` shows whenever it is set (Ionic waits for `ion-invalid ion-touched`).
 - Not yet: `ion-progress-bar` `buffer` / `reversed`, `canDismiss` as a function, icon slots.
 
 Prior art: [rdlauer/nativescript-ionic](https://github.com/rdlauer/nativescript-ionic), an Ionic-inspired CSS theme for NativeScript (archived).
