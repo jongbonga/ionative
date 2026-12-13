@@ -1,0 +1,130 @@
+import { Application, CSSType, Color, CoreTypes, GridLayout, StackLayout, isAndroid, isIOS, type View } from '@nativescript/core';
+
+/**
+ * `<IonNav>`: Ionic's stand-alone navigation stack (not tied to the router or the page's navigation bar).
+ * Views slide in from the right on iOS and rise in on Android, as Ionic's ios / md transitions do; the Android
+ * back button pops it first. Fires `ionNavWillChange` / `ionNavDidChange`. In Angular, push components with
+ * `IonNavDirective` (`<ion-nav [root]>`, `#nav="ionNav"`, or `inject(IonNavDirective)` inside a pushed page).
+ */
+@CSSType('IonNav')
+export class IonNav extends GridLayout {
+  private stack: View[] = [];
+  private busy = Promise.resolve();
+  private onBack = (e: any) => {
+    if (this.isLoaded && this.canGoBack()) {
+      e.cancel = true;
+      this.popView();
+    }
+  };
+
+  constructor() {
+    super();
+    this.cssClasses.add('ion-nav');
+    this.clipToBounds = true;
+  }
+
+  onLoaded() {
+    super.onLoaded();
+    if (isAndroid) Application.android.on('activityBackPressed', this.onBack);
+  }
+
+  onUnloaded() {
+    if (isAndroid) Application.android.off('activityBackPressed', this.onBack);
+    super.onUnloaded();
+  }
+
+  canGoBack() {
+    return this.stack.length > 1;
+  }
+
+  getLength() {
+    return this.stack.length;
+  }
+
+  /** Queued so pushes and pops run one at a time, like Ionic's transitions. */
+  private queue<T>(run: () => Promise<T>) {
+    const next = this.busy.then(run);
+    this.busy = next.then(() => undefined, () => undefined);
+    return next;
+  }
+
+  pushView(view: View, animated = true) {
+    return this.queue(async () => {
+      const from = this.stack.at(-1);
+      this.notify({ eventName: 'ionNavWillChange', object: this });
+      this.stack.push(view);
+      this.addChild(view);
+      if (from && animated) await this.transition(view, from, true);
+      if (from) from.visibility = 'collapse';
+      this.notify({ eventName: 'ionNavDidChange', object: this });
+      return true;
+    });
+  }
+
+  /** Removes the top `count` views (down to the root) and returns them. */
+  popView(count = 1, animated = true) {
+    return this.queue(async () => {
+      count = Math.min(count, this.stack.length - 1);
+      if (count < 1) return [] as View[];
+      this.notify({ eventName: 'ionNavWillChange', object: this });
+      const removed = this.stack.splice(-count);
+      const to = this.stack.at(-1)!;
+      to.visibility = 'visible';
+      const top = removed.at(-1)!;
+      removed.slice(0, -1).forEach((v) => this.removeChild(v));
+      if (animated) await this.transition(top, to, false);
+      this.removeChild(top);
+      this.notify({ eventName: 'ionNavDidChange', object: this });
+      return removed;
+    });
+  }
+
+  /** Replaces the whole stack with `view`, returning the views removed. */
+  setRootView(view: View) {
+    return this.queue(async () => {
+      const removed = this.stack.splice(0);
+      removed.forEach((v) => this.removeChild(v));
+      this.stack.push(view);
+      this.addChild(view);
+      this.notify({ eventName: 'ionNavDidChange', object: this });
+      return removed;
+    });
+  }
+
+  /** iOS: slide over from the right, the old view easing a third of the way left; md: rise and fade in. */
+  private async transition(top: View, under: View, forward: boolean) {
+    const width = this.getActualSize().width;
+    const duration = isIOS ? 350 : 250;
+    const curve = CoreTypes.AnimationCurve.easeOut;
+    if (!top.style.backgroundColor) top.style.backgroundColor = new Color(this.style.getCssVariable('--ion-background-color') || '#ffffff');
+    if (isIOS) {
+      top.translateX = forward ? width : 0;
+      under.translateX = forward ? 0 : -width / 3;
+      await Promise.all([
+        top.animate({ translate: { x: forward ? 0 : width, y: 0 }, duration, curve }),
+        under.animate({ translate: { x: forward ? -width / 3 : 0, y: 0 }, duration, curve }),
+      ]);
+      under.translateX = 0;
+    } else {
+      top.translateY = forward ? 40 : 0;
+      top.opacity = forward ? 0 : 1;
+      await top.animate({ translate: { x: 0, y: forward ? 0 : 40 }, opacity: forward ? 1 : 0, duration, curve });
+    }
+  }
+}
+
+/** `<IonNavLink [component] routerDirection="forward">`: tapping its content pushes, pops or sets the root of the enclosing `<IonNav>`. */
+@CSSType('IonNavLink')
+export class IonNavLink extends StackLayout {
+  private onTap = () => this.notify({ eventName: 'navLinkTap', object: this });
+
+  _registerLayoutChild(child: View) {
+    super._registerLayoutChild(child);
+    child.on('tap', this.onTap);
+  }
+
+  _unregisterLayoutChild(child: View) {
+    super._unregisterLayoutChild(child);
+    child.off('tap', this.onTap);
+  }
+}

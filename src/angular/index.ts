@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, Injectable, Injector, TemplateRef, afterNextRender, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, reflectComponentType, ElementRef, Injectable, Injector, TemplateRef, afterNextRender, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
 import { Page } from '@nativescript/core';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { DetachedLoader, ListViewComponent, TEMPLATED_ITEMS_COMPONENT, generateNativeScriptView, registerElement } from '@nativescript/angular';
@@ -21,7 +21,10 @@ export interface ModalOptions extends Omit<IonModalOptions, 'content' | 'compone
 function render(component: Type<unknown> | TemplateRef<unknown>, componentProps: Record<string, unknown> | undefined, injector: Injector) {
   const view = generateNativeScriptView(component, { injector });
   if (componentProps && !(component instanceof TemplateRef)) {
-    Object.assign((view.ref as ComponentRef<any>).instance, componentProps);
+    // Inputs (signal inputs included) through setInput; other props straight onto the instance.
+    const ref = view.ref as ComponentRef<any>;
+    const inputs = new Set(reflectComponentType(component)?.inputs.map((i) => i.templateName));
+    for (const [key, value] of Object.entries(componentProps)) inputs.has(key) ? ref.setInput(key, value) : (ref.instance[key] = value);
   }
   ('changeDetectorRef' in view.ref ? view.ref.changeDetectorRef : view.ref).detectChanges();
   return view;
@@ -248,6 +251,88 @@ export class IonTabsDirective {
   }
 }
 
+/**
+ * Ionic Angular's `IonNav`: `<ion-nav [root]="Page" [rootParams]>` with `push(Page, props)`, `pop()`, `popToRoot()`,
+ * `setRoot()`, `canGoBack()` and `getLength()`. Pages pushed into it can `inject(IonNavDirective)`.
+ */
+@Directive({ selector: 'ion-nav, IonNav', exportAs: 'ionNav' })
+export class IonNavDirective {
+  root = input<Type<unknown>>();
+  rootParams = input<Record<string, unknown>>();
+  private el = inject(ElementRef);
+  private injector = inject(Injector);
+  private refs = new Map<any, ReturnType<typeof render>>();
+
+  constructor() {
+    afterNextRender(() => {
+      const root = this.root();
+      if (root) this.setRoot(root, this.rootParams());
+    });
+  }
+
+  private create(component: Type<unknown>, props?: Record<string, unknown>) {
+    const view = render(component, props, Injector.create({ providers: [{ provide: IonNavDirective, useValue: this }], parent: this.injector }));
+    const native = view.firstNativeLikeView;
+    this.refs.set(native, view);
+    return native;
+  }
+
+  private destroy(views: any[]) {
+    for (const v of views) {
+      this.refs.get(v)?.ref.destroy();
+      this.refs.delete(v);
+    }
+  }
+
+  push(component: Type<unknown>, componentProps?: Record<string, unknown>) {
+    return this.el.nativeElement.pushView(this.create(component, componentProps));
+  }
+
+  async pop() {
+    this.destroy(await this.el.nativeElement.popView(1));
+    return true;
+  }
+
+  async popToRoot() {
+    this.destroy(await this.el.nativeElement.popView(Infinity));
+    return true;
+  }
+
+  async setRoot(component: Type<unknown>, componentProps?: Record<string, unknown>) {
+    this.destroy(await this.el.nativeElement.setRootView(this.create(component, componentProps)));
+    return true;
+  }
+
+  async canGoBack() {
+    return this.el.nativeElement.canGoBack();
+  }
+
+  async getLength() {
+    return this.el.nativeElement.getLength();
+  }
+
+  ngOnDestroy() {
+    this.destroy([...this.refs.keys()]);
+  }
+}
+
+/** `<ion-nav-link [component]="Page" [componentProps] routerDirection="forward|back|root">`, as in Ionic. */
+@Directive({ selector: 'ion-nav-link, IonNavLink', host: { '(navLinkTap)': 'go()' } })
+export class IonNavLinkDirective {
+  component = input<Type<unknown>>();
+  componentProps = input<Record<string, unknown>>();
+  routerDirection = input<'forward' | 'back' | 'root'>('forward');
+  private nav = inject(IonNavDirective, { optional: true });
+
+  go() {
+    const component = this.component();
+    const direction = this.routerDirection();
+    if (direction === 'back') return this.nav?.pop();
+    if (!component) return;
+    return direction === 'root' ? this.nav?.setRoot(component, this.componentProps()) : this.nav?.push(component, this.componentProps());
+  }
+}
+
 /** `<ion-virtual-list [items]>` with an `<ng-template let-item>`: NativeScript's ListView component on an `IonVirtualList`. */
 @Component({
   selector: 'ion-virtual-list, IonVirtualList',
@@ -258,7 +343,7 @@ export class IonTabsDirective {
 })
 export class IonVirtualListComponent extends ListViewComponent {}
 
-export const IonicNativeModule = [IonModalComponent, IonPopoverComponent, IonToolbarComponent, IonMenuDirective, IonVirtualListComponent, IonTabsDirective] as const;
+export const IonicNativeModule = [IonModalComponent, IonPopoverComponent, IonToolbarComponent, IonMenuDirective, IonVirtualListComponent, IonTabsDirective, IonNavDirective, IonNavLinkDirective] as const;
 
 /** Ionic Angular's `MenuController`. */
 @Injectable({ providedIn: 'root' })

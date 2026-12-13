@@ -34,6 +34,7 @@ export { IonSplitPane } from './split-pane/split-pane';
 export { IonItemSliding, IonItemOptions, IonItemOption } from './item-sliding/item-sliding';
 export { IonReorder, IonReorderGroup } from './reorder/reorder';
 export { IonVirtualList } from './virtual-list/virtual-list';
+export { IonNav, IonNavLink } from './nav/nav';
 export type { IonPopoverOptions } from './popover/popover';
 export { IonRange, IonRangeBase, type IonRangeValue } from './range/range';
 export { IonRadio, IonRadioBase, IonRadioGroup } from './radio/radio';

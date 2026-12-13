@@ -26,6 +26,7 @@ import { IonSplitPane } from './split-pane/split-pane';
 import { IonItemOption, IonItemOptions, IonItemSliding } from './item-sliding/item-sliding';
 import { IonReorder, IonReorderGroup } from './reorder/reorder';
 import { IonVirtualList } from './virtual-list/virtual-list';
+import { IonNav, IonNavLink } from './nav/nav';
 import { IonRange } from './range/range';
 import { IonRadio, IonRadioGroup } from './radio/radio';
 import { IonSelect, IonSelectOption } from './select/select';
@@ -145,6 +146,10 @@ export const ionElements = {
   'ion-reorder-group': IonReorderGroup,
   IonVirtualList,
   'ion-virtual-list': IonVirtualList,
+  IonNav,
+  'ion-nav': IonNav,
+  IonNavLink,
+  'ion-nav-link': IonNavLink,
   IonRange,
   'ion-range': IonRange,
   IonRadio,

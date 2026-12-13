@@ -164,3 +164,9 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
 
 - Which framework flavor to lead with (Angular recommended, as Ionic's biggest audience).
 - Package name and GitHub location.
+
+- `ion-nav` / `ion-nav-link` (custom on both platforms; neither has a nested navigation stack that isn't tied to
+  the page's navigation bar): a GridLayout stack with Ionic's ios slide / md rise-in transitions. In Angular,
+  `IonNavDirective` gives `push` / `pop` / `popToRoot` / `setRoot` / `canGoBack` / `getLength` and is injectable in
+  pushed pages; `componentProps` go through `setInput`, so signal inputs work. No swipe-back gesture and no
+  `insert` / `removeIndex` yet.
