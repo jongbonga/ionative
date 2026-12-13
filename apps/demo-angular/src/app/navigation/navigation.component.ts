@@ -36,6 +36,7 @@ export class NavigationComponent {
   menuEnabled = signal(true);
   barColor = signal('');
   badge = signal(3);
+  menuType = signal<'overlay' | 'push' | 'reveal'>('overlay');
 
   openMenu(menu?: string) {
     this.menu.open(menu);

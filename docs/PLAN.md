@@ -85,7 +85,12 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
   No footer toolbars, `ion-searchbar` in a toolbar, or segment in a toolbar. iOS 26 glass bar buttons keep their
   own text color on a colored bar. Android: buttons in `slot="start"` move to the end; `ion-back-button`
   `defaultHref`/`text` are ignored.
-- `ion-menu`: no edge-swipe to open, no `type="push"|"reveal"` (always overlay). iOS has no native
+- `ion-menu`: `swipeGesture` opens the menu on a swipe in from its edge, but doesn't track the finger (the menu
+  animates open once the swipe is recognized). iOS uses screen-edge pan recognizers on the root view; Android watches
+  the activity's touches and, with gesture navigation, claims the middle 200dp of each edge from the system back
+  gesture (Android's limit). On a page that can go back, the left edge stays the back gesture, so the start menu
+  doesn't open from it. `type="push"` slides the page with the menu on both platforms; `type="reveal"` keeps the menu
+  still as the page slides off it on iOS, and looks like `push` on Android (the Material side sheet always slides in). iOS has no native
   drawer, so the panel and scrim are drawn by IONative. An `ion-header` inside the menu would take over the page's
   navigation bar, so put a plain title in the menu for now. The menu stays registered until its Angular page is destroyed.
   On a pushed iOS page the native back button stays beside the menu button. `side="end"` and `menuController.enable()`

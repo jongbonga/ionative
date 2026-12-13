@@ -24,7 +24,7 @@ export class HomeComponent implements OnDestroy {
     const start = knownFolders.documents().getFile('start-route.txt');
     if (File.exists(start.path)) {
       const route = start.readTextSync().trim();
-      if (route) setTimeout(() => this.router.navigate(['/' + route], { animated: false }));
+      if (route) setTimeout(() => this.router.navigate(['/' + route], { animated: false, clearHistory: route === 'navigation' }));
     }
   }
 

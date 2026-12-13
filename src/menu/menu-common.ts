@@ -16,7 +16,11 @@ const menus: IonMenuBase[] = [];
 export abstract class IonMenuBase extends StackLayout {
   side: 'start' | 'end' = 'start';
   menuId?: string;
+  /** Ionic's `type`: the menu slides over the page (`overlay`), pushes it aside (`push`), or the page slides off it (`reveal`). */
+  type: 'overlay' | 'push' | 'reveal' = 'overlay';
   declare disabled: boolean;
+  /** Ionic's `swipeGesture`: a swipe in from the menu's edge of the screen opens it. */
+  declare swipeGesture: boolean;
   protected handle?: IonMenuHandle;
   private closing = false;
   private onClosed?: () => void;
@@ -86,12 +90,18 @@ export abstract class IonMenuBase extends StackLayout {
 
 export const disabledProperty = new Property<IonMenuBase, boolean>({ name: 'disabled', defaultValue: false, valueConverter: booleanConverter });
 disabledProperty.register(IonMenuBase);
+new Property<IonMenuBase, boolean>({ name: 'swipeGesture', defaultValue: true, valueConverter: booleanConverter }).register(IonMenuBase);
 
 /** The menu whose `menuId` or `side` matches, else (as in Ionic) the enabled start menu, else any enabled one. */
 function find(menu?: string) {
   const enabled = menus.filter((m) => !m.disabled);
   if (menu) return enabled.filter((m) => m.menuId === menu || m.side === menu).at(-1);
   return enabled.filter((m) => m.side === 'start').at(-1) ?? enabled.at(-1);
+}
+
+/** The enabled menu with a swipe gesture on this side, for the platform's edge swipe. */
+export function swipeMenu(side: 'start' | 'end') {
+  return menus.filter((m) => !m.disabled && m.swipeGesture && m.side === side).at(-1);
 }
 
 /** Ionic's `menuController`. */
@@ -106,6 +116,11 @@ export const menuController = {
     return m;
   },
   get: async (menu?: string) => find(menu),
+  swipeGesture: async (enable: boolean, menu?: string) => {
+    const m = find(menu);
+    if (m) m.swipeGesture = enable;
+    return m;
+  },
 };
 menuButtonHandler.toggle = (menu) => menuController.toggle(menu);
 
