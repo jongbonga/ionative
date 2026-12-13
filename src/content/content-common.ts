@@ -114,7 +114,7 @@ export abstract class IonContentBase extends GridLayout {
 
   /** Whether a child floats above the content instead of scrolling with it. */
   private isFixed(child: View) {
-    return child === this.host || child instanceof IonRefresher || (child as any).slot === 'fixed' || child.cssType === 'IonFab';
+    return child === this.host || child instanceof IonRefresher || (child as any).slot === 'fixed' || child.cssType === 'ionfab';
   }
 
   // Children are split between the scrolling body and this grid. Body indexes come first, so the

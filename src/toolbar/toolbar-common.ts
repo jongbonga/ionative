@@ -151,3 +151,11 @@ export abstract class IonToolbarBase extends ActionBar {
   protected abstract applyNativeStyle(): void;
 }
 makeIonColorProperty(IonToolbarBase);
+// ActionBar reads `color` back as the title Color, so the getter returns the style color; the setter stays Ionic's `color`.
+const ionColorAccessor = Object.getOwnPropertyDescriptor(IonToolbarBase.prototype, 'color')!;
+Object.defineProperty(IonToolbarBase.prototype, 'color', {
+  ...ionColorAccessor,
+  get(this: IonToolbarBase) {
+    return this.style.color;
+  },
+});
