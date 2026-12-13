@@ -14,6 +14,7 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-spinner` | `UIActivityIndicatorView` | Material `CircularProgressIndicator` |
 | `ion-input` / `ion-textarea` | `UITextField` / `UITextView` + labels | Material `TextInputLayout` |
 | `ion-searchbar` | `UISearchBar` (minimal) | androidx `SearchView` on a Material surface |
+| `ion-segment` / `ion-segment-button` | `UISegmentedControl` | `MaterialButtonToggleGroup` |
 
 Ionic's `ios` / `md` modes stop being CSS skins: on iOS you get UIKit, on Android Material.
 

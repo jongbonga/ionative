@@ -3,6 +3,18 @@
   <StackLayout class="p-4 stack">
     <Label [text]="log()" class="text-medium"></Label>
 
+    <Label text="ion-segment" class="section"></Label>
+    <ion-segment [value]="view()" (ionChange)="view.set($any($event).detail.value); changed('segment', $any($event).detail.value)">
+      <ion-segment-button value="day">Day</ion-segment-button>
+      <ion-segment-button value="week">Week</ion-segment-button>
+      <ion-segment-button value="month">Month</ion-segment-button>
+    </ion-segment>
+    <ion-segment value="b" color="secondary" class="mt-3">
+      <ion-segment-button value="a">Secondary</ion-segment-button>
+      <ion-segment-button value="b">Color</ion-segment-button>
+      <ion-segment-button value="c" disabled="true">Disabled</ion-segment-button>
+    </ion-segment>
+
     <Label text="ion-toggle" class="section"></Label>
     <ion-toggle [checked]="wifi()" (ionChange)="wifi.set($any($event).detail.checked); changed('wifi', $any($event).detail.checked)">Wi-Fi</ion-toggle>
     <ion-toggle checked="true" color="success" (ionChange)="changed('success', $any($event).detail.checked)">Success color</ion-toggle>

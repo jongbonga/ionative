@@ -10,6 +10,7 @@ import { NativeScriptCommonModule } from '@nativescript/angular';
 export class FormsComponent {
   wifi = signal(true);
   spinning = signal(true);
+  view = signal('week');
   log = signal('Change a control');
 
   changed(name: string, value: unknown) {
