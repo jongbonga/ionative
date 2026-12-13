@@ -1,8 +1,10 @@
 import { Image, ImageSource, Utils, knownFolders, path as fsPath } from '@nativescript/core';
+import { LruCache } from '../common/lru';
 import { getIconData, iconKey, type IconShape } from './ionicons';
 export * from './ionicons';
 
-const cache = new Map<string, android.graphics.Bitmap>();
+// Bounded: see LruCache.
+const cache = new LruCache<string, android.graphics.Bitmap>(256);
 
 function nativePath(shape: IconShape) {
   const p = new android.graphics.Path();

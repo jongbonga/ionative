@@ -99,6 +99,8 @@ function slideCallback(onSlide: (offset: number) => void) {
  * Android: Material's modal side sheet, which brings the scrim, the swipe to close and the back button.
  * `push` and `reveal` slide the page along with the sheet (the sheet always slides in, so `reveal` looks like `push`).
  */
+let watchingActivities = false;
+
 export class IonMenu extends IonMenuBase {
   private surfaceText?: Color;
 
@@ -106,7 +108,12 @@ export class IonMenu extends IonMenuBase {
     super();
     const activity = Application.android.foregroundActivity ?? Application.android.startActivity;
     if (activity) installEdgeSwipe(activity);
-    else Application.android.once('activityResumed', (e: any) => installEdgeSwipe(e.activity));
+    // Every resumed activity, not only the first: a recreated activity (rotation with configChanges off,
+    // a theme change, process restore) has a new window. installEdgeSwipe skips windows it already wrapped.
+    if (!watchingActivities) {
+      watchingActivities = true;
+      Application.android.on('activityResumed', (e: any) => installEdgeSwipe(e.activity));
+    }
   }
 
   protected present(opened: () => void, closed: () => void) {

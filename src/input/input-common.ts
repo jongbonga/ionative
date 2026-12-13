@@ -44,7 +44,8 @@ export abstract class IonInputBase extends GridLayout {
       this.value = this.field.text;
       this.syncing = false;
       this.emit('ionInput');
-      this.refreshIonStyle();
+      // Typing changes only what depends on the text (the counter), not the field's whole style.
+      this.refreshValueStyle();
     });
     this.field.on('focus', () => {
       this.focusValue = this.value ?? '';
@@ -76,7 +77,11 @@ export abstract class IonInputBase extends GridLayout {
     this.syncing = true;
     this.field.text = this.value ?? '';
     this.syncing = false;
-    this.refreshIonStyle();
+    this.refreshValueStyle();
+  }
+
+  private refreshValueStyle() {
+    if (this.field.nativeViewProtected) this.applyValueStyle();
   }
 
   onLoaded(): void {
@@ -104,6 +109,8 @@ export abstract class IonInputBase extends GridLayout {
 
   protected abstract createField(): TextField | TextView;
   protected abstract applyNativeStyle(): void;
+  /** The part of the style that depends on the text. Runs on every keystroke, so keep it small. */
+  protected applyValueStyle(): void {}
 }
 
 const refresh = (t: IonInputBase) => t.refreshIonStyle();

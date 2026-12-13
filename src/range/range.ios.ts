@@ -1,4 +1,5 @@
 import { resolveIonColor } from '../common/color';
+import { nudgeKnob, spokenNumber } from '../common/a11y';
 import { IonRangeBase } from './range-common';
 export * from './range-common';
 
@@ -22,6 +23,23 @@ class RangeTarget extends NSObject {
 }
 
 /** UIKit has no two-thumb slider: a small UIControl with a track, a filled span and two knobs. */
+/**
+ * A knob of the two-knob slider. To VoiceOver each knob is an adjustable element ("lower value, 20,
+ * adjustable"): swiping up or down calls accessibilityIncrement / accessibilityDecrement.
+ */
+@NativeClass()
+class Knob extends UIView {
+  slider?: WeakRef<DualKnobSlider>;
+  index!: number;
+
+  accessibilityIncrement() {
+    this.slider?.deref()?.nudge(this.index, 1);
+  }
+  accessibilityDecrement() {
+    this.slider?.deref()?.nudge(this.index, -1);
+  }
+}
+
 @NativeClass()
 class DualKnobSlider extends UIControl {
   static ObjCExposedMethods = { pan: { returns: interop.types.void, params: [UIPanGestureRecognizer] } };
@@ -34,7 +52,7 @@ class DualKnobSlider extends UIControl {
   private active!: number;
   private track!: CALayer;
   private fill!: CALayer;
-  private knobs!: UIView[];
+  private knobs!: Knob[];
 
   static create() {
     const s = DualKnobSlider.new() as DualKnobSlider;
@@ -44,7 +62,14 @@ class DualKnobSlider extends UIControl {
     s.tint = UIColor.systemBlueColor;
     s.track = CALayer.new();
     s.fill = CALayer.new();
-    s.knobs = [UIView.new(), UIView.new()];
+    s.knobs = [0, 1].map((index) => {
+      const knob = Knob.new() as Knob;
+      knob.index = index;
+      knob.slider = new WeakRef(s);
+      knob.isAccessibilityElement = true;
+      knob.accessibilityTraits = UIAccessibilityTraitAdjustable;
+      return knob;
+    });
     s.addGestureRecognizer(UIPanGestureRecognizer.alloc().initWithTargetAction(s, 'pan'));
     s.track.backgroundColor = UIColor.systemFillColor.CGColor;
     s.track.cornerRadius = 2;
@@ -77,6 +102,28 @@ class DualKnobSlider extends UIControl {
     this.fill.backgroundColor = this.tint.CGColor;
     this.knobs[0].frame = CGRectMake(this.a * this.span, mid - 14, 28, 28);
     this.knobs[1].frame = CGRectMake(this.b * this.span, mid - 14, 28, 28);
+  }
+
+  /** VoiceOver moved knob `index` one step. Fires the same events as a drag. */
+  nudge(index: number, direction: 1 | -1) {
+    const owner = this.owner?.deref() as any;
+    if (!owner || !this.enabled) return;
+    const next = nudgeKnob(index === 0 ? this.a : this.b, direction, owner.min, owner.max, owner.step);
+    owner.knobStart();
+    if (index === 0) this.a = next;
+    else this.b = next;
+    owner.dualChanged(this.a, this.b);
+    owner.knobEnd();
+    this.setNeedsLayout();
+  }
+
+  /** What VoiceOver says for each knob: which end it is, and its value. */
+  describe(lower: number, upper: number) {
+    const aIsLower = this.a <= this.b;
+    this.knobs[0].accessibilityLabel = aIsLower ? 'lower value' : 'upper value';
+    this.knobs[1].accessibilityLabel = aIsLower ? 'upper value' : 'lower value';
+    this.knobs[0].accessibilityValue = spokenNumber(aIsLower ? lower : upper);
+    this.knobs[1].accessibilityValue = spokenNumber(aIsLower ? upper : lower);
   }
 
   sizeThatFits(size: CGSize) {
@@ -144,6 +191,7 @@ export class IonRange extends IonRangeBase {
   private dualChanged(a: number, b: number) {
     const range = this.max - this.min;
     this.moved(this.min + a * range, this.min + b * range);
+    (this.nativeViewProtected as DualKnobSlider)?.describe?.(this.lower, this.upper);
   }
 
   sync() {
@@ -154,6 +202,7 @@ export class IonRange extends IonRangeBase {
       const range = this.max - this.min || 1;
       s.a = (this.lower - this.min) / range;
       s.b = (this.upper - this.min) / range;
+      s.describe(this.lower, this.upper);
       s.setNeedsLayout();
     } else {
       const s = view as UISlider;
