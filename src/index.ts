@@ -9,6 +9,8 @@ export type { IonSpinnerName } from './spinner/spinner';
 export type { IonLabelPlacement } from './common/labeled-control';
 export { IonInput, IonInputBase, IonTextarea } from './input/input';
 export type { IonInputType, IonInputFill, IonInputLabelPlacement } from './input/input';
+export { IonSearchbar, IonSearchbarBase } from './searchbar/searchbar';
+export type { IonSearchbarCancelButton } from './searchbar/searchbar';
 export { modalController, IonModal } from './modal/modal';
 export type { IonModalOptions, IonModalResult } from './modal/modal';
 export { resolveIonColor, isIonColorName } from './common/color';
