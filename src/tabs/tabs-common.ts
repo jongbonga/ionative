@@ -1,6 +1,7 @@
 import { CSSType, GridLayout, Image, Label, Property, View, booleanConverter } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
-import { ICONS } from '../overlay/overlay-common';
+import { iconRefOf } from '../icon/icon-common';
+import type { IconRef } from '../icon/ionicons';
 
 /** `<IonTab tab="home">`: one tab's content inside `<IonTabs>`, shown while selected. */
 @CSSType('IonTab')
@@ -12,7 +13,8 @@ export class IonTab extends GridLayout {
 @CSSType('IonTabButton')
 export class IonTabButton extends View {
   tab = '';
-  icon?: string;
+  /** The `<IonIcon>` child's icon (name, SVG data, ios / md). */
+  icon?: IconRef;
   declare disabled: boolean;
   bar?: IonTabBarBase;
   private label?: Label;
@@ -21,13 +23,9 @@ export class IonTabButton extends View {
   get text() {
     return this.label?.text ?? '';
   }
-  /** [SF Symbol, Android drawable] for the icon name. */
-  get symbol() {
-    return ICONS[this.icon ?? ''] ?? [this.icon ?? '', this.icon ?? ''];
-  }
 
   _addChildFromBuilder(_name: string, value: any): void {
-    if (value instanceof Image) this.icon = (value as any).name;
+    if (value instanceof Image) this.icon = iconRefOf(value);
     else if (value instanceof Label) {
       this.label = value;
       value.on('propertyChange', this.sync);

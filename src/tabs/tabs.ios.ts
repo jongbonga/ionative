@@ -1,6 +1,7 @@
 import { resolveIonColor } from '../common/color';
 import { IonTabBarBase } from './tabs-common';
-import { hasIcon, ioniconImage } from '../icon/icon-render';
+import { iconSvg } from '../icon/icon-common';
+import { ioniconImage } from '../icon/icon-render';
 export * from './tabs-common';
 
 @NativeClass()
@@ -33,7 +34,8 @@ export class IonTabBar extends IonTabBarBase {
     if (!bar) return;
     const items = NSMutableArray.new<UITabBarItem>();
     this.buttons.forEach((button, i) => {
-      const item = UITabBarItem.alloc().initWithTitleImageTag(button.text, (hasIcon(button.icon) ? ioniconImage(button.icon!, 26)! : UIImage.systemImageNamed(button.symbol[0])), i);
+      const svg = iconSvg(button.icon);
+      const item = UITabBarItem.alloc().initWithTitleImageTag(button.text, svg ? ioniconImage(svg, 26) : null, i);
       item.enabled = !button.disabled;
       items.addObject(item);
     });

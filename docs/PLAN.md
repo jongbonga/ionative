@@ -92,16 +92,17 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
   On a pushed iOS page the native back button stays beside the menu button. Not yet exercised: `side="end"`,
   `menuController.enable()`.
 - `ion-tabs`: Ionic's non-router form only (`<ion-tab tab="x">` content). Bottom bar only; Android shows at most five
-  tabs and uses system drawables, so icons are approximations; no badges. `ion-tab` is a GridLayout, so a lone child
+  tabs; no badges. `ion-tab` is a GridLayout, so a lone child
   stretches (wrap content in a StackLayout). Not yet exercised: `ion-tab-bar color`, a disabled tab button.
-- Android toolbar: system drawables used for icon buttons (e.g. `settings`) are multicolour bitmaps and don't take the
-  contrast tint on a colored bar.
 - `ion-content`: no `scrollEvents`/`ionScroll`, `fullscreen` or `scrollToTop()` yet; it stays inside the iOS safe area.
   `ion-refresher` has no `ion-refresher-content` (the platform's indicator is used) and no `ionPull`/`ionStart`.
 - `ion-infinite-scroll`: `position="bottom"` only; `ion-infinite-scroll-content` text is not shown.
 - `ion-fab`: no `ion-fab-list`; iOS has no native FAB, so it is a filled UIButton with a shadow. The Android
   FAB is Material 3 (rounded square), Ionic md draws a circle.
-- `ion-icon`: SF Symbols on iOS; Android system drawables (no bundled Ionicons/Material icon font).
+- `ion-icon`: Ionicons (the `ionicons` package) parsed once and drawn natively (UIBezierPath template images on iOS,
+  android.graphics.Path bitmaps on Android), tinted. Registered with `addIcons` as in Ionic; `ios` / `md` variants,
+  `size`, `color`, `icon` (SVG data). Toolbar, tab, FAB, overlay and item-chevron icons go through the same registry.
+  `npm run test:icons` checks all 1,357 icons against the browser's SVG rendering. Not yet: `src`, `flipRtl`.
 - `ion-checkbox` on iOS: UIKit has no checkbox, so it is a UIButton drawing SF Symbols.
 
 ## Open questions

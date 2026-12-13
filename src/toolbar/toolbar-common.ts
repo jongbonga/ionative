@@ -1,7 +1,11 @@
 import { ActionBar, ActionItem, CSSType, Frame, Label, NavigationButton, Property, View, isIOS } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
-import { ICONS } from '../overlay/overlay-common';
-import { hasIcon, ioniconFile } from '../icon/icon-render';
+import { iconSvg } from '../icon/icon-common';
+import { ioniconFile } from '../icon/icon-render';
+import { arrowBackSharp, menuOutline, menuSharp } from '../icon/builtin';
+
+/** Toolbar icon size: Ionic's ios toolbar icons are 28, md's 24. */
+const BAR_ICON = isIOS ? 28 : 24;
 
 /** `<IonHeader>`: holds the page's `<IonToolbar>`, which becomes the native navigation bar. Not drawn itself. */
 @CSSType('IonHeader')
@@ -70,6 +74,8 @@ export abstract class IonToolbarBase extends ActionBar {
   constructor() {
     super();
     this.cssClasses.add('ion-toolbar');
+    // Ionicons are template images: the bar tints them (iOS's default draws icon files as they are).
+    if (isIOS) this.iosIconRenderingMode = 'alwaysTemplate';
   }
 
   _addChildFromBuilder(name: string, value: any): void {
@@ -110,12 +116,9 @@ export abstract class IonToolbarBase extends ActionBar {
         }
         const item = new ActionItem();
         const b = button as any;
-        const icon = b.icon as string | undefined;
-        if (icon && hasIcon(icon)) item.icon = ioniconFile(icon, 24)!;
-        else if (icon) {
-          if (isIOS) item.icon = `sys://${ICONS[icon]?.[0] ?? icon}`;
-          else item.android.systemIcon = ICONS[icon]?.[1] ?? icon;
-        } else item.text = b.text ?? '';
+        const svg = iconSvg(b.icon);
+        if (svg) item.icon = ioniconFile(svg, BAR_ICON);
+        else item.text = b.text ?? '';
         if (isIOS) item.ios.position = isStart(group.slot) ? 'left' : 'right';
         else item.android.position = 'actionBar';
         item.on('tap', () => button.notify({ eventName: 'tap', object: button }));
@@ -130,9 +133,8 @@ export abstract class IonToolbarBase extends ActionBar {
   private createNavigationItem(button: IonBackButton | IonMenuButton) {
     const item = isIOS ? new ActionItem() : new NavigationButton();
     const back = button instanceof IonBackButton;
-    if (isIOS) item.icon = 'sys://line.3.horizontal';
-    else if (back) item.icon = 'res://abc_ic_ab_back_material';
-    else item.android.systemIcon = 'ic_menu_sort_by_size';
+    // Ionic's icons: menu-outline (ios) / menu-sharp (md), and md's arrow-back-sharp. iOS keeps its native back button.
+    item.icon = ioniconFile(isIOS ? menuOutline : back ? arrowBackSharp : menuSharp, BAR_ICON);
     item.on('tap', () => {
       button.notify({ eventName: 'tap', object: button });
       if (back) Frame.topmost()?.goBack();

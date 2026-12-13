@@ -10,11 +10,12 @@ import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 import { registerIonElements } from 'ionative/angular';
 import { addIcons } from 'ionative';
-import { add, calendar, heart, home, list, mail, menu, person, settings, settingsOutline, shareOutline, trash } from 'ionicons/icons';
+import { add, calendar, checkmarkCircle, heart, home, informationCircle, list, mail, menu, person, settings, settingsOutline, settingsSharp, shareOutline, trash } from 'ionicons/icons';
 
 registerIonElements();
-// Ionicons, registered like Ionic's addIcons and drawn natively.
-addIcons({ add, calendar, heart, home, list, mail, menu, person, settings, settingsOutline, share: shareOutline, trash });
+// Ionicons, registered like Ionic's addIcons and drawn natively. Only these ship; addAllIcons() from
+// 'ionative/icons/all' registers every icon instead.
+addIcons({ add, calendar, checkmarkCircle, heart, home, informationCircle, list, mail, menu, person, settings, settingsOutline, settingsSharp, share: shareOutline, trash });
 
 runNativeScriptAngularApp({
   appModuleBootstrap: () => {

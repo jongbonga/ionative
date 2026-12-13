@@ -1,4 +1,6 @@
-import { Color, Image, type View } from '@nativescript/core';
+import { Color, Image, ImageSource, type View } from '@nativescript/core';
+import { chevronForward } from '../icon/builtin';
+import { ioniconImage } from '../icon/icon-render';
 import { IonItemBase, IonListBase } from './list-common';
 export * from './list-common';
 
@@ -29,8 +31,10 @@ export class IonItem extends IonItemBase {
 
   protected createChevron(): View {
     const chevron = new Image();
-    chevron.src = 'sys://chevron.forward';
-    chevron.height = 14;
+    // Ionic's detail icon: chevron-forward at 20.
+    chevron.imageSource = new ImageSource(ioniconImage(chevronForward, 20));
+    chevron.width = 20;
+    chevron.height = 20;
     chevron.tintColor = Color.fromIosColor(UIColor.tertiaryLabelColor);
     return chevron;
   }
