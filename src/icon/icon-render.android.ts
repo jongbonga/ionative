@@ -1,4 +1,4 @@
-import { Utils, knownFolders, path as fsPath } from '@nativescript/core';
+import { Image, ImageSource, Utils, knownFolders, path as fsPath } from '@nativescript/core';
 import { getIconData, iconKey, type IconShape } from './ionicons';
 export * from './ionicons';
 
@@ -59,6 +59,15 @@ export function ioniconImage(svg: string, size: number): android.graphics.drawab
   const drawable = new android.graphics.drawable.BitmapDrawable(Utils.android.getApplicationContext().getResources(), bitmap(svg, size));
   drawable.setBounds(0, 0, drawable.getIntrinsicWidth(), drawable.getIntrinsicHeight());
   return drawable;
+}
+
+/** A NativeScript Image showing the icon at `size`, for components' own glyphs; color it with `tintColor`. */
+export function iconView(svg: string, size: number): Image {
+  const image = new Image();
+  image.imageSource = new ImageSource(bitmap(svg, size));
+  image.width = image.height = size;
+  image.stretch = 'aspectFit';
+  return image;
 }
 
 /** The icon written once as a PNG in the temp folder, for APIs that take a path (ActionItem.icon). */
