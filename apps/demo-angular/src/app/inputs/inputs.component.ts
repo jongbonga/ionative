@@ -19,7 +19,6 @@ export class InputsComponent {
 
   event(name: string, e: any) {
     this.log.set(`${name}: "${e.detail.value}"`);
-    console.log(this.log());
   }
 
   emailError() {

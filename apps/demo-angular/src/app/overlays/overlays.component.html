@@ -1,0 +1,20 @@
+<ActionBar title="Overlays"></ActionBar>
+<ScrollView class="bg-light">
+  <StackLayout class="p-4 stack">
+    <Label [text]="log()" class="text-medium" textWrap="true"></Label>
+
+    <Label text="alertController" class="section"></Label>
+    <ion-button text="Confirm alert" fill="outline" (tap)="alert()" class="mb-2"></ion-button>
+    <ion-button text="Prompt (text inputs)" fill="outline" (tap)="prompt()" class="mb-2"></ion-button>
+    <ion-button text="Radio alert" fill="outline" (tap)="radio()" class="mb-2"></ion-button>
+    <ion-button text="Checkbox alert" fill="outline" (tap)="checkbox()"></ion-button>
+
+    <Label text="actionSheetController" class="section"></Label>
+    <ion-button text="Action sheet" fill="outline" color="danger" (tap)="actionSheet()"></ion-button>
+
+    <Label text="toastController" class="section"></Label>
+    <ion-button text="Toast (bottom, Undo)" fill="outline" color="secondary" (tap)="toast('bottom')" class="mb-2"></ion-button>
+    <ion-button text="Toast (top, success)" fill="outline" color="success" (tap)="toast('top', 'success')" class="mb-2"></ion-button>
+    <ion-button text="Toast (middle)" fill="outline" color="medium" (tap)="toast('middle')"></ion-button>
+  </StackLayout>
+</ScrollView>

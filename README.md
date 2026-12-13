@@ -15,6 +15,9 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-input` / `ion-textarea` | `UITextField` / `UITextView` + labels | Material `TextInputLayout` |
 | `ion-searchbar` | `UISearchBar` (minimal) | androidx `SearchView` on a Material surface |
 | `ion-segment` / `ion-segment-button` | `UISegmentedControl` | `MaterialButtonToggleGroup` |
+| `alertController` | `UIAlertController` | `MaterialAlertDialogBuilder` |
+| `actionSheetController` | `UIAlertController` (action sheet) | Material `BottomSheetDialog` |
+| `toastController` | Floating material pill | Material `Snackbar` |
 
 Ionic's `ios` / `md` modes stop being CSS skins: on iOS you get UIKit, on Android Material.
 
@@ -89,6 +92,24 @@ await modal.present();
 </ion-modal>
 ```
 
+Alerts, action sheets and toasts use Ionic's controllers (`AlertController`, `ActionSheetController`,
+`ToastController` in `ionative/angular`). A button handler returning `false` keeps the overlay open:
+
+```ts
+import { alertController, toastController } from 'ionative';
+
+const alert = await alertController.create({
+  header: 'Sign in',
+  inputs: [{ name: 'email', type: 'email', placeholder: 'Email' }],
+  buttons: [{ text: 'Cancel', role: 'cancel' }, { text: 'OK', role: 'confirm', handler: (v) => !!v.email }],
+});
+await alert.present();
+const { data, role } = await alert.onDidDismiss(); // data.values.email
+
+const toast = await toastController.create({ message: 'Saved', duration: 2000, position: 'top', color: 'success' });
+await toast.present();
+```
+
 Toggle and checkbox take their label as child text and fire `ionChange` with `detail.checked`, as in Ionic:
 
 ```html
@@ -108,6 +129,13 @@ Toggle and checkbox take their label as child text and fire `ionChange` with `de
 - `ion-input` on Android: the label always floats (Material's style), so `start` / `fixed` behave like `floating`;
   no `fill` looks like Material's filled field. `errorText` shows whenever it is set (Ionic waits for `ion-invalid ion-touched`).
 - `ion-searchbar` on Android has no cancel button (`showCancelButton` is ignored); the X fires `ionClear`.
+- Overlays: `icon` takes common Ionicons names (`trash`, `share`, `heart`, ...; see `ICONS`), mapped to SF Symbols and
+  Android system drawables; other names are used as an SF Symbol / drawable name.
+- Alerts: iOS shows radio and checkbox inputs through `UIAlertController`'s undocumented `contentViewController`.
+  Android shows at most three buttons (cancel → negative, the last → positive, one more → neutral). `textarea` is a
+  single-line field on iOS. Alerts don't dismiss on a backdrop tap on iOS.
+- Action sheets on iOS: tapping outside runs the `cancel` button when there is one, so the role is `cancel`, not `backdrop`.
+- Toasts on Android (Snackbar): one button, and no swipe to dismiss (Snackbar only swipes inside a CoordinatorLayout).
 - Not yet: `ion-progress-bar` `buffer` / `reversed`, `canDismiss` as a function, icon slots.
 
 Prior art: [rdlauer/nativescript-ionic](https://github.com/rdlauer/nativescript-ionic), an Ionic-inspired CSS theme for NativeScript (archived).

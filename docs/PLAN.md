@@ -50,7 +50,7 @@ Tailwind bridge, Core XML example. Type-checked for both platforms.
 Phase 1 is done (branch `phase1/angular-demo`): the Angular demo runs on both platforms, and `ionative/angular`
 ships `ModalController` and `<ion-modal [isOpen]>`.
 
-**Phase 2: the everyday set.** Done so far: toggle, checkbox, spinner, input, textarea, searchbar, segment. `ion-toggle` (UISwitch / MaterialSwitch), `ion-checkbox`, `ion-input` / `ion-textarea`,
+**Phase 2: the everyday set.** Done so far: toggle, checkbox, spinner, input, textarea, searchbar, segment, alert / action sheet / toast controllers. `ion-toggle` (UISwitch / MaterialSwitch), `ion-checkbox`, `ion-input` / `ion-textarea`,
 `ion-searchbar` (UISearchBar / SearchView), `ion-segment` (UISegmentedControl / MaterialButtonToggleGroup),
 `ion-spinner`, `ion-alert` and `ion-action-sheet` (UIAlertController / MaterialAlertDialog / BottomSheet),
 `ion-toast` (Snackbar), `ion-list` / `ion-item` on top of ListView.
@@ -71,6 +71,13 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
 - `ion-searchbar` on Android: SearchView rather than Material's SearchBar/SearchView pair, which needs a
   CoordinatorLayout and an app-bar layout. No cancel button.
 - `ion-segment-button`: text only; no icons, `layout` or scrollable segments yet.
+- `ion-searchbar`: `ionClear` also fires when the text is deleted down to empty (Ionic fires it only for the clear button).
+- Alerts on iOS: radio/checkbox lists go in the undocumented `contentViewController` key; `textarea` is a single-line
+  field; no backdrop dismiss. A handler returning `false` re-presents the alert (UIAlertController always closes).
+  Android: at most three buttons.
+- Action sheets: the iOS < 26 tap-outside path (a tap recognizer on the dimming view) and the iPad popover anchor are
+  written but untested (no such simulator here). With a cancel button, an outside tap reports `cancel`.
+- Toasts on Android: Snackbar allows one action and no swipe outside a CoordinatorLayout; a `false` handler can't keep it.
 - `ion-checkbox` on iOS: UIKit has no checkbox, so it is a UIButton drawing SF Symbols.
 
 ## Open questions
