@@ -1,0 +1,125 @@
+import { CSSType, Property, Screen, StackLayout, View, booleanConverter } from '@nativescript/core';
+import { menuButtonHandler } from '../toolbar/toolbar-common';
+
+export interface IonMenuHandle {
+  close(): void;
+}
+
+const menus: IonMenuBase[] = [];
+
+/**
+ * `<IonMenu>`: a side menu presented over the whole screen, navigation bar included
+ * (Material SideSheetDialog on Android, a slide-in panel on iOS). Like Ionic, open it with
+ * `menuController` or `<IonMenuButton>`; it fires `ionWillOpen`, `ionDidOpen`, `ionWillClose`, `ionDidClose`.
+ */
+@CSSType('IonMenu')
+export abstract class IonMenuBase extends StackLayout {
+  side: 'start' | 'end' = 'start';
+  menuId?: string;
+  declare disabled: boolean;
+  protected handle?: IonMenuHandle;
+  private closing = false;
+  private onClosed?: () => void;
+
+  constructor() {
+    super();
+    this.cssClasses.add('ion-menu');
+    menus.push(this);
+  }
+
+  /** Ionic's menu width: 304, leaving at least 56 of the page visible. */
+  protected get menuWidth() {
+    return Math.min(304, Screen.mainScreen.widthDIPs - 56);
+  }
+
+  get isOpen() {
+    return !!this.handle;
+  }
+
+  open(): Promise<boolean> {
+    if (this.handle || this.disabled) return Promise.resolve(false);
+    this.closing = false;
+    this.notify({ eventName: 'ionWillOpen', object: this });
+    return new Promise((resolve) => {
+      this.handle = this.present(
+        () => {
+          this.notify({ eventName: 'ionDidOpen', object: this });
+          resolve(true);
+        },
+        () => {
+          this.handle = undefined;
+          this.notify({ eventName: 'ionDidClose', object: this });
+          this.onClosed?.();
+          this.onClosed = undefined;
+        },
+      );
+    });
+  }
+
+  close(): Promise<boolean> {
+    if (!this.handle) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      this.onClosed = () => resolve(true);
+      this.willClose();
+      this.handle!.close();
+    });
+  }
+
+  toggle() {
+    return this.isOpen ? this.close() : this.open();
+  }
+
+  /** Fires `ionWillClose` once, whether closed from code, the scrim or the back button. */
+  protected willClose() {
+    if (this.closing) return;
+    this.closing = true;
+    this.notify({ eventName: 'ionWillClose', object: this });
+  }
+
+  /** Removes the menu from `menuController`, e.g. when its page is destroyed. */
+  destroy() {
+    menus.splice(menus.indexOf(this) >>> 0, 1);
+  }
+
+  protected abstract present(opened: () => void, closed: () => void): IonMenuHandle;
+}
+
+export const disabledProperty = new Property<IonMenuBase, boolean>({ name: 'disabled', defaultValue: false, valueConverter: booleanConverter });
+disabledProperty.register(IonMenuBase);
+
+/** The most recently created enabled menu, or the one whose `menuId` or `side` matches, as in Ionic. */
+function find(menu?: string) {
+  return menus.filter((m) => !m.disabled && (!menu || m.menuId === menu || m.side === menu)).at(-1);
+}
+
+/** Ionic's `menuController`. */
+export const menuController = {
+  open: async (menu?: string) => (await find(menu)?.open()) ?? false,
+  close: async (menu?: string) => (await (menu ? find(menu) : menus.find((m) => m.isOpen))?.close()) ?? false,
+  toggle: async (menu?: string) => (await find(menu)?.toggle()) ?? false,
+  isOpen: async (menu?: string) => (menu ? !!find(menu)?.isOpen : menus.some((m) => m.isOpen)),
+  enable: async (enable: boolean, menu?: string) => {
+    const m = menus.filter((m) => !menu || m.menuId === menu || m.side === menu).at(-1);
+    if (m) m.disabled = !enable;
+    return m;
+  },
+  get: async (menu?: string) => find(menu),
+};
+menuButtonHandler.toggle = (menu) => menuController.toggle(menu);
+
+/** `<IonMenuToggle>`: tapping any child toggles the menu (`menu` attribute picks one, as in Ionic). */
+@CSSType('IonMenuToggle')
+export class IonMenuToggle extends StackLayout {
+  menu?: string;
+  // Deferred so the tapped child's own tap handlers run before the menu tears its views down.
+  private onTap = () => setTimeout(() => menuController.toggle(this.menu));
+
+  _registerLayoutChild(child: View) {
+    super._registerLayoutChild(child);
+    child.on('tap', this.onTap);
+  }
+  _unregisterLayoutChild(child: View) {
+    super._unregisterLayoutChild(child);
+    child.off('tap', this.onTap);
+  }
+}

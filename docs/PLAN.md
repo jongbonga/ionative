@@ -55,9 +55,10 @@ ships `ModalController` and `<ion-modal [isOpen]>`.
 `ion-spinner`, `ion-alert` and `ion-action-sheet` (UIAlertController / MaterialAlertDialog / BottomSheet),
 `ion-toast` (Snackbar), `ion-list` / `ion-item` / `ion-label` / `ion-note` (inset-grouped cells / Material list items).
 
-**Phase 3: navigation and structure.** Done so far: `ion-content`, `ion-refresher`, `ion-infinite-scroll`, `ion-fab`, `ion-icon`, `ion-header` / `ion-toolbar` / `ion-title` / `ion-buttons` / `ion-back-button`. `ion-tabs` (UITabBarController / BottomNavigationView), `ion-header` /
-`ion-toolbar` / `ion-title` onto ActionBar, `ion-menu`, `ion-refresher`, `ion-infinite-scroll`, and an Ionic-style router
-adapter for Angular.
+**Phase 3: navigation and structure.** Done: `ion-content`, `ion-refresher`, `ion-infinite-scroll`, `ion-fab`, `ion-icon`,
+`ion-header` / `ion-toolbar` / `ion-title` / `ion-buttons` / `ion-back-button` (native navigation bar), `ion-menu` /
+`ion-menu-button` / `ion-menu-toggle` / `menuController` (Material SideSheetDialog / slide-in panel), `ion-tabs` / `ion-tab` /
+`ion-tab-bar` / `ion-tab-button` (UITabBar / BottomNavigationView). Left: router-driven tabs (`ion-router-outlet` per tab).
 
 **Phase 4: release.** npm package with framework sub-entry points (`ionative/angular`, `ionative/vue`), docs site with
 side-by-side Ionic vs IONative snippets, CI building the example on both platforms.
@@ -85,6 +86,11 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
   No footer toolbars, `ion-searchbar` in a toolbar, or segment in a toolbar. iOS 26 glass bar buttons keep their
   own text color on a colored bar. Android: buttons in `slot="start"` move to the end; `ion-back-button`
   `defaultHref`/`text` are ignored.
+- `ion-menu`: no edge-swipe to open, no `type="push"|"reveal"` (always overlay), no split pane. iOS has no native
+  drawer, so the panel and scrim are drawn by IONative. An `ion-header` inside the menu would take over the page's
+  navigation bar, so put a plain title in the menu for now. The menu stays registered until its Angular page is destroyed.
+- `ion-tabs`: Ionic's non-router form only (`<ion-tab tab="x">` content). Bottom bar only; Android shows at most five
+  tabs and uses system drawables, so icons are approximations; no badges.
 - `ion-content`: no `scrollEvents`/`ionScroll`, `fullscreen` or `scrollToTop()` yet; it stays inside the iOS safe area.
   `ion-refresher` has no `ion-refresher-content` (the platform's indicator is used) and no `ionPull`/`ionStart`.
 - `ion-infinite-scroll`: `position="bottom"` only; `ion-infinite-scroll-content` text is not shown.

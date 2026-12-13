@@ -11,6 +11,8 @@ import { IonContent, IonInfiniteScroll, IonRefresher } from './content/content';
 import { IonIcon } from './icon/icon';
 import { IonFab, IonFabButton } from './fab/fab';
 import { IonBackButton, IonButtons, IonHeader, IonMenuButton, IonTitle, IonToolbar } from './toolbar/toolbar';
+import { IonMenu, IonMenuToggle } from './menu/menu';
+import { IonTab, IonTabBar, IonTabButton, IonTabs } from './tabs/tabs';
 
 /**
  * Tag name → view class, for framework registration. Both PascalCase and Ionic's kebab-case
@@ -74,4 +76,16 @@ export const ionElements = {
   'ion-back-button': IonBackButton,
   IonMenuButton,
   'ion-menu-button': IonMenuButton,
+  IonMenu,
+  'ion-menu': IonMenu,
+  IonMenuToggle,
+  'ion-menu-toggle': IonMenuToggle,
+  IonTabs,
+  'ion-tabs': IonTabs,
+  IonTab,
+  'ion-tab': IonTab,
+  IonTabBar,
+  'ion-tab-bar': IonTabBar,
+  IonTabButton,
+  'ion-tab-button': IonTabButton,
 };

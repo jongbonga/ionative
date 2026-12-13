@@ -85,6 +85,7 @@ export const ICONS: Record<string, [sfSymbol: string, android: string]> = {
   person: ['person', 'ic_menu_myplaces'],
   list: ['list.bullet', 'ic_menu_agenda'],
   calendar: ['calendar', 'ic_menu_today'],
+  mail: ['envelope', 'ic_dialog_email'],
   time: ['clock', 'ic_menu_recent_history'],
   refresh: ['arrow.clockwise', 'ic_menu_rotate'],
   menu: ['line.3.horizontal', 'ic_menu_sort_by_size'],

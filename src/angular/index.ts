@@ -1,8 +1,9 @@
-import { Component, ElementRef, Injectable, Injector, TemplateRef, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
+import { Component, Directive, ElementRef, Injectable, Injector, TemplateRef, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
 import { Page } from '@nativescript/core';
 import { generateNativeScriptView, registerElement } from '@nativescript/angular';
 import { ionElements } from '../elements';
 import { modalController, type IonModal, type IonModalOptions, type IonModalResult } from '../modal/modal';
+import { menuController } from '../menu/menu';
 import { actionSheetController, alertController, toastController, type ActionSheetOptions, type AlertOptions, type ToastOptions } from '../overlay/overlay';
 
 export interface ModalOptions extends Omit<IonModalOptions, 'content' | 'componentProps'> {
@@ -93,10 +94,10 @@ export class IonModalComponent {
 
 /**
  * Registers every IONative element (`<ion-button>`, `<IonButton>`...). Call once in main.ts.
- * `ion-header` / `ion-toolbar` aren't drawn in place: the toolbar becomes the page's navigation bar.
+ * `ion-header` / `ion-toolbar` / `ion-menu` aren't drawn in place: the toolbar becomes the page's navigation bar, the menu opens over the window.
  */
 export function registerIonElements() {
-  const bar = /^(ion-header|ion-toolbar|IonHeader|IonToolbar)$/;
+  const bar = /^(ion-header|ion-toolbar|ion-menu|IonHeader|IonToolbar|IonMenu)$/;
   for (const [name, view] of Object.entries(ionElements)) registerElement(name, () => view, bar.test(name) ? { skipAddToDom: true } : undefined);
 }
 
@@ -112,7 +113,27 @@ export class IonToolbarComponent {
 }
 
 /** Standalone imports for components using IONative's Angular API. */
-export const IonicNativeModule = [IonModalComponent, IonToolbarComponent] as const;
+/** Keeps `<ion-menu>` out of the page layout (it opens over the window) and unregisters it with its page. */
+@Directive({ selector: 'ion-menu, IonMenu' })
+export class IonMenuDirective {
+  private el = inject(ElementRef);
+  ngOnDestroy() {
+    this.el.nativeElement.destroy();
+  }
+}
+
+export const IonicNativeModule = [IonModalComponent, IonToolbarComponent, IonMenuDirective] as const;
+
+/** Ionic Angular's `MenuController`. */
+@Injectable({ providedIn: 'root' })
+export class MenuController {
+  open = menuController.open;
+  close = menuController.close;
+  toggle = menuController.toggle;
+  isOpen = menuController.isOpen;
+  enable = menuController.enable;
+  get = menuController.get;
+}
 
 /** Ionic Angular's `AlertController`. */
 @Injectable({ providedIn: 'root' })

@@ -17,6 +17,8 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-segment` / `ion-segment-button` | `UISegmentedControl` | `MaterialButtonToggleGroup` |
 | `ion-list` / `ion-item` / `ion-label` / `ion-note` | Inset-grouped table cells | Material list items |
 | `ion-header` / `ion-toolbar` / `ion-title` / `ion-buttons` | `UINavigationBar` + bar button items | Material `Toolbar` + menu items |
+| `ion-menu` / `ion-menu-button` / `ion-menu-toggle` | slide-in panel over the window | Material `SideSheetDialog` |
+| `ion-tabs` / `ion-tab` / `ion-tab-bar` / `ion-tab-button` | `UITabBar` | Material `BottomNavigationView` |
 | `ion-content` + `ion-refresher` | `UIScrollView` + `UIRefreshControl` | `ScrollView` in a `SwipeRefreshLayout` |
 | `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
 | `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |
@@ -83,6 +85,24 @@ in place of NativeScript's `<ActionBar>`:
   </ion-toolbar>
 </ion-header>
 <ion-content>...</ion-content>
+```
+
+Side menus and tabs keep Ionic's markup; `menuController` / `MenuController` open and close menus:
+
+```html
+<ion-menu (ionDidClose)="closed()">
+  <ion-list>
+    <ion-menu-toggle><ion-item button="true" (tap)="go('inbox')"><ion-label>Inbox</ion-label></ion-item></ion-menu-toggle>
+  </ion-list>
+</ion-menu>
+<ion-tabs (ionTabsDidChange)="changed($event.tab)">
+  <ion-tab tab="home">...</ion-tab>
+  <ion-tab tab="profile">...</ion-tab>
+  <ion-tab-bar slot="bottom">
+    <ion-tab-button tab="home"><ion-icon name="home"></ion-icon><ion-label>Home</ion-label></ion-tab-button>
+    <ion-tab-button tab="profile"><ion-icon name="person"></ion-icon><ion-label>Profile</ion-label></ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>
 ```
 
 Modals use Ionic's `modalController` API:
@@ -165,6 +185,9 @@ Toggle and checkbox take their label as child text and fire `ionChange` with `de
 - `ion-toolbar` (Angular): one per page, inside `ion-header`; its buttons become native bar buttons, so an
   `ion-button` there shows its `text` or `ion-icon`, not its fill. iOS keeps its own back button; on Android
   `ion-back-button` is the navigation arrow. Android puts every button on the trailing side.
+- `ion-menu` opens over the whole window (navigation bar included). iOS has no native drawer, so IONative slides a
+  panel in over a scrim; Android uses Material's modal side sheet (scrim, swipe and back button included).
+- `ion-tabs` uses Ionic's non-router form (`ion-tab` holds the content); router-outlet tabs aren't supported yet.
 - `ion-refresher` and `ion-infinite-scroll` fire `ionRefresh` / `ionInfinite`; call `event.target.complete()`
   (or `event.detail.complete()`). NativeScript events carry `object`; IONative also sets `target`, as in Ionic.
   `ion-content` children scroll; `slot="fixed"` children and `ion-fab` float above it.
