@@ -24,12 +24,7 @@ export class IonToolbar extends IonToolbarBase {
     toolbar.post(
       new java.lang.Runnable({
         run: () => {
-          // The menu button gets AppCompat's hamburger; Android has no public menu icon.
-          if (this.navigationButton?.android.systemIcon === 'ic_menu_sort_by_size') {
-            const icon = new androidx.appcompat.graphics.drawable.DrawerArrowDrawable(toolbar.getContext());
-            icon.setColor(text.android);
-            toolbar.setNavigationIcon(icon);
-          } else toolbar.getNavigationIcon()?.setTintList(tint);
+          toolbar.getNavigationIcon()?.mutate().setTintList(tint);
           const menu = toolbar.getMenu();
           for (let i = 0; i < menu.size(); i++) {
             const item = menu.getItem(i);

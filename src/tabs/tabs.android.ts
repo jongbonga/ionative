@@ -2,6 +2,8 @@ import { Color } from '@nativescript/core';
 import { resolveIonColor } from '../common/color';
 import { materialContext } from '../common/material-context';
 import { IonTabBarBase } from './tabs-common';
+import { iconSvg } from '../icon/icon-common';
+import { ioniconImage } from '../icon/icon-render';
 export * from './tabs-common';
 
 type TabLayout = com.google.android.material.tabs.TabLayout;
@@ -71,10 +73,9 @@ export class IonTabBar extends IonTabBarBase {
     const menu = nav.getMenu();
     menu.clear();
     this.buttons.slice(0, nav.getMaxItemCount()).forEach((button, i) => {
-      const name = button.symbol[1];
-      const id = (android.R.drawable as any)[name] ?? context.getResources().getIdentifier(name, 'drawable', context.getPackageName());
       const item = menu.add(0, i, i, button.text);
-      if (id) item.setIcon(id);
+      const svg = iconSvg(button.icon);
+      if (svg) item.setIcon(ioniconImage(svg, 24));
       item.setEnabled(!button.disabled);
       if (button.badge?.text) {
         const badge = nav.getOrCreateBadge(i);
@@ -92,9 +93,8 @@ export class IonTabBar extends IonTabBarBase {
     tabs.removeAllTabs();
     this.buttons.forEach((button) => {
       const tab = tabs.newTab().setText(button.text);
-      const name = button.symbol[1];
-      const id = (android.R.drawable as any)[name] ?? context.getResources().getIdentifier(name, 'drawable', context.getPackageName());
-      if (id && button.icon) tab.setIcon(id);
+      const svg = iconSvg(button.icon);
+      if (svg) tab.setIcon(ioniconImage(svg, 24));
       if (button.badge?.text) {
         const badge = tab.getOrCreateBadge();
         (badge as any).setText(button.badge.text);

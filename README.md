@@ -42,7 +42,7 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-content` + `ion-refresher` | `UIScrollView` + `UIRefreshControl` | `ScrollView` in a `SwipeRefreshLayout` |
 | `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
 | `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |
-| `ion-icon` | SF Symbols | Android system drawables |
+| `ion-icon` | Ionicons drawn with UIBezierPath | Ionicons drawn with android.graphics.Path |
 | `ion-grid` / `ion-row` / `ion-col` (`size`, `offset`, `push`/`pull`, breakpoint variants, `fixed`) | 12-column wrapping flex rows | same |
 | `ion-list-header` / `ion-item-divider` / `ion-item-group` | Ionic ios section title, gray divider band | Ionic md header, divider line |
 | `ion-text` | colors the Labels inside it | same |
@@ -105,6 +105,24 @@ import { registerIonElements } from 'ionative/angular';
 registerIonElements();
 // <ion-button color="danger" fill="clear" text="Delete" (tap)="remove()"></ion-button>
 ```
+
+### Icons
+
+IONative ships [Ionicons](https://ionic.io/ionicons) (MIT) and draws them natively, tinted like any native icon.
+Register the icons you use, exactly as in Ionic, so only those end up in your bundle:
+
+```ts
+import { addIcons } from 'ionative';
+import { heart, heartOutline, heartSharp, settingsOutline } from 'ionicons/icons';
+addIcons({ heart, heartOutline, heartSharp, settingsOutline });
+// <ion-icon name="heart" color="danger"></ion-icon>
+// <ion-icon ios="heart-outline" md="heart-sharp" size="large"></ion-icon>
+// <ion-icon [icon]="heart"></ion-icon>   (SVG data, no registration needed)
+```
+
+`addAllIcons()` from `ionative/icons/all` registers all of them, for prototypes. The same names work in
+`ion-button` / `ion-tab-button` / `ion-fab-button` children and in overlay `icon` options. `ios` / `md` pick a name
+per platform (iOS is ios mode, Android md mode). An unregistered name draws nothing and logs one warning.
 
 A page's `<ion-header>` toolbar becomes the native navigation bar (UINavigationBar / Material Toolbar),
 in place of NativeScript's `<ActionBar>`:
@@ -207,8 +225,7 @@ Toggle and checkbox take their label as child text and fire `ionChange` with `de
 - `ion-input` on Android: the label always floats (Material's style), so `start` / `fixed` behave like `floating`;
   no `fill` looks like Material's filled field. `errorText` shows whenever it is set (Ionic waits for `ion-invalid ion-touched`).
 - `ion-searchbar` on Android has no cancel button (`showCancelButton` is ignored); the X fires `ionClear`.
-- Overlays: `icon` takes common Ionicons names (`trash`, `share`, `heart`, ...; see `ICONS`), mapped to SF Symbols and
-  Android system drawables; other names are used as an SF Symbol / drawable name.
+- Overlays: `icon` takes a registered Ionicons name (`trash`, `share`, ...), like `ion-icon`.
 - Alerts: iOS shows radio and checkbox inputs through `UIAlertController`'s undocumented `contentViewController`.
   Android shows at most three buttons (cancel → negative, the last → positive, one more → neutral). `textarea` is a
   single-line field on iOS. Alerts don't dismiss on a backdrop tap on iOS.
@@ -226,8 +243,7 @@ Toggle and checkbox take their label as child text and fire `ionChange` with `de
 - `ion-refresher` and `ion-infinite-scroll` fire `ionRefresh` / `ionInfinite`; call `event.target.complete()`
   (or `event.detail.complete()`). NativeScript events carry `object`; IONative also sets `target`, as in Ionic.
   `ion-content` children scroll; `slot="fixed"` children and `ion-fab` float above it.
-- `ion-icon` maps common Ionicons names (see `ICONS`) to SF Symbols and Android system drawables, which look
-  dated next to Material icons. Add your own drawable and pass its name for a better Android icon.
+- `ion-icon` draws registered Ionicons (see Icons above); `src` / `flipRtl` / `lazy` aren't supported yet.
 - Not yet: `ion-progress-bar` `buffer` / `reversed`, `canDismiss` as a function, icon slots.
 
 Prior art: [rdlauer/nativescript-ionic](https://github.com/rdlauer/nativescript-ionic), an Ionic-inspired CSS theme for NativeScript (archived).

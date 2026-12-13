@@ -1,5 +1,7 @@
 import { Button, CSSType, Image, Property } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
+import { iconRefOf } from '../icon/icon-common';
+import type { IconRef } from '../icon/ionicons';
 
 export type IonButtonFill = 'solid' | 'outline' | 'clear' | 'default';
 export type IonButtonExpand = 'block' | 'full' | '';
@@ -17,8 +19,8 @@ export abstract class IonButtonBase extends Button {
   declare expand: IonButtonExpand;
   declare size: IonButtonSize;
   declare shape: IonButtonShape;
-  /** Ionicon name from an `<IonIcon>` child; used by toolbar buttons. */
-  declare icon?: string;
+  /** The `<IonIcon>` child's icon (name, SVG data, ios / md); used by toolbar buttons. */
+  declare icon?: string | IconRef;
 
   constructor() {
     super();
@@ -59,7 +61,7 @@ export abstract class IonButtonBase extends Button {
   protected abstract applyNativeStyle(): void;
 
   _addChildFromBuilder(name: string, value: any): void {
-    if (value instanceof Image) this.icon = (value as any).name;
+    if (value instanceof Image) this.icon = iconRefOf(value);
     else super._addChildFromBuilder(name, value);
   }
 }

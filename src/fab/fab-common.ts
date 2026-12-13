@@ -1,5 +1,8 @@
 import { CSSType, FlexboxLayout, GridLayout, Property, View, booleanConverter } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
+import { iconRefOf } from '../icon/icon-common';
+import type { IconRef } from '../icon/ionicons';
+import { close } from 'ionicons/icons';
 
 const CELLS = { top: [0, 1], bottom: [2, 1], start: [1, 0], end: [1, 2] } as const;
 
@@ -15,7 +18,7 @@ export class IonFab extends GridLayout {
   declare edge: boolean;
   declare activated: boolean;
   private main?: IonFabButtonBase;
-  private icon?: string;
+  private icon?: string | IconRef;
 
   constructor() {
     super();
@@ -59,7 +62,7 @@ export class IonFab extends GridLayout {
     // Like Ionic, the main button shows a close icon while the lists are open.
     if (this.activated) {
       this.icon = this.main.icon;
-      this.main.icon = 'close';
+      this.main.icon = close;
     } else if (this.icon !== undefined) this.main.icon = this.icon;
   }
 
@@ -129,7 +132,8 @@ export abstract class IonFabButtonBase extends View {
   declare ionColor: string;
   declare size: 'small' | undefined;
   declare disabled: boolean;
-  declare icon: string;
+  /** An Ionicon name (or SVG data), or the `<IonIcon>` child's icon. */
+  declare icon: string | IconRef;
 
   constructor() {
     super();
@@ -141,7 +145,8 @@ export abstract class IonFabButtonBase extends View {
   }
 
   _addChildFromBuilder(_name: string, value: any): void {
-    if (value?.name) this.icon = value.name;
+    const ref = iconRefOf(value);
+    if (ref) this.icon = ref;
   }
 
   // The icon child is read, not added.
@@ -169,6 +174,6 @@ export abstract class IonFabButtonBase extends View {
 }
 const refresh = (t: IonFabButtonBase) => t.refreshIonStyle();
 new Property<IonFabButtonBase, string>({ name: 'size', valueChanged: refresh }).register(IonFabButtonBase as any);
-new Property<IonFabButtonBase, string>({ name: 'icon', valueChanged: refresh }).register(IonFabButtonBase);
+new Property<IonFabButtonBase, string | IconRef>({ name: 'icon', valueChanged: refresh }).register(IonFabButtonBase);
 new Property<IonFabButtonBase, boolean>({ name: 'disabled', defaultValue: false, valueConverter: booleanConverter, valueChanged: refresh }).register(IonFabButtonBase);
 makeIonColorProperty(IonFabButtonBase);

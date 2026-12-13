@@ -87,3 +87,17 @@
 .ion-label {
   font-size: 16;
 }
+
+/* Icons: Ionic's sizes (24 in items and buttons; size="small" 18, size="large" 32). Width / height override. */
+.ion-icon {
+  width: 24;
+  height: 24;
+}
+.ion-icon.icon-small {
+  width: 18;
+  height: 18;
+}
+.ion-icon.icon-large {
+  width: 32;
+  height: 32;
+}

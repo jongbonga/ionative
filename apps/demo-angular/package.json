@@ -15,6 +15,7 @@
     "@nativescript/angular": "~22.0.0",
     "@nativescript/core": "~9.1.0",
     "ionative": "file:../..",
+    "ionicons": "^8.1.1",
     "rxjs": "~7.8.0",
     "zone.js": "~0.16.0"
   },

@@ -114,7 +114,7 @@ app and the same screenshots.
   The router form uses Angular's plain `router-outlet`, so a tab's page is recreated when you come back to it (Ionic
   keeps a navigation stack per tab). `slot="top"`: Material `TabLayout` on Android; iOS has no top tab bar, so it is
   a `UITabBar` placed above the content (on iOS 26 the floating glass capsule). Android's bottom bar shows at most five
-  tabs and uses system drawables, so icons are approximations. An `ion-badge` in a tab button becomes the native badge
+  tabs. An `ion-badge` in a tab button becomes the native badge
   (`UITabBarItem.badgeValue` / Material `BadgeDrawable`). `ion-tab` is a GridLayout, so a lone child stretches (wrap content
   in a StackLayout). On iOS 26 a `color` paints the bar's full-width view behind the floating glass capsule (not the safe
   area below it); a disabled tab button isn't greyed on Android (Material ignores the state visually) but can't be picked.
@@ -165,14 +165,15 @@ app and the same screenshots.
 - `ion-virtual-list`: IONative's name for a recycling list (NativeScript `ListView`: UITableView / Android ListView) in
   place of Ionic's removed `ion-virtual-scroll`; Angular via `<ng-template let-item>` like `ListView`. Not RecyclerView,
   and no sticky headers or `ion-item-sliding` rows inside it yet.
-- Android toolbar: system drawables used for icon buttons (e.g. `settings`) are multicolour bitmaps and don't take the
-  contrast tint on a colored bar.
 - `ion-content`: no `scrollEvents`/`ionScroll`, `fullscreen` or `scrollToTop()` yet; it stays inside the iOS safe area.
   `ion-refresher` has no `ion-refresher-content` (the platform's indicator is used) and no `ionPull`/`ionStart`.
 - `ion-infinite-scroll`: `position="bottom"` only; `ion-infinite-scroll-content` text is not shown.
 - `ion-fab`: no `ion-fab-list`; iOS has no native FAB, so it is a filled UIButton with a shadow. The Android
   FAB is Material 3 (rounded square), Ionic md draws a circle.
-- `ion-icon`: SF Symbols on iOS; Android system drawables (no bundled Ionicons/Material icon font).
+- `ion-icon`: Ionicons (the `ionicons` package) parsed once and drawn natively (UIBezierPath template images on iOS,
+  android.graphics.Path bitmaps on Android), tinted. Registered with `addIcons` as in Ionic; `ios` / `md` variants,
+  `size`, `color`, `icon` (SVG data). Toolbar, tab, FAB, overlay and item-chevron icons go through the same registry.
+  `npm run test:icons` checks all 1,357 icons against the browser's SVG rendering. Not yet: `src`, `flipRtl`.
 - `ion-checkbox` on iOS: UIKit has no checkbox, so it is a UIButton drawing SF Symbols.
 - `ion-nav` / `ion-nav-link` (custom on both platforms; neither has a nested navigation stack that isn't tied to
   the page's navigation bar): a GridLayout stack with Ionic's ios slide / md rise-in transitions. In Angular,

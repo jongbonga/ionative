@@ -23,7 +23,8 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.ios.json && tsc -p tsconfig.android.json"
+    "typecheck": "tsc -p tsconfig.ios.json && tsc -p tsconfig.android.json",
+    "test:icons": "tsc src/icon/ionicons.ts --target es2022 --module es2022 --outDir .icon-test --skipLibCheck && cp node_modules/ionicons/icons/index.mjs .icon-test/icons.mjs && node tools/icons/unit.mjs && node tools/icons/compare.cjs"
   },
   "peerDependencies": {
     "@nativescript/core": ">=9.0.0",
@@ -39,6 +40,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./angular": "./src/angular/index.ts",
+    "./icons/all": "./src/icon/all.ts",
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },
@@ -52,5 +54,8 @@
     "@nativescript/angular": {
       "optional": true
     }
+  },
+  "dependencies": {
+    "ionicons": "^8.1.1"
   }
 }
