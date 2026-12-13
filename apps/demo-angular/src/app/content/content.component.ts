@@ -1,5 +1,6 @@
 import { Component, NO_ERRORS_SCHEMA, inject, signal } from '@angular/core';
 import { NativeScriptCommonModule } from '@nativescript/angular';
+import { liquidGlass } from 'ionative';
 import { IonicNativeModule, ToastController } from 'ionative/angular';
 
 @Component({
@@ -13,6 +14,15 @@ export class ContentComponent {
   items = signal(Array.from({ length: 20 }, (_, i) => `Item ${i + 1}`));
   refreshed = signal(0);
   color = signal('');
+  // Liquid Glass (iOS 26+): the switch turns it off and on for the FAB and the toast on this page.
+  glassSupported = liquidGlass.supported;
+  glassStatus = liquidGlass.supported ? 'supported' : `not supported: ${liquidGlass.info.reason}`;
+  glass = signal(liquidGlass.enabled);
+
+  setGlass(on: boolean) {
+    liquidGlass.set(on);
+    this.glass.set(liquidGlass.enabled);
+  }
 
   nextColor() {
     const colors = ['', 'primary', 'dark'];

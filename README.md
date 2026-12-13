@@ -41,7 +41,7 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-virtual-list` (IONative) | recycling `UITableView` (NativeScript ListView) | recycling Android ListView |
 | `ion-content` + `ion-refresher` | `UIScrollView` + `UIRefreshControl` | `ScrollView` in a `SwipeRefreshLayout` |
 | `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
-| `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |
+| `ion-fab` / `ion-fab-button` | circular `UIButton` (no native FAB): prominent glass on iOS 26+, filled before | Material `FloatingActionButton` |
 | `ion-icon` | Ionicons drawn with UIBezierPath | Ionicons drawn with android.graphics.Path |
 | `ion-grid` / `ion-row` / `ion-col` (`size`, `offset`, `push`/`pull`, breakpoint variants, `fixed`) | 12-column wrapping flex rows | same |
 | `ion-list-header` / `ion-item-divider` / `ion-item-group` | Ionic ios section title, gray divider band | Ionic md header, divider line |
@@ -58,7 +58,7 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `actionSheetController` | `UIAlertController` (action sheet) | Material `BottomSheetDialog` |
 | `loadingController` | blurred box with `UIActivityIndicatorView` | Material dialog with `CircularProgressIndicator` |
 | `popoverController` / `ion-popover` | `UIPopoverPresentationController` (kept a popover on iPhone) | elevated `PopupWindow` |
-| `toastController` | Floating material pill | Material `Snackbar` |
+| `toastController` | Floating pill: Liquid Glass on iOS 26+, blurred material before | Material `Snackbar` |
 
 Ionic's `ios` / `md` modes stop being CSS skins: on iOS you get UIKit, on Android Material.
 
@@ -123,6 +123,31 @@ addIcons({ heart, heartOutline, heartSharp, settingsOutline });
 `addAllIcons()` from `ionative/icons/all` registers all of them, for prototypes. The same names work in
 `ion-button` / `ion-tab-button` / `ion-fab-button` children and in overlay `icon` options. `ios` / `md` pick a name
 per platform (iOS is ios mode, Android md mode). An unregistered name draws nothing and logs one warning.
+
+### Liquid Glass (iOS 26+)
+
+UIKit's own controls (`UISwitch`, the navigation and tab bars, sliders, segmented controls) take the iOS 26
+design from the system. IONative detects whether that is the case for your app, and uses glass for the
+surfaces it draws itself: `ion-fab-button`, toasts and the loading box.
+
+```ts
+import { liquidGlass } from 'ionative';
+
+liquidGlass.supported;   // iOS 26+, built with the iOS 26 SDK, not opted out in Info.plist
+liquidGlass.info;        // { supported, reason, osVersion, sdkVersion, compatibilityMode }
+liquidGlass.enabled;     // supported, and not switched off
+liquidGlass.set(false);  // IONative's surfaces go back to the filled / blurred look; 'auto' or true restores
+liquidGlass.toggle();
+liquidGlass.onChange((enabled) => { /* ... */ });
+```
+
+While it is on, the root view and every modal carry the `ion-liquid-glass` class, so CSS and Tailwind can
+follow it (`.ion-liquid-glass .my-bar { background-color: transparent; }`). It is never supported on Android.
+
+Detection reads three things: the iOS version, the SDK the app was built with (an app built with Xcode 16 keeps
+the old design on iOS 26), and `UIDesignRequiresCompatibility` in Info.plist, Apple's opt-out, which iOS 27
+ignores for apps built with the iOS 27 SDK. `set(false)` can't take glass off the system's own controls: only
+that Info.plist key does, while Apple still honors it.
 
 A page's `<ion-header>` toolbar becomes the native navigation bar (UINavigationBar / Material Toolbar),
 in place of NativeScript's `<ActionBar>`:

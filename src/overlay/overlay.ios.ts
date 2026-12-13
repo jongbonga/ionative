@@ -3,6 +3,7 @@ import { ioniconImage } from '../icon/icon-render';
 import { Application, Utils } from '@nativescript/core';
 import { IonOverlay, toButtons, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
+import { liquidGlass } from '../liquid-glass/liquid-glass';
 import { alertValues, dismissAfter, type ActionSheetOptions, type AlertOptions, type LoadingOptions, type ToastOptions } from './overlay-common';
 export * from './overlay-common';
 
@@ -45,6 +46,28 @@ function topController(): UIViewController {
   let vc = Utils.ios.getRootViewController();
   while (vc.presentedViewController && !vc.presentedViewController.beingDismissed) vc = vc.presentedViewController;
   return vc;
+}
+
+/**
+ * The surface of IONative's own floating overlays (toast, loading), with corners of `radius`: Liquid Glass
+ * when it is on (iOS 26+), tinted with `tint` if given; otherwise a blurred material, or a plain view filled
+ * with `tint`. Returns the surface and the view that takes its content.
+ */
+function floatingSurface(tint: UIColor | null, radius: number): { surface: UIView; body: UIView } {
+  if (liquidGlass.enabled) {
+    const effect = UIGlassEffect.effectWithStyle(UIGlassEffectStyle.Regular);
+    if (tint) effect.tintColor = tint;
+    const glass = UIVisualEffectView.alloc().initWithEffect(effect);
+    // Glass is shaped by its corner configuration: clipping the layer would cut its edge highlights off.
+    glass.cornerConfiguration = UICornerConfiguration.capsuleConfigurationWithMaximumRadius(radius);
+    return { surface: glass, body: glass.contentView };
+  }
+  const surface = tint ? UIView.new() : UIVisualEffectView.alloc().initWithEffect(UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
+  if (tint) surface.backgroundColor = tint;
+  surface.layer.cornerRadius = radius;
+  surface.layer.cornerCurve = kCACornerCurveContinuous;
+  surface.clipsToBounds = true;
+  return { surface, body: surface instanceof UIVisualEffectView ? surface.contentView : surface };
 }
 
 /** An overlay button's or toast's Ionicon (`icon`), as a template image. */
@@ -177,28 +200,25 @@ function presentActionSheet(overlay: IonOverlay<ActionSheetOptions>): IonOverlay
   return close;
 }
 
-/** A floating pill like Ionic's ios toast: blurred material (or the `color`), safe-area aware, optional swipe. */
+/** A floating pill like Ionic's ios toast: Liquid Glass or blurred material (or the `color`), safe-area aware, optional swipe. */
 function presentToast(overlay: IonOverlay<ToastOptions>): IonOverlayClose {
   const o = overlay.options;
   const window = Utils.ios.getWindow() as UIWindow;
   const colored = o.color ? resolveIonColor(Application.getRootView(), o.color) : null;
   const foreground = colored?.contrast.ios ?? UIColor.labelColor;
 
-  const surface = colored ? UIView.new() : UIVisualEffectView.alloc().initWithEffect(UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
-  if (colored) surface.backgroundColor = colored.base.ios;
-  surface.layer.cornerRadius = 24;
-  surface.layer.cornerCurve = kCACornerCurveContinuous;
-  surface.clipsToBounds = true;
+  const glass = liquidGlass.enabled;
+  const { surface, body } = floatingSurface(colored?.base.ios ?? null, 24);
   surface.translatesAutoresizingMaskIntoConstraints = false;
   // The pill itself only casts the shadow, so the rounded surface can clip.
   const pill = UIView.new();
   pill.translatesAutoresizingMaskIntoConstraints = false;
   pill.layer.shadowColor = UIColor.blackColor.CGColor;
-  pill.layer.shadowOpacity = 0.15;
+  // Glass casts its own shadow.
+  pill.layer.shadowOpacity = glass ? 0 : 0.15;
   pill.layer.shadowRadius = 16;
   pill.layer.shadowOffset = CGSizeMake(0, 4);
   pill.addSubview(surface);
-  const body = surface instanceof UIVisualEffectView ? surface.contentView : surface;
 
   const row = UIStackView.new();
   row.axis = UILayoutConstraintAxis.Horizontal;
@@ -334,9 +354,8 @@ function presentLoading(overlay: IonOverlay<LoadingOptions>): IonOverlayClose {
   vc.modalPresentationStyle = UIModalPresentationStyle.OverFullScreen;
   vc.modalTransitionStyle = UIModalTransitionStyle.CrossDissolve;
   vc.view.backgroundColor = UIColor.blackColor.colorWithAlphaComponent(o.showBackdrop === false ? 0 : 0.3);
-  const box = UIVisualEffectView.alloc().initWithEffect(UIBlurEffect.effectWithStyle(UIBlurEffectStyle.SystemThickMaterial));
-  box.layer.cornerRadius = 8;
-  box.clipsToBounds = true;
+  // Ionic's box has an 8pt radius; a glass box takes the larger radius of the iOS 26 design.
+  const { surface: box, body: boxBody } = floatingSurface(null, liquidGlass.enabled ? 20 : 8);
   const row = UIStackView.new();
   row.axis = UILayoutConstraintAxis.Horizontal;
   row.alignment = UIStackViewAlignment.Center;
@@ -354,16 +373,16 @@ function presentLoading(overlay: IonOverlay<LoadingOptions>): IonOverlayClose {
     row.addArrangedSubview(label);
   }
   for (const v of [box, row] as UIView[]) v.translatesAutoresizingMaskIntoConstraints = false;
-  box.contentView.addSubview(row);
+  boxBody.addSubview(row);
   vc.view.addSubview(box);
   NSLayoutConstraint.activateConstraints(NSArray.arrayWithArray([
     box.centerXAnchor.constraintEqualToAnchor(vc.view.centerXAnchor),
     box.centerYAnchor.constraintEqualToAnchor(vc.view.centerYAnchor),
     box.widthAnchor.constraintLessThanOrEqualToConstant(270),
-    row.topAnchor.constraintEqualToAnchorConstant(box.contentView.topAnchor, 24),
-    row.bottomAnchor.constraintEqualToAnchorConstant(box.contentView.bottomAnchor, -24),
-    row.leadingAnchor.constraintEqualToAnchorConstant(box.contentView.leadingAnchor, 34),
-    row.trailingAnchor.constraintEqualToAnchorConstant(box.contentView.trailingAnchor, -34),
+    row.topAnchor.constraintEqualToAnchorConstant(boxBody.topAnchor, 24),
+    row.bottomAnchor.constraintEqualToAnchorConstant(boxBody.bottomAnchor, -24),
+    row.leadingAnchor.constraintEqualToAnchorConstant(boxBody.leadingAnchor, 34),
+    row.trailingAnchor.constraintEqualToAnchorConstant(boxBody.trailingAnchor, -34),
   ]));
   if (o.backdropDismiss) {
     const tap = Callback.with(() => overlay.dismiss(undefined, 'backdrop'));

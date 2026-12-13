@@ -60,4 +60,6 @@ export { IonOverlay } from './common/overlay';
 export type { IonOverlayButton, IonOverlayResult } from './common/overlay';
 export { resolveIonColor, isIonColorName } from './common/color';
 export type { IonColorName, ResolvedColor } from './common/color';
+export { liquidGlass, detectLiquidGlass, LiquidGlassController, LIQUID_GLASS_CLASS } from './liquid-glass/liquid-glass';
+export type { LiquidGlassInfo, LiquidGlassSetting } from './liquid-glass/liquid-glass';
 export { ionElements } from './elements';

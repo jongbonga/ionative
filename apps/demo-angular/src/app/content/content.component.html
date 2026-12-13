@@ -12,6 +12,7 @@
 </ion-header>
 <ion-content class="bg-light">
   <ion-refresher slot="fixed" (ionRefresh)="refresh($event)"></ion-refresher>
+  <ion-toggle class="m-4" [text]="'Liquid Glass (' + glassStatus + ')'" [checked]="glass()" [disabled]="!glassSupported" (ionChange)="setGlass($event.detail.checked)"></ion-toggle>
   <Label [text]="'Pull to refresh (' + refreshed() + '), scroll for more: ' + items().length + ' items'" class="text-medium m-4" textWrap="true"></Label>
   <ion-list inset="true">
     @for (item of items(); track item) {

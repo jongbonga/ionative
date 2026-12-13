@@ -189,6 +189,13 @@ app and the same screenshots.
 - Declarative overlays (`<ion-alert>`, `<ion-action-sheet>`, `<ion-toast>`, `<ion-loading>`) are Angular-only, like
   `<ion-modal>`; they call the same controllers.
 
+- Liquid Glass (`liquidGlass`, iOS 26+): detection is the iOS version, the SDK the app was built with and the
+  `UIDesignRequiresCompatibility` Info.plist key (ignored by iOS 27 for apps built with the iOS 27 SDK). The switch
+  covers what IONative draws (`ion-fab-button`, toast, loading); UIKit's own controls can't be switched at run time.
+  A change reaches loaded FAB buttons at once, and toasts / loading boxes the next time they are shown. Not yet glass:
+  `ion-footer`, the iOS menu panel, popovers. Written against the iOS 26 SDK typings and unit-checked for the
+  detection rules; not yet run on a device.
+
 ## Open questions
 
 - Which framework flavor to lead with (Angular recommended, as Ionic's biggest audience).
