@@ -98,7 +98,13 @@ export class IonModalComponent {
  */
 export function registerIonElements() {
   const bar = /^(ion-header|ion-toolbar|ion-menu|IonHeader|IonToolbar|IonMenu)$/;
-  for (const [name, view] of Object.entries(ionElements)) registerElement(name, () => view, bar.test(name) ? { skipAddToDom: true } : undefined);
+  // Layouts that collect some children instead of laying them out (`<ion-select-option>` in `<ion-select>`).
+  const collects = /^(ion-select|IonSelect)$/;
+  const builder = {
+    insertChild: (parent: any, child: any) => parent._addChildFromBuilder(child.nodeName, child),
+    removeChild: (parent: any, child: any) => parent._removeView(child),
+  };
+  for (const [name, view] of Object.entries(ionElements)) registerElement(name, () => view, bar.test(name) ? { skipAddToDom: true } : collects.test(name) ? builder : undefined);
 }
 
 /** Makes `<ion-toolbar>` (inside `<ion-header>`) the page's ActionBar, like NativeScript's `<ActionBar>`. */

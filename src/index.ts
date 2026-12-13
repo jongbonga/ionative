@@ -21,6 +21,12 @@ export { IonHeader, IonToolbar, IonToolbarBase, IonTitle, IonButtons, IonBackBut
 export { IonMenu, IonMenuBase, IonMenuToggle, menuController } from './menu/menu';
 export { IonTabs, IonTab, IonTabBar, IonTabBarBase, IonTabButton } from './tabs/tabs';
 export { IonBadge } from './badge/badge';
+export { IonRange, IonRangeBase, type IonRangeValue } from './range/range';
+export { IonRadio, IonRadioBase, IonRadioGroup } from './radio/radio';
+export { IonSelect, IonSelectBase, IonSelectOption } from './select/select';
+export { IonDatetime, IonDatetimeBase, IonDatetimeButton, IonDatetimeButtonBase } from './datetime/datetime';
+export { IonPicker, IonPickerColumn, IonPickerColumnBase, IonPickerColumnOption } from './picker/picker';
+export { IonInputOtp, IonInputOtpBase } from './input-otp/input-otp';
 export { modalController, IonModal } from './modal/modal';
 export type { IonModalOptions, IonModalResult } from './modal/modal';
 export { alertController, actionSheetController, toastController } from './overlay/overlay';

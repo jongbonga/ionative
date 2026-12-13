@@ -96,6 +96,21 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
   (`UITabBarItem.badgeValue` / Material `BadgeDrawable`). `ion-tab` is a GridLayout, so a lone child stretches (wrap content
   in a StackLayout). On iOS 26 a `color` paints the bar's full-width view behind the floating glass capsule (not the safe
   area below it); a disabled tab button isn't greyed on Android (Material ignores the state visually) but can't be picked.
+- `ion-range` on iOS: `pin` and `ticks` aren't drawn (UISlider has neither); `dualKnobs` is read once when the view
+  is created, so set it as a static attribute. The two-knob slider is IONative-drawn (UIKit has none) and dragged
+  with a pan recognizer so it wins over the iOS 26 full-width back swipe. Android `step` only applies when it
+  divides `max - min` (RangeSlider throws otherwise).
+- `ion-select`: `interface="popover"` with `multiple` falls back to the alert. iOS popover is a `UIMenu`, so it opens
+  from the row rather than as a sheet; Android popover is a `PopupMenu` anchored at the row's end.
+- `ion-datetime`: `presentation` is read once when the view is created. iOS inline date-time is UIDatePicker's
+  calendar + time row; `month-year`/`month`/`year` use the wheels (UIKit has no month-only grid, so `month` and `year`
+  show both wheels). Android inline uses platform `DatePicker`/`TimePicker` (calendar + clock, so date-time is tall)
+  and month/year `NumberPicker`s. The Android button opens the platform `DatePickerDialog` → `TimePickerDialog`:
+  Material's `MaterialDatePicker` needs the app theme itself to be MaterialComponents, which NativeScript's
+  AppCompat AppTheme is not. Neither the dialogs nor the inline pickers take the Ionic `color` on Android.
+- `ion-picker`: one wheel per column, no `ion-picker` highlight band styling; Android `NumberPicker` reports a pick
+  when the scroll settles.
+- `ion-input-otp`: boxes are labels over one hidden field, so no per-box caret; `pattern` isn't supported.
 - Android toolbar: system drawables used for icon buttons (e.g. `settings`) are multicolour bitmaps and don't take the
   contrast tint on a colored bar.
 - `ion-content`: no `scrollEvents`/`ionScroll`, `fullscreen` or `scrollToTop()` yet; it stays inside the iOS safe area.

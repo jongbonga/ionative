@@ -20,6 +20,12 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-menu` / `ion-menu-button` / `ion-menu-toggle` | slide-in panel over the window | Material `SideSheetDialog` |
 | `ion-tabs` / `ion-tab` / `ion-tab-bar` / `ion-tab-button` | `UITabBar` | Material `BottomNavigationView` |
 | `ion-badge` | capsule label (native tab badge inside `ion-tab-button`) | capsule label (Material `BadgeDrawable` in tabs) |
+| `ion-range` (`dualKnobs`, `pin`, `ticks`) | `UISlider`; two-knob slider drawn by IONative | Material `RangeSlider` |
+| `ion-radio` / `ion-radio-group` | checkmark row (Ionic's ios look) | Material `MaterialRadioButton` |
+| `ion-select` / `ion-select-option` | `UIMenu` (popover), action sheet or alert | `PopupMenu` (popover), action sheet or alert |
+| `ion-datetime` / `ion-datetime-button` | inline / compact `UIDatePicker` | `DatePicker` / `TimePicker` / `NumberPicker`; dialogs from the button |
+| `ion-picker` / `ion-picker-column` | `UIPickerView` per column | `NumberPicker` per column |
+| `ion-input-otp` | boxes over a one-time-code `UITextField` | boxes over an SMS-OTP autofill field |
 | `ion-content` + `ion-refresher` | `UIScrollView` + `UIRefreshControl` | `ScrollView` in a `SwipeRefreshLayout` |
 | `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
 | `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |

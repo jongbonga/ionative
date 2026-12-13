@@ -14,6 +14,12 @@ import { IonBackButton, IonButtons, IonHeader, IonMenuButton, IonTitle, IonToolb
 import { IonMenu, IonMenuToggle } from './menu/menu';
 import { IonTab, IonTabBar, IonTabButton, IonTabs } from './tabs/tabs';
 import { IonBadge } from './badge/badge';
+import { IonRange } from './range/range';
+import { IonRadio, IonRadioGroup } from './radio/radio';
+import { IonSelect, IonSelectOption } from './select/select';
+import { IonDatetime, IonDatetimeButton } from './datetime/datetime';
+import { IonPicker, IonPickerColumn, IonPickerColumnOption } from './picker/picker';
+import { IonInputOtp } from './input-otp/input-otp';
 
 /**
  * Tag name → view class, for framework registration. Both PascalCase and Ionic's kebab-case
@@ -81,6 +87,28 @@ export const ionElements = {
   'ion-menu': IonMenu,
   IonBadge,
   'ion-badge': IonBadge,
+  IonRange,
+  'ion-range': IonRange,
+  IonRadio,
+  'ion-radio': IonRadio,
+  IonRadioGroup,
+  'ion-radio-group': IonRadioGroup,
+  IonSelect,
+  'ion-select': IonSelect,
+  IonSelectOption,
+  'ion-select-option': IonSelectOption,
+  IonDatetime,
+  'ion-datetime': IonDatetime,
+  IonDatetimeButton,
+  'ion-datetime-button': IonDatetimeButton,
+  IonPicker,
+  'ion-picker': IonPicker,
+  IonPickerColumn,
+  'ion-picker-column': IonPickerColumn,
+  IonPickerColumnOption,
+  'ion-picker-column-option': IonPickerColumnOption,
+  IonInputOtp,
+  'ion-input-otp': IonInputOtp,
   IonMenuToggle,
   'ion-menu-toggle': IonMenuToggle,
   IonTabs,

@@ -6,6 +6,7 @@ import { OverlaysComponent } from './overlays/overlays.component';
 import { ListsComponent } from './lists/lists.component';
 import { ContentComponent } from './content/content.component';
 import { NavigationComponent } from './navigation/navigation.component';
+import { PickersComponent } from './pickers/pickers.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -15,4 +16,5 @@ export const routes: Routes = [
   { path: 'lists', component: ListsComponent },
   { path: 'content', component: ContentComponent },
   { path: 'navigation', component: NavigationComponent },
+  { path: 'pickers', component: PickersComponent },
 ];
