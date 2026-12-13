@@ -1,6 +1,9 @@
 import { Color, GridLayout, ItemSpec, Label, TextField, TextView } from '@nativescript/core';
 import { IonInputBase } from './input-common';
 import { resolveIonColor } from '../common/color';
+import { eye, eyeOff } from '../icon/builtin';
+import { iconSvg } from '../icon/icon-common';
+import { ioniconImage } from '../icon/icon-render';
 export * from './input-common';
 
 const ios = (c: UIColor) => Color.fromIosColor(c);
@@ -93,15 +96,16 @@ export class IonInput extends IonInputBase {
       return;
     }
     const button = passwordButton(field, () => toggle.toggle());
-    const name = this.type === 'password' ? toggle.showIcon || 'eye' : toggle.hideIcon || 'eye.slash';
-    button.setImageForState(UIImage.systemImageNamed(name), UIControlState.Normal);
+    // Ionic's eye / eye-off, or showIcon / hideIcon (an Ionicon name or SVG data).
+    const svg = this.type === 'password' ? iconSvg(toggle.showIcon) ?? eye : iconSvg(toggle.hideIcon) ?? eyeOff;
+    button.setImageForState(ioniconImage(svg, 22), UIControlState.Normal);
     button.tintColor = toggle.ionColor ? resolveIonColor(toggle, toggle.ionColor).base.ios : UIColor.secondaryLabelColor;
     field.rightView = button;
     field.rightViewMode = UITextFieldViewMode.Always;
   }
 }
 
-/** The eye button of an `<IonInputPasswordToggle>`: eye while hidden, eye.slash while shown, as Ionic. */
+/** The eye button of an `<IonInputPasswordToggle>`: eye while hidden, eye-off while shown, as Ionic. */
 const toggleButtons = new WeakMap<UITextField, UIButton>();
 function passwordButton(field: UITextField, onTap: () => void) {
   let button = toggleButtons.get(field);

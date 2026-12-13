@@ -2,7 +2,7 @@ import { CSSType, FlexboxLayout, GridLayout, Property, View, booleanConverter } 
 import { makeIonColorProperty } from '../common/ion-color';
 import { iconRefOf } from '../icon/icon-common';
 import type { IconRef } from '../icon/ionicons';
-import { close } from 'ionicons/icons';
+import { close } from '../icon/builtin';
 import { onLiquidGlassChange } from '../liquid-glass/liquid-glass';
 
 const CELLS = { top: [0, 1], bottom: [2, 1], start: [1, 0], end: [1, 2] } as const;

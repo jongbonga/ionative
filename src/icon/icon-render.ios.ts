@@ -1,4 +1,4 @@
-import { knownFolders, path as fsPath } from '@nativescript/core';
+import { Image, ImageSource, knownFolders, path as fsPath } from '@nativescript/core';
 import { getIconData, iconKey, type IconShape } from './ionicons';
 export * from './ionicons';
 
@@ -47,6 +47,15 @@ export function ioniconImage(svg: string, size: number): UIImage {
   image = UIGraphicsGetImageFromCurrentImageContext()!.imageWithRenderingMode(UIImageRenderingMode.AlwaysTemplate);
   UIGraphicsEndImageContext();
   cache.set(key, image);
+  return image;
+}
+
+/** A NativeScript Image showing the icon at `size`, for components' own glyphs; color it with `tintColor`. */
+export function iconView(svg: string, size: number): Image {
+  const image = new Image();
+  image.imageSource = new ImageSource(ioniconImage(svg, size));
+  image.width = image.height = size;
+  image.stretch = 'aspectFit';
   return image;
 }
 

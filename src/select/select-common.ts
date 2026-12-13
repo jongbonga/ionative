@@ -1,6 +1,8 @@
-import { CSSType, GridLayout, Label, Property, booleanConverter } from '@nativescript/core';
+import { CSSType, Color, GridLayout, Label, Property, booleanConverter, isIOS } from '@nativescript/core';
 import { resolveIonColor } from '../common/color';
 import { makeIonColorProperty } from '../common/ion-color';
+import { caretDownSharp, chevronExpand } from '../icon/builtin';
+import { iconView } from '../icon/icon-render';
 import { alertController, actionSheetController } from '../overlay/overlay';
 
 /** `<IonSelectOption value="apple">Apple</IonSelectOption>`: one choice of an `<IonSelect>` (not drawn itself). */
@@ -33,7 +35,8 @@ export abstract class IonSelectBase extends GridLayout {
   readonly options: IonSelectOption[] = [];
   protected readonly labelView = new Label();
   protected readonly valueView = new Label();
-  protected readonly chevron = new Label();
+  /** Ionic's toggle icon: chevron-expand (ios) / caret-down-sharp (md). */
+  protected readonly chevron = iconView(isIOS ? chevronExpand : caretDownSharp, isIOS ? 18 : 16);
 
   constructor() {
     super();
@@ -48,8 +51,6 @@ export abstract class IonSelectBase extends GridLayout {
     this.valueView.textAlignment = 'right';
     this.valueView.marginLeft = 12;
     this.valueView.opacity = 0.6;
-    // A small private caret, so the select doesn't depend on a registered icon.
-    this.chevron.text = '▾';
     this.chevron.marginLeft = 6;
     this.chevron.opacity = 0.5;
     this.on('tap', () => this.isEnabled && this.open());
@@ -135,7 +136,7 @@ export abstract class IonSelectBase extends GridLayout {
   }
 
   refreshIonStyle() {
-    if (this.ionColor) this.chevron.color = resolveIonColor(this, this.ionColor).base;
+    this.chevron.tintColor = this.ionColor ? resolveIonColor(this, this.ionColor).base : (this.style.color ?? new Color('#000'));
   }
 
   /** Native menu anchored to the row. */
