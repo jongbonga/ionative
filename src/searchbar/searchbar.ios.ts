@@ -65,6 +65,7 @@ export class IonSearchbar extends IonSearchbarBase {
   protected applyNativeStyle(): void {
     const bar = this.nativeViewProtected as UISearchBar;
     bar.searchBarStyle = UISearchBarStyle.Minimal;
+    bar.autocorrectionType = this.autocorrect ? UITextAutocorrectionType.Yes : UITextAutocorrectionType.No;
     bar.tintColor = resolveIonColor(this, this.ionColor).base.ios;
     if (this.showCancelButton !== 'focus' || !bar.isFirstResponder) bar.showsCancelButton = this.showCancelButton === 'always';
   }

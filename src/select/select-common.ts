@@ -1,4 +1,5 @@
 import { CSSType, Color, GridLayout, Label, Property, booleanConverter, isIOS } from '@nativescript/core';
+import { sameValue } from '../common/values';
 import { ionTextColor } from '../common/theme';
 import { resolveIonColor } from '../common/color';
 import { makeIonColorProperty } from '../common/ion-color';
@@ -94,6 +95,8 @@ export abstract class IonSelectBase extends GridLayout {
 
   /** @internal */
   choose(value: any) {
+    // Ionic 9: `ionChange` only when the value changed.
+    if (sameValue(this.value, value)) return;
     this.value = value;
     this.notify({ eventName: 'ionChange', object: this, value, detail: { value } } as any);
   }

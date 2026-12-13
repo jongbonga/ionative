@@ -81,6 +81,7 @@ export class IonModalComponent {
   readonly breakpoints = input<number[]>();
   readonly initialBreakpoint = input<number>();
   readonly handle = input(true);
+  readonly handleBehavior = input<'cycle' | 'none'>('cycle');
   readonly canDismiss = input(true);
   readonly didPresent = output<void>();
   readonly didDismiss = output<IonModalResult>();
@@ -110,6 +111,7 @@ export class IonModalComponent {
         breakpoints: this.breakpoints(),
         initialBreakpoint: this.initialBreakpoint(),
         handle: this.handle(),
+      handleBehavior: this.handleBehavior(),
         canDismiss: this.canDismiss(),
       }),
     );

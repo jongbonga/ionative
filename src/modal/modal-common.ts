@@ -12,6 +12,11 @@ export interface IonModalOptions {
   initialBreakpoint?: number;
   /** Show the drag handle on sheet modals (default true). */
   handle?: boolean;
+  /**
+   * Ionic 9: `cycle` (default) makes tapping the sheet handle move to the next breakpoint, `none` makes it inert.
+   * On iOS the grabber is UIKit's own and behaves as the system does; on Android the tap is handled here.
+   */
+  handleBehavior?: 'cycle' | 'none';
   /** `false` blocks swipe, back-button and backdrop dismissal (default true). */
   canDismiss?: boolean;
   /** Available to the content as `bindingContext`, like `componentProps`. */

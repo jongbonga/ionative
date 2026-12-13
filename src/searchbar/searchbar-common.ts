@@ -1,5 +1,6 @@
 import { CSSType, Property, SearchBar } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
+import { toAutocorrect } from '../common/values';
 
 export type IonSearchbarCancelButton = 'never' | 'focus' | 'always';
 
@@ -14,6 +15,8 @@ export abstract class IonSearchbarBase extends SearchBar {
   declare value: string;
   declare showCancelButton: IonSearchbarCancelButton;
   declare debounce: number;
+  /** Ionic 9: a boolean, default false. */
+  declare autocorrect: boolean;
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -55,4 +58,6 @@ new Property<IonSearchbarBase, string>({ name: 'placeholder', defaultValue: 'Sea
 new Property<IonSearchbarBase, string>({ name: 'value', defaultValue: '', valueChanged: (t, _, v) => t.text !== v && (t.text = v) }).register(IonSearchbarBase);
 new Property<IonSearchbarBase, IonSearchbarCancelButton>({ name: 'showCancelButton', defaultValue: 'never', valueChanged: refresh }).register(IonSearchbarBase);
 new Property<IonSearchbarBase, number>({ name: 'debounce', defaultValue: 0, valueConverter: (v) => +v }).register(IonSearchbarBase);
+// NativeScript's SearchBar has no `autocorrect`, so Ionic's attribute is applied by each platform's native style.
+new Property<IonSearchbarBase, boolean>({ name: 'autocorrect', defaultValue: false, valueConverter: toAutocorrect, valueChanged: refresh }).register(IonSearchbarBase);
 makeIonColorProperty(IonSearchbarBase);

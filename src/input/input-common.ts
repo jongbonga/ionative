@@ -1,5 +1,6 @@
 import { CSSType, GridLayout, Property, View, booleanConverter, type TextField, type TextView } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
+import { toAutocorrect } from '../common/values';
 
 export type IonInputLabelPlacement = 'start' | 'end' | 'fixed' | 'floating' | 'stacked';
 export type IonInputType = 'text' | 'password' | 'email' | 'number' | 'tel' | 'url' | 'search';
@@ -26,6 +27,8 @@ export abstract class IonInputBase extends GridLayout {
   declare helperText: string;
   declare errorText: string;
   declare fill: IonInputFill;
+  /** Ionic 9: a boolean, default false. The Ionic 8 strings `"on"` / `"off"` are still read as Ionic 8 meant them. */
+  declare autocorrect: boolean;
 
   readonly field: TextField | TextView;
   /** Set by an `<IonInputPasswordToggle>` child. */
@@ -86,6 +89,7 @@ export abstract class IonInputBase extends GridLayout {
 
   refreshIonStyle(): void {
     const field = this.field as TextField;
+    (field as TextField).autocorrect = this.autocorrect;
     field.secure = this.type === 'password';
     field.keyboardType = keyboards[this.type as keyof typeof keyboards];
     field.maxLength = this.maxlength > 0 ? this.maxlength : Number.POSITIVE_INFINITY;
@@ -112,6 +116,7 @@ for (const name of strings) new Property<IonInputBase, string>({ name, valueChan
 for (const name of ['clearInput', 'counter'] as const) {
   new Property<IonInputBase, boolean>({ name, defaultValue: false, valueConverter: booleanConverter, valueChanged: refresh }).register(IonInputBase);
 }
+new Property<IonInputBase, boolean>({ name: 'autocorrect', defaultValue: false, valueConverter: toAutocorrect, valueChanged: refresh }).register(IonInputBase);
 new Property<IonInputBase, number>({ name: 'maxlength', valueConverter: (v) => +v, valueChanged: refresh }).register(IonInputBase);
 new Property<IonInputBase, IonInputLabelPlacement>({ name: 'labelPlacement', defaultValue: 'start', valueChanged: refresh }).register(IonInputBase);
 new Property<IonInputBase, string>({ name: 'value', defaultValue: '', valueChanged: (t) => t.syncValue() }).register(IonInputBase);
