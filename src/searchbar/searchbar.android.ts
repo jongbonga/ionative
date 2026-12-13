@@ -30,6 +30,8 @@ export class IonSearchbar extends IonSearchbarBase {
     background.setColor(M.color.MaterialColors.getColor(view, M.R.attr.colorSurfaceContainerHigh) as number);
     view.setBackground(background);
     view.setQueryHint(this.placeholder ?? '');
+    const T = android.text.InputType;
+    view.setInputType(T.TYPE_CLASS_TEXT | (this.autocorrect ? T.TYPE_TEXT_FLAG_AUTO_CORRECT : 0));
     const { base } = resolveIonColor(this, this.ionColor);
     const edit = (this as any)._getTextView() as android.widget.EditText;
     if (edit && android.os.Build.VERSION.SDK_INT >= 29) edit.getTextCursorDrawable()?.setTint(base.android);

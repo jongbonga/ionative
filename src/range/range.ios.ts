@@ -143,7 +143,9 @@ class DualKnobSlider extends UIControl {
     const owner = this.owner?.deref() as any;
     if (g.state === UIGestureRecognizerState.Began) {
       this.active = Math.abs(x - this.a) <= Math.abs(x - this.b) ? 0 : 1;
-      owner?.knobStart();
+      // Ionic 9.1: tell which knob is held. The knob at the smaller position is the lower one.
+      const lowerIsA = this.a <= this.b;
+      owner?.knobStart(this.active === 0 === lowerIsA ? 'lower' : 'upper');
     }
     if (this.active === 0) this.a = x;
     else this.b = x;

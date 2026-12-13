@@ -8,7 +8,7 @@ const num = (v: any) => (typeof v === 'string' ? parseFloat(v) : v);
 /**
  * Shared logic for `<IonRange>`: Ionic's `min`, `max`, `step`, `snaps`, `ticks`, `pin`, `dualKnobs`, `value`
  * (a number, or `{ lower, upper }` with `dualKnobs`), `disabled`, `color`. Fires `ionInput` while dragging,
- * `ionChange` on release, and `ionKnobMoveStart` / `ionKnobMoveEnd`, each with `detail.value` like Ionic.
+ * `ionChange` on release, and `ionKnobMoveStart` / `ionKnobMoveEnd`, each with `detail.value` like Ionic (and `detail.knob`, `lower` or `upper`, on a dual-knob range, as in Ionic 9.1).
  */
 @CSSType('IonRange')
 export abstract class IonRangeBase extends View {
@@ -50,19 +50,26 @@ export abstract class IonRangeBase extends View {
   }
 
   protected fire(eventName: string) {
-    this.notify({ eventName, object: this, value: this.value, detail: { value: this.value } } as any);
+    const detail: { value: IonRangeValue; knob?: 'lower' | 'upper' } = { value: this.value };
+    if (this.activeKnob && eventName.startsWith('ionKnob')) detail.knob = this.activeKnob;
+    this.notify({ eventName, object: this, value: this.value, detail } as any);
   }
 
   private startValue?: string;
 
-  protected knobStart() {
+  /** Ionic 9: which knob of a dual-knob range is being moved (`detail.knob`); undefined for a single knob. */
+  private activeKnob?: 'lower' | 'upper';
+
+  protected knobStart(knob?: 'lower' | 'upper') {
     this.startValue = JSON.stringify(this.value);
+    this.activeKnob = this.dualKnobs ? knob : undefined;
     this.fire('ionKnobMoveStart');
   }
   /** Like Ionic, `ionChange` fires on release only when the value changed. */
   protected knobEnd() {
     this.fire('ionKnobMoveEnd');
     if (JSON.stringify(this.value) !== this.startValue) this.fire('ionChange');
+    this.activeKnob = undefined;
   }
 
   onLoaded() {

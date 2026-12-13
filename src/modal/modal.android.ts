@@ -14,7 +14,7 @@ const Behavior = com.google.android.material.bottomsheet.BottomSheetBehavior;
 function presentSheet(modal: IonModal, onClosed: () => void): IonModalPlatformHandle {
   const activity = (modal.parent._context ?? currentActivity()) as android.app.Activity;
   const context = materialContext(activity as unknown as android.content.Context);
-  const { breakpoints = [], initialBreakpoint, handle = true, canDismiss = true } = modal.options;
+  const { breakpoints = [], initialBreakpoint, handle = true, handleBehavior = 'cycle', canDismiss = true } = modal.options;
   const stops = breakpoints.filter((b) => b > 0).sort((a, b) => a - b);
   const screenHeight = Utils.layout.toDevicePixels(Screen.mainScreen.heightDIPs);
   const maxHeight = Math.round(screenHeight * stops[stops.length - 1]);
@@ -30,8 +30,9 @@ function presentSheet(modal: IonModal, onClosed: () => void): IonModalPlatformHa
   content.cssClasses.add('ns-modal');
   const container = new android.widget.FrameLayout(context);
   container.addView(content.nativeViewProtected, new android.widget.FrameLayout.LayoutParams(-1, -1));
+  let handleView: android.view.View | undefined;
   if (handle) {
-    const handleView = new (com.google.android.material.bottomsheet as any).BottomSheetDragHandleView(context);
+    handleView = new (com.google.android.material.bottomsheet as any).BottomSheetDragHandleView(context) as android.view.View;
     container.addView(handleView, new android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.TOP));
   }
 
@@ -49,6 +50,15 @@ function presentSheet(modal: IonModal, onClosed: () => void): IonModalPlatformHa
   } else {
     behavior.setSkipCollapsed(true);
     behavior.setState(Behavior.STATE_EXPANDED);
+  }
+
+  // Ionic 9 `handleBehavior="cycle"`: tapping the handle moves between the resting heights.
+  if (handleView && handleBehavior === 'cycle' && stops.length > 1) {
+    handleView.setOnClickListener(
+      new android.view.View.OnClickListener({
+        onClick: () => behavior.setState(behavior.getState() === Behavior.STATE_EXPANDED ? Behavior.STATE_COLLAPSED : Behavior.STATE_EXPANDED),
+      }),
+    );
   }
 
   dialog.setOnShowListener(
