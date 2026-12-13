@@ -52,6 +52,17 @@ export abstract class IonListBase extends StackLayout {
     this.refreshIonStyle();
   }
 
+  // Items added or removed later (an @for, a ListView) move the inset list's last item.
+  _registerLayoutChild(child: View): void {
+    super._registerLayoutChild(child);
+    if (this.isLoaded) this.refreshIonStyle();
+  }
+
+  _unregisterLayoutChild(child: View): void {
+    super._unregisterLayoutChild(child);
+    if (this.isLoaded) this.refreshIonStyle();
+  }
+
   refreshIonStyle(): void {
     this.cssClasses[this.inset ? 'add' : 'delete']('ion-list-inset');
     this._onCssStateChange();

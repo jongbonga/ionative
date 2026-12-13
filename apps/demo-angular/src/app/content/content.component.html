@@ -1,0 +1,19 @@
+<ActionBar title="Content"></ActionBar>
+<ion-content class="bg-light">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)"></ion-refresher>
+  <Label [text]="'Pull to refresh (' + refreshed() + '), scroll for more: ' + items().length + ' items'" class="text-medium m-4" textWrap="true"></Label>
+  <ion-list inset="true">
+    @for (item of items(); track item) {
+      <ion-item>
+        <ion-icon slot="start" name="list" color="primary" width="22" height="22"></ion-icon>
+        <ion-label>{{ item }}</ion-label>
+      </ion-item>
+    }
+  </ion-list>
+  <ion-infinite-scroll (ionInfinite)="more($event)"></ion-infinite-scroll>
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (tap)="add()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

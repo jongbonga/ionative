@@ -55,7 +55,7 @@ ships `ModalController` and `<ion-modal [isOpen]>`.
 `ion-spinner`, `ion-alert` and `ion-action-sheet` (UIAlertController / MaterialAlertDialog / BottomSheet),
 `ion-toast` (Snackbar), `ion-list` / `ion-item` / `ion-label` / `ion-note` (inset-grouped cells / Material list items).
 
-**Phase 3: navigation and structure.** `ion-tabs` (UITabBarController / BottomNavigationView), `ion-header` /
+**Phase 3: navigation and structure.** Done so far: `ion-content`, `ion-refresher`, `ion-infinite-scroll`, `ion-fab`, `ion-icon`. `ion-tabs` (UITabBarController / BottomNavigationView), `ion-header` /
 `ion-toolbar` / `ion-title` onto ActionBar, `ion-menu`, `ion-refresher`, `ion-infinite-scroll`, and an Ionic-style router
 adapter for Angular.
 
@@ -81,6 +81,12 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
 - `ion-list`: a StackLayout of items, not a recycling ListView or UITableView, so no swipe actions
   (`ion-item-sliding`), reorder or virtual scrolling yet. Item sizes come from `ionative.css` (`.ion-item`).
   `lines="inset"` on Android draws a full-width divider (Material has no inset dividers in lists).
+- `ion-content`: no `scrollEvents`/`ionScroll`, `fullscreen` or `scrollToTop()` yet; it stays inside the iOS safe area.
+  `ion-refresher` has no `ion-refresher-content` (the platform's indicator is used) and no `ionPull`/`ionStart`.
+- `ion-infinite-scroll`: `position="bottom"` only; `ion-infinite-scroll-content` text is not shown.
+- `ion-fab`: no `ion-fab-list`; iOS has no native FAB, so it is a filled UIButton with a shadow. The Android
+  FAB is Material 3 (rounded square), Ionic md draws a circle.
+- `ion-icon`: SF Symbols on iOS; Android system drawables (no bundled Ionicons/Material icon font).
 - `ion-checkbox` on iOS: UIKit has no checkbox, so it is a UIButton drawing SF Symbols.
 
 ## Open questions

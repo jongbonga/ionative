@@ -7,6 +7,9 @@ import { IonInput, IonTextarea } from './input/input';
 import { IonSearchbar } from './searchbar/searchbar';
 import { IonSegment, IonSegmentButton } from './segment/segment';
 import { IonItem, IonLabel, IonList, IonNote } from './list/list';
+import { IonContent, IonInfiniteScroll, IonRefresher } from './content/content';
+import { IonIcon } from './icon/icon';
+import { IonFab, IonFabButton } from './fab/fab';
 
 /**
  * Tag name → view class, for framework registration. Both PascalCase and Ionic's kebab-case
@@ -46,4 +49,16 @@ export const ionElements = {
   'ion-label': IonLabel,
   IonNote,
   'ion-note': IonNote,
+  IonContent,
+  'ion-content': IonContent,
+  IonRefresher,
+  'ion-refresher': IonRefresher,
+  IonInfiniteScroll,
+  'ion-infinite-scroll': IonInfiniteScroll,
+  IonIcon,
+  'ion-icon': IonIcon,
+  IonFab,
+  'ion-fab': IonFab,
+  IonFabButton,
+  'ion-fab-button': IonFabButton,
 };

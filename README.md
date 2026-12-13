@@ -16,6 +16,10 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-searchbar` | `UISearchBar` (minimal) | androidx `SearchView` on a Material surface |
 | `ion-segment` / `ion-segment-button` | `UISegmentedControl` | `MaterialButtonToggleGroup` |
 | `ion-list` / `ion-item` / `ion-label` / `ion-note` | Inset-grouped table cells | Material list items |
+| `ion-content` + `ion-refresher` | `UIScrollView` + `UIRefreshControl` | `ScrollView` in a `SwipeRefreshLayout` |
+| `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
+| `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |
+| `ion-icon` | SF Symbols | Android system drawables |
 | `alertController` | `UIAlertController` | `MaterialAlertDialogBuilder` |
 | `actionSheetController` | `UIAlertController` (action sheet) | Material `BottomSheetDialog` |
 | `toastController` | Floating material pill | Material `Snackbar` |
@@ -140,6 +144,11 @@ Toggle and checkbox take their label as child text and fire `ionChange` with `de
 - `ion-list` is a plain stack of `ion-item`s, not a recycling `ListView`: fine for settings-style lists; for long
   data use NativeScript's `ListView` with `ion-item` as the template. `ion-item` takes `slot="start"` / `"end"` children;
   `button` items show a chevron on iOS (Ionic's ios mode) and need `detail="true"` on Android (md mode).
+- `ion-refresher` and `ion-infinite-scroll` fire `ionRefresh` / `ionInfinite`; call `event.target.complete()`
+  (or `event.detail.complete()`). NativeScript events carry `object`; IONative also sets `target`, as in Ionic.
+  `ion-content` children scroll; `slot="fixed"` children and `ion-fab` float above it.
+- `ion-icon` maps common Ionicons names (see `ICONS`) to SF Symbols and Android system drawables, which look
+  dated next to Material icons. Add your own drawable and pass its name for a better Android icon.
 - Not yet: `ion-progress-bar` `buffer` / `reversed`, `canDismiss` as a function, icon slots.
 
 Prior art: [rdlauer/nativescript-ionic](https://github.com/rdlauer/nativescript-ionic), an Ionic-inspired CSS theme for NativeScript (archived).
