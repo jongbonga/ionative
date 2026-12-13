@@ -1,5 +1,8 @@
 import { IonButton } from './button/button';
 import { IonProgressBar } from './progress-bar/progress-bar';
+import { IonToggle } from './toggle/toggle';
+import { IonCheckbox } from './checkbox/checkbox';
+import { IonSpinner } from './spinner/spinner';
 
 /**
  * Tag name → view class, for framework registration. Both PascalCase and Ionic's kebab-case
@@ -15,4 +18,10 @@ export const ionElements = {
   'ion-button': IonButton,
   IonProgressBar,
   'ion-progress-bar': IonProgressBar,
+  IonToggle,
+  'ion-toggle': IonToggle,
+  IonCheckbox,
+  'ion-checkbox': IonCheckbox,
+  IonSpinner,
+  'ion-spinner': IonSpinner,
 };
