@@ -30,6 +30,10 @@
           <ion-note slot="end">{{ p.note }}</ion-note>
         </ion-item>
       }
+      <ion-item color="primary" button="true" (tap)="log.set('Colored item')">
+        <ion-label>Primary item</ion-label>
+        <ion-note slot="end">color</ion-note>
+      </ion-item>
       <ion-item lines="none">
         <ion-label color="danger">Danger label, no line</ion-label>
       </ion-item>

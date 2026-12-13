@@ -1,4 +1,4 @@
-import { CSSType, Color, ContentView, FlexboxLayout, Label, Property, StackLayout, View, booleanConverter, isIOS } from '@nativescript/core';
+import { CSSType, ContentView, FlexboxLayout, Label, Property, StackLayout, View, booleanConverter } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
 import { resolveIonColor } from '../common/color';
 
@@ -30,15 +30,6 @@ export class IonNote extends IonLabel {
     super();
     this.textWrap = false;
     this.cssClasses.add('ion-note');
-  }
-  refreshIonStyle() {
-    super.refreshIonStyle();
-    if (this.ionColor || !this.nativeViewProtected) return;
-    // The platform's secondary text color: iOS secondaryLabel, Material onSurfaceVariant.
-    const M = isIOS ? null : (com.google.android.material as any);
-    this.style.color = isIOS
-      ? Color.fromIosColor(UIColor.secondaryLabelColor)
-      : new Color(M.color.MaterialColors.getColor(this.nativeViewProtected, M.R.attr.colorOnSurfaceVariant, 0xff49454f | 0));
   }
 }
 
@@ -147,6 +138,11 @@ export abstract class IonItemBase extends FlexboxLayout {
       this.addChild(this.chevron);
     }
     if (this.chevron) this.chevron.visibility = this.showsDetail ? 'visible' : 'collapse';
+    if (this.ionColor) {
+      const { base, contrast } = resolveIonColor(this, this.ionColor);
+      this.style.backgroundColor = base;
+      this.style.color = contrast;
+    }
     this.opacity = this.disabled ? 0.4 : 1;
     this.isUserInteractionEnabled = !this.disabled;
     if (this.nativeViewProtected) this.applyNativeStyle();

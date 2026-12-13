@@ -18,8 +18,8 @@ export class IonItem extends IonItemBase {
     super();
     this.on('touch', (args: any) => {
       if (!this.button) return;
-      const down = args.action === 'down' || args.action === 'move';
-      this.style.backgroundColor = Color.fromIosColor(down ? UIColor.systemFillColor : this.cellColor ?? UIColor.clearColor);
+      if (args.action === 'down' || args.action === 'move') this.style.backgroundColor = Color.fromIosColor(UIColor.systemFillColor);
+      else this.refreshIonStyle();
     });
   }
 

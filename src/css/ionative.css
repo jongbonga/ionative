@@ -69,9 +69,17 @@
 }
 .ion-note {
   font-size: 14;
+  color: #49454f; /* Material onSurfaceVariant */
+}
+.ns-dark .ion-note {
+  color: #cac4d0;
 }
 .ns-ios .ion-note {
   font-size: 17;
+  color: #8a8a8e; /* UIKit secondaryLabel */
+}
+.ns-ios.ns-dark .ion-note {
+  color: #98989f;
 }
 .ns-ios .ion-label {
   font-size: 17;
