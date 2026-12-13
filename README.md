@@ -16,6 +16,7 @@ Ionic's component API, rendered as **real native views** with **NativeScript**, 
 | `ion-searchbar` | `UISearchBar` (minimal) | androidx `SearchView` on a Material surface |
 | `ion-segment` / `ion-segment-button` | `UISegmentedControl` | `MaterialButtonToggleGroup` |
 | `ion-list` / `ion-item` / `ion-label` / `ion-note` | Inset-grouped table cells | Material list items |
+| `ion-header` / `ion-toolbar` / `ion-title` / `ion-buttons` | `UINavigationBar` + bar button items | Material `Toolbar` + menu items |
 | `ion-content` + `ion-refresher` | `UIScrollView` + `UIRefreshControl` | `ScrollView` in a `SwipeRefreshLayout` |
 | `ion-infinite-scroll` | scroll threshold + `ion-spinner` | scroll threshold + `ion-spinner` |
 | `ion-fab` / `ion-fab-button` | filled circular `UIButton` (no native FAB) | Material `FloatingActionButton` |
@@ -59,12 +60,29 @@ Core XML:
 </Page>
 ```
 
-Angular / Vue / React: register the elements once, then keep Ionic's tag names.
+Angular: call `registerIonElements()` once in main.ts and add `IonicNativeModule` to a component's imports.
+Vue / React: register `ionElements` the same way with their `registerElement`. Then keep Ionic's tag names.
 
 ```ts
-import { ionElements } from 'ionative';
-for (const [name, view] of Object.entries(ionElements)) registerElement(name, () => view);
+import { registerIonElements } from 'ionative/angular';
+registerIonElements();
 // <ion-button color="danger" fill="clear" text="Delete" (tap)="remove()"></ion-button>
+```
+
+A page's `<ion-header>` toolbar becomes the native navigation bar (UINavigationBar / Material Toolbar),
+in place of NativeScript's `<ActionBar>`:
+
+```html
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-back-button></ion-back-button></ion-buttons>
+    <ion-title>Inbox</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (tap)="compose()"><ion-icon name="create"></ion-icon></ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content>...</ion-content>
 ```
 
 Modals use Ionic's `modalController` API:
@@ -144,6 +162,9 @@ Toggle and checkbox take their label as child text and fire `ionChange` with `de
 - `ion-list` is a plain stack of `ion-item`s, not a recycling `ListView`: fine for settings-style lists; for long
   data use NativeScript's `ListView` with `ion-item` as the template. `ion-item` takes `slot="start"` / `"end"` children;
   `button` items show a chevron on iOS (Ionic's ios mode) and need `detail="true"` on Android (md mode).
+- `ion-toolbar` (Angular): one per page, inside `ion-header`; its buttons become native bar buttons, so an
+  `ion-button` there shows its `text` or `ion-icon`, not its fill. iOS keeps its own back button; on Android
+  `ion-back-button` is the navigation arrow. Android puts every button on the trailing side.
 - `ion-refresher` and `ion-infinite-scroll` fire `ionRefresh` / `ionInfinite`; call `event.target.complete()`
   (or `event.detail.complete()`). NativeScript events carry `object`; IONative also sets `target`, as in Ionic.
   `ion-content` children scroll; `slot="fixed"` children and `ion-fab` float above it.

@@ -1,4 +1,4 @@
-import { Button, CSSType, Property } from '@nativescript/core';
+import { Button, CSSType, Image, Property } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
 
 export type IonButtonFill = 'solid' | 'outline' | 'clear' | 'default';
@@ -17,6 +17,8 @@ export abstract class IonButtonBase extends Button {
   declare expand: IonButtonExpand;
   declare size: IonButtonSize;
   declare shape: IonButtonShape;
+  /** Ionicon name from an `<IonIcon>` child; used by toolbar buttons. */
+  declare icon?: string;
 
   constructor() {
     super();
@@ -55,6 +57,11 @@ export abstract class IonButtonBase extends Button {
 
   /** Platform-specific: map fill/size/shape/color onto the native control. */
   protected abstract applyNativeStyle(): void;
+
+  _addChildFromBuilder(name: string, value: any): void {
+    if (value instanceof Image) this.icon = (value as any).name;
+    else super._addChildFromBuilder(name, value);
+  }
 }
 
 const refresh = (t: IonButtonBase) => t.refreshIonStyle();

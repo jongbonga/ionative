@@ -12,9 +12,14 @@ export class ContentComponent {
   private toasts = inject(ToastController);
   items = signal(Array.from({ length: 20 }, (_, i) => `Item ${i + 1}`));
   refreshed = signal(0);
+  color = signal('');
+
+  nextColor() {
+    const colors = ['', 'primary', 'dark'];
+    this.color.update((c) => colors[(colors.indexOf(c) + 1) % colors.length]);
+  }
 
   refresh(event: any) {
-    console.log('ionRefresh');
     setTimeout(() => {
       this.refreshed.update((n) => n + 1);
       this.items.update((items) => [`New item ${this.refreshed()}`, ...items]);
@@ -23,7 +28,6 @@ export class ContentComponent {
   }
 
   more(event: any) {
-    console.log('ionInfinite');
     setTimeout(() => {
       this.items.update((items) => [...items, ...Array.from({ length: 10 }, (_, i) => `Item ${items.length + i + 1}`)]);
       event.target.complete();

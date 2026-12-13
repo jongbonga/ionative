@@ -1,6 +1,5 @@
 import {
   bootstrapApplication,
-  registerElement,
   provideNativeScriptHttpClient,
   provideNativeScriptRouter,
   runNativeScriptAngularApp,
@@ -9,9 +8,9 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { withInterceptorsFromDi } from '@angular/common/http';
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
-import { ionElements } from 'ionative';
+import { registerIonElements } from 'ionative/angular';
 
-for (const [name, view] of Object.entries(ionElements)) registerElement(name, () => view);
+registerIonElements();
 
 runNativeScriptAngularApp({
   appModuleBootstrap: () => {

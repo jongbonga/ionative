@@ -55,7 +55,7 @@ ships `ModalController` and `<ion-modal [isOpen]>`.
 `ion-spinner`, `ion-alert` and `ion-action-sheet` (UIAlertController / MaterialAlertDialog / BottomSheet),
 `ion-toast` (Snackbar), `ion-list` / `ion-item` / `ion-label` / `ion-note` (inset-grouped cells / Material list items).
 
-**Phase 3: navigation and structure.** Done so far: `ion-content`, `ion-refresher`, `ion-infinite-scroll`, `ion-fab`, `ion-icon`. `ion-tabs` (UITabBarController / BottomNavigationView), `ion-header` /
+**Phase 3: navigation and structure.** Done so far: `ion-content`, `ion-refresher`, `ion-infinite-scroll`, `ion-fab`, `ion-icon`, `ion-header` / `ion-toolbar` / `ion-title` / `ion-buttons` / `ion-back-button`. `ion-tabs` (UITabBarController / BottomNavigationView), `ion-header` /
 `ion-toolbar` / `ion-title` onto ActionBar, `ion-menu`, `ion-refresher`, `ion-infinite-scroll`, and an Ionic-style router
 adapter for Angular.
 
@@ -81,6 +81,10 @@ side-by-side Ionic vs IONative snippets, CI building the example on both platfor
 - `ion-list`: a StackLayout of items, not a recycling ListView or UITableView, so no swipe actions
   (`ion-item-sliding`), reorder or virtual scrolling yet. Item sizes come from `ionative.css` (`.ion-item`).
   `lines="inset"` on Android draws a full-width divider (Material has no inset dividers in lists).
+- `ion-toolbar`: Angular only (it needs the page; `registerIonElements` keeps `ion-header` out of the layout).
+  No footer toolbars, `ion-searchbar` in a toolbar, or segment in a toolbar. iOS 26 glass bar buttons keep their
+  own text color on a colored bar. Android: buttons in `slot="start"` move to the end; `ion-back-button`
+  `defaultHref`/`text` are ignored.
 - `ion-content`: no `scrollEvents`/`ionScroll`, `fullscreen` or `scrollToTop()` yet; it stays inside the iOS safe area.
   `ion-refresher` has no `ion-refresher-content` (the platform's indicator is used) and no `ionPull`/`ionStart`.
 - `ion-infinite-scroll`: `position="bottom"` only; `ion-infinite-scroll-content` text is not shown.

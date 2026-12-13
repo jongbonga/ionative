@@ -1,5 +1,7 @@
-import { Component, Injectable, Injector, TemplateRef, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
-import { generateNativeScriptView } from '@nativescript/angular';
+import { Component, ElementRef, Injectable, Injector, TemplateRef, contentChild, effect, inject, input, output, type ComponentRef, type Type } from '@angular/core';
+import { Page } from '@nativescript/core';
+import { generateNativeScriptView, registerElement } from '@nativescript/angular';
+import { ionElements } from '../elements';
 import { modalController, type IonModal, type IonModalOptions, type IonModalResult } from '../modal/modal';
 import { actionSheetController, alertController, toastController, type ActionSheetOptions, type AlertOptions, type ToastOptions } from '../overlay/overlay';
 
@@ -89,8 +91,28 @@ export class IonModalComponent {
   }
 }
 
+/**
+ * Registers every IONative element (`<ion-button>`, `<IonButton>`...). Call once in main.ts.
+ * `ion-header` / `ion-toolbar` aren't drawn in place: the toolbar becomes the page's navigation bar.
+ */
+export function registerIonElements() {
+  const bar = /^(ion-header|ion-toolbar|IonHeader|IonToolbar)$/;
+  for (const [name, view] of Object.entries(ionElements)) registerElement(name, () => view, bar.test(name) ? { skipAddToDom: true } : undefined);
+}
+
+/** Makes `<ion-toolbar>` (inside `<ion-header>`) the page's ActionBar, like NativeScript's `<ActionBar>`. */
+@Component({ selector: 'ion-toolbar, IonToolbar', template: '<ng-content></ng-content>' })
+export class IonToolbarComponent {
+  constructor() {
+    const page = inject(Page, { optional: true });
+    if (!page) return;
+    page.actionBarHidden = false;
+    page.actionBar = inject(ElementRef).nativeElement;
+  }
+}
+
 /** Standalone imports for components using IONative's Angular API. */
-export const IonicNativeModule = [IonModalComponent] as const;
+export const IonicNativeModule = [IonModalComponent, IonToolbarComponent] as const;
 
 /** Ionic Angular's `AlertController`. */
 @Injectable({ providedIn: 'root' })
