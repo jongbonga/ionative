@@ -1,3 +1,4 @@
+import { hasIcon, ioniconImage } from '../icon/icon-render';
 import { Application, Utils } from '@nativescript/core';
 import { IonOverlay, toButtons, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
@@ -15,6 +16,12 @@ const ionColor = (name: string) => resolveIonColor(Application.getRootView(), na
 
 function iconDrawable(context: android.content.Context, icon: string | undefined, tint: number) {
   if (!icon) return null;
+  if (hasIcon(icon)) {
+    const drawable = ioniconImage(icon, 24)!;
+    drawable.setTint(tint);
+    drawable.setBounds(0, 0, dp(24), dp(24));
+    return drawable;
+  }
   const name = ICONS[icon]?.[1] ?? icon;
   const id = (android.R.drawable as any)[name] ?? context.getResources().getIdentifier(name, 'drawable', context.getPackageName());
   const drawable = id ? context.getDrawable(id)?.mutate() : null;

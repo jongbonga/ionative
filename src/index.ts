@@ -16,6 +16,7 @@ export { IonList, IonListBase, IonItem, IonItemBase, IonLabel, IonNote } from '.
 export type { IonItemLines } from './list/list';
 export { IonContent, IonContentBase, IonRefresher, IonInfiniteScroll } from './content/content';
 export { IonIcon, IonIconBase } from './icon/icon';
+export { addIcons } from './icon/icon-render';
 export { IonFab, IonFabButton, IonFabButtonBase } from './fab/fab';
 export { IonHeader, IonToolbar, IonToolbarBase, IonTitle, IonButtons, IonBackButton, IonMenuButton } from './toolbar/toolbar';
 export { IonMenu, IonMenuBase, IonMenuToggle, menuController } from './menu/menu';

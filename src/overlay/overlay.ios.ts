@@ -1,3 +1,4 @@
+import { hasIcon, ioniconImage } from '../icon/icon-render';
 import { Application, Utils } from '@nativescript/core';
 import { IonOverlay, toButtons, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
@@ -45,7 +46,7 @@ function topController(): UIViewController {
   return vc;
 }
 
-const symbol = (icon?: string) => (icon ? UIImage.systemImageNamed(ICONS[icon]?.[0] ?? icon) : null);
+const symbol = (icon?: string) => (!icon ? null : hasIcon(icon) ? ioniconImage(icon, 22)! : UIImage.systemImageNamed(ICONS[icon]?.[0] ?? icon));
 
 /** Shows a UIAlertController; buttons whose handler returns false re-present it, so it looks like it stayed open. */
 function presentController(overlay: IonOverlay, controller: UIAlertController, buttons: IonOverlayButton[], value: () => any, data: (b: IonOverlayButton, v: any) => any) {

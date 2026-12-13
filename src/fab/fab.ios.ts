@@ -1,5 +1,6 @@
 import { resolveIonColor } from '../common/color';
 import { ICONS } from '../overlay/overlay-common';
+import { hasIcon, ioniconImage } from '../icon/icon-render';
 import { IonFabButtonBase } from './fab-common';
 export * from './fab-common';
 
@@ -22,7 +23,7 @@ export class IonFabButton extends IonFabButtonBase {
     config.baseForegroundColor = contrast.ios;
     const symbol = ICONS[this.icon]?.[0] ?? this.icon;
     const weight = UIImageSymbolConfiguration.configurationWithPointSizeWeight(this.size === 'small' ? 16 : 22, UIImageSymbolWeight.Semibold);
-    config.image = symbol ? UIImage.systemImageNamedWithConfiguration(symbol, weight) : null;
+    config.image = hasIcon(this.icon) ? ioniconImage(this.icon, this.size === 'small' ? 20 : 24) : symbol ? UIImage.systemImageNamedWithConfiguration(symbol, weight) : null;
     button.configuration = config;
   }
 }

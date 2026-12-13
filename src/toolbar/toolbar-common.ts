@@ -1,6 +1,7 @@
 import { ActionBar, ActionItem, CSSType, Frame, Label, NavigationButton, Property, View, isIOS } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
 import { ICONS } from '../overlay/overlay-common';
+import { hasIcon, ioniconFile } from '../icon/icon-render';
 
 /** `<IonHeader>`: holds the page's `<IonToolbar>`, which becomes the native navigation bar. Not drawn itself. */
 @CSSType('IonHeader')
@@ -110,7 +111,8 @@ export abstract class IonToolbarBase extends ActionBar {
         const item = new ActionItem();
         const b = button as any;
         const icon = b.icon as string | undefined;
-        if (icon) {
+        if (icon && hasIcon(icon)) item.icon = ioniconFile(icon, 24)!;
+        else if (icon) {
           if (isIOS) item.icon = `sys://${ICONS[icon]?.[0] ?? icon}`;
           else item.android.systemIcon = ICONS[icon]?.[1] ?? icon;
         } else item.text = b.text ?? '';

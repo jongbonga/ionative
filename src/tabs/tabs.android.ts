@@ -1,6 +1,7 @@
 import { resolveIonColor } from '../common/color';
 import { materialContext } from '../common/material-context';
 import { IonTabBarBase } from './tabs-common';
+import { hasIcon, ioniconImage } from '../icon/icon-render';
 export * from './tabs-common';
 
 /** Android: Material's BottomNavigationView (up to five items), with system or app drawables. */
@@ -34,7 +35,8 @@ export class IonTabBar extends IonTabBarBase {
       const name = button.symbol[1];
       const id = (android.R.drawable as any)[name] ?? context.getResources().getIdentifier(name, 'drawable', context.getPackageName());
       const item = menu.add(0, i, i, button.text);
-      if (id) item.setIcon(id);
+      if (hasIcon(button.icon)) item.setIcon(ioniconImage(button.icon!, 24)!);
+      else if (id) item.setIcon(id);
       item.setEnabled(!button.disabled);
     });
     this.refreshIonStyle();

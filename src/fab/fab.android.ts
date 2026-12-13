@@ -1,4 +1,5 @@
 import { resolveIonColor } from '../common/color';
+import { hasIcon, ioniconImage } from '../icon/icon-render';
 import { materialContext } from '../common/material-context';
 import { ICONS } from '../overlay/overlay-common';
 import { IonFabButtonBase } from './fab-common';
@@ -20,6 +21,6 @@ export class IonFabButton extends IonFabButtonBase {
     const context = fab.getContext();
     const name = ICONS[this.icon]?.[1] ?? this.icon;
     const id = name ? ((android.R.drawable as any)[name] ?? context.getResources().getIdentifier(name, 'drawable', context.getPackageName())) : 0;
-    fab.setImageDrawable(id ? context.getDrawable(id) : null);
+    fab.setImageDrawable(hasIcon(this.icon) ? ioniconImage(this.icon, 24)! : id ? context.getDrawable(id) : null);
   }
 }
