@@ -4,7 +4,7 @@ import { Application, Utils } from '@nativescript/core';
 import { IonOverlay, toButtons, transitionGate, type IonOverlayButton, type IonOverlayClose } from '../common/overlay';
 import { resolveIonColor } from '../common/color';
 import { alertValues, dismissAfter, type ActionSheetOptions, type AlertOptions, type LoadingOptions, type ToastOptions } from './overlay-common';
-import { glassEffect, isLiquidGlassActive } from '../liquid-glass/liquid-glass';
+import { glassEffect, isLiquidGlassActive } from '../liquid-glass/liquid-glass.ios';
 export * from './overlay-common';
 
 /** Native callbacks and delegates are held weakly by UIKit: keep them here until their overlay is gone. */
