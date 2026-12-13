@@ -7,6 +7,8 @@ export { IonCheckbox, IonCheckboxBase } from './checkbox/checkbox';
 export { IonSpinner, IonSpinnerBase } from './spinner/spinner';
 export type { IonSpinnerName } from './spinner/spinner';
 export type { IonLabelPlacement } from './common/labeled-control';
+export { IonInput, IonInputBase, IonTextarea } from './input/input';
+export type { IonInputType, IonInputFill, IonInputLabelPlacement } from './input/input';
 export { modalController, IonModal } from './modal/modal';
 export type { IonModalOptions, IonModalResult } from './modal/modal';
 export { resolveIonColor, isIonColorName } from './common/color';

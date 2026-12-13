@@ -1,0 +1,116 @@
+import { CSSType, GridLayout, Property, booleanConverter, type TextField, type TextView } from '@nativescript/core';
+import { makeIonColorProperty } from '../common/ion-color';
+
+export type IonInputLabelPlacement = 'start' | 'end' | 'fixed' | 'floating' | 'stacked';
+export type IonInputType = 'text' | 'password' | 'email' | 'number' | 'tel' | 'url' | 'search';
+export type IonInputFill = 'outline' | 'solid';
+
+const keyboards = { email: 'email', number: 'number', tel: 'phone', url: 'url' } as const;
+
+/**
+ * Shared logic for `<IonInput>` and `<IonTextarea>`: a container owning the native text field.
+ * Ionic's `label`, `labelPlacement`, `placeholder`, `type`, `value`, `clearInput`, `counter`, `maxlength`,
+ * `helperText`, `errorText`, `fill`, `color` and its `ionInput` / `ionChange` / `ionFocus` / `ionBlur` events.
+ */
+@CSSType('IonInput')
+export abstract class IonInputBase extends GridLayout {
+  declare ionColor: string;
+  declare label: string;
+  declare labelPlacement: IonInputLabelPlacement;
+  declare placeholder: string;
+  declare type: IonInputType;
+  declare value: string;
+  declare clearInput: boolean;
+  declare counter: boolean;
+  declare maxlength: number;
+  declare helperText: string;
+  declare errorText: string;
+  declare fill: IonInputFill;
+
+  readonly field: TextField | TextView;
+  private syncing = false;
+  private focusValue = '';
+
+  constructor() {
+    super();
+    this.cssClasses.add(this.multiline ? 'ion-textarea' : 'ion-input');
+    this.field = this.createField();
+    this.addChild(this.field);
+    this.field.on('textChange', () => {
+      if (this.syncing) return;
+      this.syncing = true;
+      this.value = this.field.text;
+      this.syncing = false;
+      this.emit('ionInput');
+      this.refreshIonStyle();
+    });
+    this.field.on('focus', () => {
+      this.focusValue = this.value ?? '';
+      this.emit('ionFocus');
+      this.refreshIonStyle();
+    });
+    this.field.on('blur', () => {
+      this.emit('ionBlur');
+      if ((this.value ?? '') !== this.focusValue) this.emit('ionChange');
+      this.refreshIonStyle();
+    });
+  }
+
+  /** IonTextarea overrides this; a getter so it is already right while the constructor runs. */
+  protected get multiline() {
+    return false;
+  }
+
+  get disabled(): boolean {
+    return !this.isEnabled;
+  }
+  set disabled(value: boolean | string) {
+    this.isEnabled = this.field.isEnabled = !(value === true || value === 'true' || value === '');
+    this.refreshIonStyle();
+  }
+
+  syncValue() {
+    if (this.syncing) return;
+    this.syncing = true;
+    this.field.text = this.value ?? '';
+    this.syncing = false;
+    this.refreshIonStyle();
+  }
+
+  onLoaded(): void {
+    super.onLoaded();
+    this.refreshIonStyle();
+  }
+
+  refreshIonStyle(): void {
+    const field = this.field as TextField;
+    field.secure = this.type === 'password';
+    field.keyboardType = keyboards[this.type as keyof typeof keyboards];
+    field.maxLength = this.maxlength > 0 ? this.maxlength : Number.POSITIVE_INFINITY;
+    if (this.field.nativeViewProtected) this.applyNativeStyle();
+  }
+
+  /** `${length} / ${maxlength}`, Ionic's default counter text. */
+  protected get counterText() {
+    return `${(this.value ?? '').length} / ${this.maxlength}`;
+  }
+
+  private emit(eventName: string) {
+    const value = this.value ?? '';
+    this.notify({ eventName, object: this, value, detail: { value } });
+  }
+
+  protected abstract createField(): TextField | TextView;
+  protected abstract applyNativeStyle(): void;
+}
+
+const refresh = (t: IonInputBase) => t.refreshIonStyle();
+const strings = ['label', 'placeholder', 'helperText', 'errorText', 'fill', 'type'] as const;
+for (const name of strings) new Property<IonInputBase, string>({ name, valueChanged: refresh }).register(IonInputBase);
+for (const name of ['clearInput', 'counter'] as const) {
+  new Property<IonInputBase, boolean>({ name, defaultValue: false, valueConverter: booleanConverter, valueChanged: refresh }).register(IonInputBase);
+}
+new Property<IonInputBase, number>({ name: 'maxlength', valueConverter: (v) => +v, valueChanged: refresh }).register(IonInputBase);
+new Property<IonInputBase, IonInputLabelPlacement>({ name: 'labelPlacement', defaultValue: 'start', valueChanged: refresh }).register(IonInputBase);
+new Property<IonInputBase, string>({ name: 'value', defaultValue: '', valueChanged: (t) => t.syncValue() }).register(IonInputBase);
+makeIonColorProperty(IonInputBase);

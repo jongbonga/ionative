@@ -3,6 +3,7 @@ import { IonProgressBar } from './progress-bar/progress-bar';
 import { IonToggle } from './toggle/toggle';
 import { IonCheckbox } from './checkbox/checkbox';
 import { IonSpinner } from './spinner/spinner';
+import { IonInput, IonTextarea } from './input/input';
 
 /**
  * Tag name → view class, for framework registration. Both PascalCase and Ionic's kebab-case
@@ -24,4 +25,8 @@ export const ionElements = {
   'ion-checkbox': IonCheckbox,
   IonSpinner,
   'ion-spinner': IonSpinner,
+  IonInput,
+  'ion-input': IonInput,
+  IonTextarea,
+  'ion-textarea': IonTextarea,
 };
