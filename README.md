@@ -231,6 +231,10 @@ getLiquidGlassSupport(); // { supported, system, compatibilityMode, reduceTransp
 
 Details, the component mapping and `UIDesignRequiresCompatibility`: [docs/liquid-glass.md](docs/liquid-glass.md).
 
+## Other frameworks
+
+`ionative/vue` and `ionative/react` register the same elements for NativeScript Vue and React NativeScript (type-checked, not yet run on a device). See [docs/FRAMEWORKS.md](docs/FRAMEWORKS.md).
+
 ## Differences from Ionic
 
 - `color` means Ionic's color (`primary`, `danger`, `#ff00aa`). Set text color with CSS or Tailwind (`text-white`).
