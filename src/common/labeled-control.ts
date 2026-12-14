@@ -1,4 +1,4 @@
-import { GridLayout, Label, Property, booleanConverter, type View } from '@nativescript/core';
+import { GridLayout, Label, Property, booleanConverter, isIOS, type View } from '@nativescript/core';
 
 export type IonLabelPlacement = 'start' | 'end';
 
@@ -21,6 +21,8 @@ export abstract class LabeledControl<C extends View = View> extends GridLayout {
     this.label.verticalAlignment = 'middle';
     this.label.textWrap = true;
     this.control.verticalAlignment = 'middle';
+    // iOS: the control says the label (VoiceOver would otherwise read it twice, as text and as the control).
+    if (isIOS) this.label.accessible = false;
     this.addChild(this.label);
     this.addChild(this.control);
     this.layoutRow();

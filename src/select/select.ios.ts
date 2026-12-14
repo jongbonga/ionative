@@ -17,6 +17,7 @@ export class IonSelect extends IonSelectBase {
 
   refresh() {
     super.refresh();
+    this.describe();
     if (this.interface !== 'popover') return;
     if (!this.menuButton) {
       this.menuButton = new MenuButton();
@@ -43,6 +44,21 @@ export class IonSelect extends IonSelectBase {
     }
     button.menu = UIMenu.menuWithTitleChildren(this.label ?? '', actions);
     button.enabled = this.isEnabled;
+    this.describe();
+  }
+
+  /** VoiceOver: one button that says the label and the value, instead of separate texts and an unnamed button. */
+  private describe() {
+    const row = this.nativeViewProtected as UIView | undefined;
+    if (!row) return;
+    const button = this.menuButton?.nativeViewProtected as UIButton | undefined;
+    // In popover mode the menu button is the element (UIKit opens its menu on activation), otherwise the row.
+    const target = button ?? row;
+    target.isAccessibilityElement = true;
+    target.accessibilityLabel = this.accessibilityLabel || this.label || (null as any);
+    target.accessibilityValue = this.selectedText || this.placeholder || (null as any);
+    target.accessibilityTraits = UIAccessibilityTraitButton | (this.isEnabled ? 0 : UIAccessibilityTraitNotEnabled);
+    if (button) row.accessibilityElements = NSArray.arrayWithObject(button);
   }
 
   protected openPopover() {

@@ -1,4 +1,4 @@
-import { Application, Color, eachDescendant, type View } from '@nativescript/core';
+import { ActionBar, Application, Color, eachDescendant, isIOS, type View } from '@nativescript/core';
 
 /** Anything with a NativeScript style (every View). */
 type Styled = { style: { getCssVariable(name: string): string | null } };
@@ -54,6 +54,13 @@ export function refreshIonTheme(root: View | undefined = Application.getRootView
     const refresh = (view: any) => {
       try {
         view.refreshIonStyle?.();
+        // NativeScript writes a new title color into the iOS bar appearance without re-assigning it, so the
+        // title keeps the old color until the next navigation: apply it again and re-assign the appearance.
+        const bar = isIOS && view instanceof ActionBar ? (view as any).navBar : undefined;
+        if (bar) {
+          (view as any).setColor(bar, view.color);
+          (view as any)._updateAppearance(bar, (view as any)._getAppearance(bar));
+        }
       } catch (error) {
         console.error('IONative: refreshIonStyle failed', error);
       }

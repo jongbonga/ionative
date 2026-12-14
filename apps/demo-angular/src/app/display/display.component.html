@@ -71,7 +71,7 @@
       @for (a of ['First', 'Second', 'Third']; track a) {
         <ion-accordion [value]="a">
           <ion-item slot="header"><ion-label>{{ a }} accordion</ion-label></ion-item>
-          <StackLayout slot="content" class="p-4 bg-white">
+          <StackLayout slot="content" class="p-4">
             <Label [text]="a + ' content'" textWrap="true"></Label>
           </StackLayout>
         </ion-accordion>
