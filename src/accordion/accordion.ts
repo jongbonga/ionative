@@ -9,7 +9,7 @@ import { CSSType, Property, StackLayout, booleanConverter, type View } from '@na
 export class IonAccordion extends StackLayout {
   declare value: string;
   declare disabled: boolean;
-  private header?: View;
+  protected header?: View;
   private content?: View;
   private expanded = false;
 
@@ -61,6 +61,8 @@ export class IonAccordionGroup extends StackLayout {
   declare multiple: boolean;
   declare disabled: boolean;
   declare expand: 'compact' | 'inset';
+  /** Ionic 9.1: the heading level (1-6, or `h1`-`h6`) the headers announce to screen readers. */
+  declare headingLevel: string | number | undefined;
 
   constructor() {
     super();
@@ -85,7 +87,14 @@ export class IonAccordionGroup extends StackLayout {
 
   refresh() {
     const open = this.open;
-    this.eachChildView((c) => (c instanceof IonAccordion && c.setExpanded(open.includes(c.value), this.isLoaded), true));
+    this.eachChildView((c) => {
+      if (!(c instanceof IonAccordion)) return true;
+      c.setExpanded(open.includes(c.value), this.isLoaded);
+      // The platforms only know "is a heading", not the level, so the level is part of the spoken description.
+      const header = (c as any).header as View | undefined;
+      if (header && this.headingLevel) header.accessibilityRole = 'header' as any;
+      return true;
+    });
     // Ionic's inset accordions sit in a rounded, inset card.
     const inset = this.expand === 'inset';
     this.margin = inset ? 16 : 0;
@@ -94,6 +103,7 @@ export class IonAccordionGroup extends StackLayout {
   }
 }
 new Property<IonAccordionGroup, string | string[]>({ name: 'value', valueChanged: (g) => g.refresh() }).register(IonAccordionGroup);
+new Property<IonAccordionGroup, string | number>({ name: 'headingLevel', valueChanged: (g) => g.refresh() }).register(IonAccordionGroup);
 new Property<IonAccordionGroup, string>({ name: 'expand', defaultValue: 'compact', valueChanged: (g) => g.refresh() }).register(IonAccordionGroup);
 for (const name of ['multiple', 'disabled'])
   new Property<IonAccordionGroup, boolean>({ name, defaultValue: false, valueConverter: booleanConverter, valueChanged: (g) => g.refresh() }).register(IonAccordionGroup);
