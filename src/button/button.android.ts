@@ -32,5 +32,7 @@ export class IonButton extends IonButtonBase {
     button.setCornerRadius(this.shape === 'round' ? dp(999) : this.expand === 'full' ? 0 : dp(4));
     button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, TEXT_SIZE[this.size] ?? TEXT_SIZE.default);
     button.setAllCaps(true);
+    // Ionic dims disabled buttons; a single-color tint list has no disabled state.
+    button.setAlpha(this.isEnabled ? 1 : 0.5);
   }
 }

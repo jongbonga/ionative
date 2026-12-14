@@ -1,0 +1,100 @@
+<ActionBar title="More components"></ActionBar>
+<GridLayout>
+<ion-content>
+  <ion-refresher (ionRefresh)="refresh($event)">
+    <ion-refresher-content pullingText="Pull to refresh" refreshingText="Refreshing…"></ion-refresher-content>
+  </ion-refresher>
+
+  <StackLayout class="p-4">
+    <Label [text]="log()" class="text-medium"></Label>
+
+    <Label text="ion-grid" class="section"></Label>
+    <ion-grid>
+      <ion-row>
+        <ion-col class="cell"><Label text="1 of 3"></Label></ion-col>
+        <ion-col class="cell"><Label text="2 of 3"></Label></ion-col>
+        <ion-col class="cell"><Label text="3 of 3"></Label></ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col size="8" class="cell"><Label text="size 8"></Label></ion-col>
+        <ion-col size="4" class="cell"><Label text="size 4"></Label></ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col size="4" offset="4" class="cell"><Label text="offset 4"></Label></ion-col>
+      </ion-row>
+      <ion-row>
+        <ion-col size="12" sizeMd="6" class="cell"><Label text="12, md 6"></Label></ion-col>
+        <ion-col size="12" sizeMd="6" class="cell"><Label text="12, md 6"></Label></ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <Label text="ion-text" class="section"></Label>
+    <ion-text color="danger"><Label text="Danger text, colored by ion-text" textWrap="true"></Label></ion-text>
+    <ion-text color="success"><Label text="Success text"></Label></ion-text>
+
+    <Label text="ion-input-password-toggle" class="section"></Label>
+    <ion-input label="Password" type="password" value="secret123" fill="outline" labelPlacement="stacked">
+      <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+    </ion-input>
+
+    <Label text="ion-ripple-effect" class="section"></Label>
+    <GridLayout height="64" class="ripple-box" (tap)="log.set('Ripple box tapped')">
+      <Label text="Tap me" horizontalAlignment="center" verticalAlignment="middle"></Label>
+      <ion-ripple-effect></ion-ripple-effect>
+    </GridLayout>
+
+    <Label text="Declarative overlays" class="section"></Label>
+    <WrapLayout>
+      <ion-button text="ion-alert" fill="outline" (tap)="alert.set(true)"></ion-button>
+      <ion-button text="ion-action-sheet" fill="outline" (tap)="sheet.set(true)"></ion-button>
+      <ion-button text="ion-toast" fill="outline" (tap)="toast.set(true)"></ion-button>
+      <ion-button text="ion-loading" fill="outline" (tap)="loading.set(true)"></ion-button>
+      <ion-button text="ion-backdrop" fill="outline" (tap)="backdrop.set(true)"></ion-button>
+    </WrapLayout>
+    <ion-alert [isOpen]="alert()" header="Declarative alert" message="Opened with [isOpen]." [buttons]="buttons" (didDismiss)="alert.set(false); log.set('Alert: ' + $event.role)"></ion-alert>
+    <ion-action-sheet [isOpen]="sheet()" header="Actions" [buttons]="actions" (didDismiss)="sheet.set(false); log.set('Sheet: ' + ($event.role ?? 'none'))"></ion-action-sheet>
+    <ion-toast [isOpen]="toast()" message="Declarative toast" [duration]="2000" (didDismiss)="toast.set(false)"></ion-toast>
+    <ion-loading [isOpen]="loading()" message="Loading…" [duration]="1500" (didDismiss)="loading.set(false)"></ion-loading>
+  </StackLayout>
+
+  <ion-list>
+    <ion-list-header><ion-label>ion-list-header</ion-label><ion-button text="See all" fill="clear" size="small"></ion-button></ion-list-header>
+    <ion-item-group>
+      <ion-item-divider><ion-label>A</ion-label></ion-item-divider>
+      <ion-item><ion-label>Angola</ion-label></ion-item>
+      <ion-item><ion-label>Argentina</ion-label></ion-item>
+    </ion-item-group>
+    <ion-item-group>
+      <ion-item-divider color="primary"><ion-label>B (color)</ion-label></ion-item-divider>
+      <ion-item><ion-label>Belgium</ion-label></ion-item>
+    </ion-item-group>
+  </ion-list>
+
+  <StackLayout class="p-4">
+    <Label text="ion-img" class="section"></Label>
+    <ion-img src="https://picsum.photos/id/1015/600/300" alt="River" height="160" stretch="aspectFill" class="rounded" (ionImgDidLoad)="log.set('ionImgDidLoad')"></ion-img>
+    <Label text="ion-infinite-scroll" class="section"></Label>
+    @for (r of rows(); track r) {
+      <Label [text]="'Row ' + r" class="p-2"></Label>
+    }
+  </StackLayout>
+
+  <ion-infinite-scroll (ionInfinite)="more($event)">
+    <ion-infinite-scroll-content loadingSpinner="dots" loadingText="Loading more…"></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+
+  <ion-fab vertical="bottom" horizontal="end">
+    <ion-fab-button><ion-icon name="add"></ion-icon></ion-fab-button>
+    <ion-fab-list side="top">
+      <ion-fab-button (tap)="log.set('Share')"><ion-icon name="share"></ion-icon></ion-fab-button>
+      <ion-fab-button (tap)="log.set('Delete')"><ion-icon name="trash"></ion-icon></ion-fab-button>
+    </ion-fab-list>
+    <ion-fab-list side="start">
+      <ion-fab-button (tap)="log.set('Close')"><ion-icon name="close"></ion-icon></ion-fab-button>
+    </ion-fab-list>
+  </ion-fab>
+</ion-content>
+@if (backdrop()) {
+  <ion-backdrop (ionBackdropTap)="backdrop.set(false); log.set('ionBackdropTap')"></ion-backdrop>
+}
+</GridLayout>

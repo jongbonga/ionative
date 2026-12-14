@@ -1,5 +1,7 @@
 // Material Components for Android: MaterialButton, LinearProgressIndicator, BottomSheetDialog.
+// SwipeRefreshLayout: ion-refresher.
 dependencies {
     def ionativeMaterial = project.hasProperty("androidXMaterial") ? project.androidXMaterial : "1.13.0"
     implementation "com.google.android.material:material:$ionativeMaterial"
+    implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.1.0"
 }

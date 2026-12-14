@@ -1,0 +1,73 @@
+<ActionBar title="Pickers"></ActionBar>
+<ScrollView class="bg-light">
+  <StackLayout class="p-4 stack">
+    <Label [text]="log()" class="text-medium" textWrap="true"></Label>
+
+    <Label text="ion-range" class="section"></Label>
+    <Label [text]="'Volume ' + volume()" class="text-medium"></Label>
+    <ion-range min="0" max="100" step="5" snaps="true" ticks="true" pin="true" [value]="volume()" (ionInput)="volume.set($any($event).detail.value)" (ionChange)="changed('volume', $event)"></ion-range>
+    <Label [text]="'Price ' + price().lower + ' – ' + price().upper" class="text-medium"></Label>
+    <ion-range dualKnobs="true" min="0" max="100" color="success" [value]="price()" (ionInput)="price.set($any($event).detail.value)" (ionChange)="changed('price', $event)" (ionKnobMoveStart)="changed('price ' + $any($event).detail.knob + ' knob', $event)"></ion-range>
+    <ion-range value="30" disabled="true" color="danger"></ion-range>
+
+    <Label text="ion-radio-group" class="section"></Label>
+    <ion-list>
+      <ion-radio-group [value]="plan()" (ionChange)="plan.set($any($event).detail.value); changed('plan', $event)">
+        <ion-item><ion-radio value="free">Free</ion-radio></ion-item>
+        <ion-item><ion-radio value="pro">Pro</ion-radio></ion-item>
+        <ion-item><ion-radio value="team" color="secondary">Team</ion-radio></ion-item>
+        <ion-item><ion-radio value="ent" disabled="true">Enterprise</ion-radio></ion-item>
+      </ion-radio-group>
+    </ion-list>
+
+    <Label text="ion-select" class="section"></Label>
+    <ion-list>
+      <ion-item>
+        <ion-select label="Fruit (popover)" interface="popover" [value]="fruit()" (ionChange)="fruit.set($any($event).detail.value); changed('fruit', $event)">
+          <ion-select-option value="apple">Apple</ion-select-option>
+          <ion-select-option value="banana">Banana</ion-select-option>
+          <ion-select-option value="cherry">Cherry</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select label="Fruit (action sheet)" interface="action-sheet" [value]="fruit()" (ionChange)="fruit.set($any($event).detail.value); changed('fruit', $event)">
+          <ion-select-option value="apple">Apple</ion-select-option>
+          <ion-select-option value="banana">Banana</ion-select-option>
+          <ion-select-option value="cherry">Cherry</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-select label="Toppings" multiple="true" placeholder="None" [value]="toppings()" (ionChange)="toppings.set($any($event).detail.value); changed('toppings', $event)">
+          <ion-select-option value="cheese">Cheese</ion-select-option>
+          <ion-select-option value="olives">Olives</ion-select-option>
+          <ion-select-option value="peppers">Peppers</ion-select-option>
+        </ion-select>
+      </ion-item>
+    </ion-list>
+
+    <Label text="ion-datetime-button + ion-datetime" class="section"></Label>
+    <StackLayout orientation="horizontal">
+      <ion-datetime-button datetime="when"></ion-datetime-button>
+    </StackLayout>
+    <ion-datetime id="when" presentation="date-time" min="2026-01-01" max="2027-12-31" [value]="when()" (ionChange)="when.set($any($event).detail.value); changed('when', $event)"></ion-datetime>
+    <ion-datetime presentation="month-year" value="2026-12" (ionChange)="changed('month', $event)"></ion-datetime>
+
+    <Label text="ion-picker" class="section"></Label>
+    <ion-picker height="200">
+      <ion-picker-column [value]="size()" (ionChange)="size.set($any($event).detail.value); changed('size', $event)">
+        <ion-picker-column-option value="s">Small</ion-picker-column-option>
+        <ion-picker-column-option value="m">Medium</ion-picker-column-option>
+        <ion-picker-column-option value="l">Large</ion-picker-column-option>
+      </ion-picker-column>
+      <ion-picker-column [value]="crust()" (ionChange)="crust.set($any($event).detail.value); changed('crust', $event)">
+        <ion-picker-column-option value="thin">Thin</ion-picker-column-option>
+        <ion-picker-column-option value="thick">Thick</ion-picker-column-option>
+        <ion-picker-column-option value="stuffed">Stuffed</ion-picker-column-option>
+      </ion-picker-column>
+    </ion-picker>
+
+    <Label text="ion-input-otp" class="section"></Label>
+    <ion-input-otp length="4" [value]="code()" (ionInput)="code.set($any($event).detail.value)" (ionComplete)="changed('otp', $event)"></ion-input-otp>
+    <ion-input-otp length="6" separators="3" fill="solid" shape="soft" class="mt-3"></ion-input-otp>
+  </StackLayout>
+</ScrollView>

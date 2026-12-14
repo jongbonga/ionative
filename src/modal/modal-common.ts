@@ -1,4 +1,4 @@
-import { Frame, type View } from '@nativescript/core';
+import { Application, type View } from '@nativescript/core';
 
 /** Options mirror Ionic's `modalController.create()`. */
 export interface IonModalOptions {
@@ -12,11 +12,16 @@ export interface IonModalOptions {
   initialBreakpoint?: number;
   /** Show the drag handle on sheet modals (default true). */
   handle?: boolean;
+  /**
+   * Ionic 9: `cycle` (default) makes tapping the sheet handle move to the next breakpoint, `none` makes it inert.
+   * On iOS the grabber is UIKit's own and behaves as the system does; on Android the tap is handled here.
+   */
+  handleBehavior?: 'cycle' | 'none';
   /** `false` blocks swipe, back-button and backdrop dismissal (default true). */
   canDismiss?: boolean;
   /** Available to the content as `bindingContext`, like `componentProps`. */
   componentProps?: any;
-  /** View to present from. Defaults to the current page. */
+  /** View to present from. Defaults to the app's root view, which is always attached (a framework's current page may not be). */
   presentingElement?: View;
 }
 
@@ -32,6 +37,7 @@ export interface IonModalPlatformHandle {
 /** What `modalController.create()` returns: same methods as Ionic's HTMLIonModalElement. */
 export class IonModal<T = any> {
   private handle?: IonModalPlatformHandle;
+  private state: 'created' | 'open' | 'closing' | 'closed' = 'created';
   private result: IonModalResult<T> = { role: 'backdrop' };
   private resolveDismiss!: (r: IonModalResult<T>) => void;
   private readonly dismissed = new Promise<IonModalResult<T>>((resolve) => (this.resolveDismiss = resolve));
@@ -50,18 +56,35 @@ export class IonModal<T = any> {
   }
 
   get parent(): View {
-    const parent = this.options.presentingElement ?? Frame.topmost()?.currentPage;
-    if (!parent) throw new Error('IonModal: no page to present from. Pass presentingElement.');
-    return parent;
+    return this.options.presentingElement ?? Application.getRootView();
+  }
+
+  /** True between `present()` and the modal leaving the screen. */
+  get isOpen() {
+    return this.state === 'open' || this.state === 'closing';
   }
 
   async present(): Promise<void> {
-    if (this.handle) return;
-    this.handle = this.presenter(this, () => this.resolveDismiss(this.result));
+    // A modal is presented once, like Ionic's element: a closed modal is not shown again.
+    if (this.state !== 'created') return;
+    this.state = 'open';
+    this.handle = this.presenter(this, () => {
+      this.state = 'closed';
+      this.handle = undefined;
+      this.resolveDismiss(this.result);
+    });
   }
 
-  async dismiss(data?: T, role = 'cancel'): Promise<boolean> {
-    if (!this.handle) return false;
+  /** Closes the modal. `role` is undefined unless given, as in Ionic. False when there is nothing to close. */
+  async dismiss(data?: T, role?: string): Promise<boolean> {
+    if (this.state === 'created') {
+      // Never presented: retire it, so whoever built the content can release it.
+      this.state = 'closed';
+      this.resolveDismiss({ data, role });
+      return false;
+    }
+    if (this.state !== 'open' || !this.handle) return false;
+    this.state = 'closing';
     this.result = { data, role };
     this.handle.close();
     return true;
@@ -72,6 +95,15 @@ export class IonModal<T = any> {
   }
 }
 
+/**
+ * The breakpoint a sheet opens at: `initialBreakpoint` when it is one of the non-zero breakpoints,
+ * otherwise the lowest non-zero one (0 means "swiped away", so a sheet cannot open there).
+ */
+export function initialStop(breakpoints: number[] = [], initialBreakpoint?: number): number | undefined {
+  const stops = breakpoints.filter((b) => b > 0).sort((a, b) => a - b);
+  return initialBreakpoint !== undefined && stops.includes(initialBreakpoint) ? initialBreakpoint : stops[0];
+}
+
 /** Regular (non-sheet) modal, shared by both platforms: NativeScript's native modal presentation. */
 export function presentCardModal(modal: IonModal, onClosed: () => void, ios?: { presentationStyle?: number }): IonModalPlatformHandle {
   modal.parent.showModal(modal.content, {
@@ -80,7 +112,7 @@ export function presentCardModal(modal: IonModal, onClosed: () => void, ios?: { 
     fullscreen: !ios,
     animated: true,
     ios,
-    android: { cancelable: modal.options.canDismiss !== false },
+    cancelable: modal.options.canDismiss !== false,
   });
   return { close: () => modal.content.closeModal() };
 }

@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>{{ title() }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-menu [type]="menuType()" (ionWillOpen)="log('ionWillOpen')" (ionDidOpen)="log('ionDidOpen')" (ionWillClose)="log('ionWillClose')" (ionDidClose)="log('ionDidClose')">
+  <Label text="Menu" class="text-xl font-bold mx-4 mt-4 mb-2"></Label>
+  <ion-list>
+    @for (page of pages; track page.title) {
+      <ion-menu-toggle>
+        <ion-item button="true" (tap)="select(page.title)">
+          <ion-icon slot="start" [name]="page.icon" color="primary" width="22" height="22"></ion-icon>
+          <ion-label>{{ page.title }}</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
+    }
+    <ion-menu-toggle>
+      <ion-item button="true" (tap)="openLists()">
+        <ion-icon slot="start" name="list" color="primary" width="22" height="22"></ion-icon>
+        <ion-label>Lists page</ion-label>
+      </ion-item>
+    </ion-menu-toggle>
+  </ion-list>
+</ion-menu>
+<ion-menu side="end" menuId="end" (ionDidOpen)="log('end ionDidOpen')">
+  <Label text="End menu" class="text-xl font-bold mx-4 mt-4 mb-2"></Label>
+  <ion-list>
+    <ion-menu-toggle menu="end">
+      <ion-item button="true" (tap)="select('From end menu')"><ion-label>Close end menu</ion-label></ion-item>
+    </ion-menu-toggle>
+  </ion-list>
+</ion-menu>
+<ion-tabs class="bg-light" (ionTabsDidChange)="log('tab ' + $event.tab)">
+  <ion-tab tab="home">
+    <StackLayout class="p-4">
+      <Label [text]="'Menu page: ' + title()" class="text-lg mb-2"></Label>
+      <ion-button text="menuController.open()" fill="outline" (tap)="openMenu()"></ion-button>
+      <ion-button text="open('end')" fill="outline" (tap)="openMenu('end')"></ion-button>
+      <ion-button [text]="'enable(' + !menuEnabled() + ')'" fill="outline" (tap)="toggleMenuEnabled()"></ion-button>
+      <ion-button [text]="'Tab bar color: ' + (barColor() || 'none')" fill="outline" (tap)="cycleBarColor()"></ion-button>
+      <ion-button text="Badge +1" fill="outline" (tap)="badge.set(badge() + 1)"></ion-button>
+      <ion-segment [value]="menuType()" (ionChange)="menuType.set($any($event).detail.value)" class="mt-2">
+        <ion-segment-button value="overlay" text="overlay"></ion-segment-button>
+        <ion-segment-button value="push" text="push"></ion-segment-button>
+        <ion-segment-button value="reveal" text="reveal"></ion-segment-button>
+      </ion-segment>
+      <Label [text]="events().join(' → ')" textWrap="true" class="text-medium mt-4"></Label>
+    </StackLayout>
+  </ion-tab>
+  <ion-tab tab="calendar">
+    <StackLayout class="p-4"><Label text="Calendar tab" class="text-lg"></Label></StackLayout>
+  </ion-tab>
+  <ion-tab tab="profile">
+    <StackLayout class="p-4"><Label text="Profile tab" class="text-lg"></Label></StackLayout>
+  </ion-tab>
+  <ion-tab-bar slot="bottom" [color]="barColor()">
+    <ion-tab-button tab="home"><ion-icon name="home"></ion-icon><ion-label>Home</ion-label></ion-tab-button>
+    <ion-tab-button tab="calendar"><ion-icon name="calendar"></ion-icon><ion-label>Calendar</ion-label><ion-badge color="danger">{{ badge() }}</ion-badge></ion-tab-button>
+    <ion-tab-button tab="profile" disabled="true"><ion-icon name="person"></ion-icon><ion-label>Profile</ion-label></ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

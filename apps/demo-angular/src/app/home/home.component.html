@@ -1,0 +1,55 @@
+<ActionBar title="IONative"></ActionBar>
+<ScrollView class="bg-light">
+  <StackLayout class="p-4 stack">
+    <Label text="Native Ionic components" class="text-2xl font-bold text-dark"></Label>
+
+    <ion-toggle [checked]="glass()" [disabled]="!glassSupport.supported" (ionChange)="setGlass($any($event).detail.checked)">Liquid Glass</ion-toggle>
+    <Label [text]="glassStatus()" class="text-medium text-sm" textWrap="true"></Label>
+
+    <ion-progress-bar [value]="progress()"></ion-progress-bar>
+    <ion-progress-bar type="indeterminate" color="success"></ion-progress-bar>
+
+    <ion-button text="Open sheet modal" (tap)="openSheet()"></ion-button>
+    <ion-button text="Open card modal" fill="outline" color="secondary" (tap)="openCard()"></ion-button>
+    <ion-button text="Declarative ion-modal" fill="outline" (tap)="declarativeOpen.set(true)"></ion-button>
+    <ion-button text="Component modal" fill="outline" color="tertiary" (tap)="openComponent()"></ion-button>
+    <ion-button text="Clear" fill="clear" color="danger"></ion-button>
+    <ion-button text="Block, round, large" expand="block" shape="round" size="large" color="tertiary"></ion-button>
+    <ion-button text="Disabled" disabled="true"></ion-button>
+
+    <Label text="Tailwind utilities use the same palette:" class="text-medium"></Label>
+    <Label text="bg-primary text-primary-contrast" class="bg-primary text-primary-contrast p-3 rounded-lg"></Label>
+
+    <Label text="More components" class="text-xl font-bold text-dark mt-4"></Label>
+    <ion-button text="Form controls" expand="block" fill="outline" (tap)="go('/forms')"></ion-button>
+    <ion-button text="Inputs" expand="block" fill="outline" (tap)="go('/inputs')"></ion-button>
+    <ion-button text="Overlays" expand="block" fill="outline" (tap)="go('/overlays')" class="mt-2"></ion-button>
+    <ion-button text="Lists" expand="block" fill="outline" (tap)="go('/lists')" class="mt-2"></ion-button>
+    <ion-button text="Content: refresher, infinite scroll, fab" expand="block" fill="outline" (tap)="go('/content')" class="mt-2"></ion-button>
+    <ion-button text="Navigation: menu, tabs" expand="block" fill="outline" (tap)="go('/navigation')" class="mt-2"></ion-button>
+    <ion-button text="Pickers: range, radio, select, datetime" expand="block" fill="outline" (tap)="go('/pickers')" class="mt-2"></ion-button>
+    <ion-button text="Display: chip, skeleton, card, accordion" expand="block" fill="outline" (tap)="go('/display')" class="mt-2"></ion-button>
+    <ion-button text="Rows: sliding, reorder, virtual list" expand="block" fill="outline" (tap)="go('/rows')" class="mt-2"></ion-button>
+    <ion-button text="Router tabs (top bar)" expand="block" fill="outline" (tap)="go('/tabs')" class="mt-2"></ion-button>
+    <ion-button text="ion-nav + ion-nav-link" expand="block" fill="outline" (tap)="go('/nav')" class="mt-2"></ion-button>
+    <ion-button text="More: grid, text, img, fab list, overlays" expand="block" fill="outline" (tap)="go('/more')" class="mt-2"></ion-button>
+  </StackLayout>
+</ScrollView>
+
+<ng-template #sheet>
+  <StackLayout class="p-6 stack">
+    <Label text="Native sheet" class="text-xl font-bold"></Label>
+    <Label text="UISheetPresentationController on iOS, BottomSheetDialog on Android." textWrap="true"></Label>
+    <ion-button text="Close" expand="block" (tap)="close()"></ion-button>
+  </StackLayout>
+</ng-template>
+
+<ion-modal [isOpen]="declarativeOpen()" [breakpoints]="[0, 0.4, 1]" [initialBreakpoint]="0.4" (didDismiss)="declarativeOpen.set(false); log('ion-modal didDismiss', $event)">
+  <ng-template>
+    <StackLayout class="p-6 stack">
+      <Label text="Declarative ion-modal" class="text-xl font-bold"></Label>
+      <Label text="Opened with [isOpen], closed with a swipe or the button." textWrap="true"></Label>
+      <ion-button text="Close" expand="block" color="success" (tap)="declarativeOpen.set(false)"></ion-button>
+    </StackLayout>
+  </ng-template>
+</ion-modal>

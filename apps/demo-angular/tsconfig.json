@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "strict": false,
+    "module": "esnext",
+    "target": "ES2020",
+    "moduleResolution": "bundler",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "noEmitHelpers": true,
+    "noEmitOnError": true,
+    "skipLibCheck": true,
+    "lib": ["ESNext", "dom"],
+    "paths": {
+      "~/*": ["./src/*"],
+      "@/*": ["./src/*"],
+      "ionative": ["../../src/index.ts"],
+      "ionative/angular": ["../../src/angular/index.ts"],
+      "@angular/*": ["./node_modules/@angular/*"],
+      "@nativescript/angular": ["./node_modules/@nativescript/angular"],
+      "rxjs": ["./node_modules/rxjs"],
+      "@nativescript/core": ["./node_modules/@nativescript/core"],
+      "@nativescript/core/*": ["./node_modules/@nativescript/core/*"]
+    }
+  },
+  "include": ["src/tests/**/*.ts", "src/**/*.ios.ts", "src/**/*.android.ts", "../../src/**/*.ios.ts", "../../src/**/*.android.ts"],
+  "files": ["./src/main.ts", "./references.d.ts", "./src/polyfills.ts"],
+  "exclude": ["node_modules", "platforms", "e2e"]
+}

@@ -5,20 +5,93 @@
   "license": "MIT",
   "main": "src/index.ts",
   "types": "src/index.ts",
-  "files": ["src", "platforms"],
-  "keywords": ["nativescript", "ionic", "tailwind", "ui", "native"],
+  "files": [
+    "src",
+    "platforms"
+  ],
+  "keywords": [
+    "nativescript",
+    "ionic",
+    "tailwind",
+    "ui",
+    "native"
+  ],
   "nativescript": {
-    "platforms": { "ios": "9.0.0", "android": "9.0.0" }
+    "platforms": {
+      "ios": "9.0.0",
+      "android": "9.0.0"
+    }
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.ios.json && tsc -p tsconfig.android.json"
+    "typecheck": "tsc -p tsconfig.ios.json && tsc -p tsconfig.android.json && tsc -p tsconfig.angular.json && tsc -p tests/tsconfig.json && tsc -p tsconfig.frameworks.json",
+    "test:icons": "tsc src/icon/ionicons.ts --target es2022 --module es2022 --outDir .icon-test --skipLibCheck && cp node_modules/ionicons/icons/index.mjs .icon-test/icons.mjs && node tools/icons/unit.mjs && node tools/icons/compare.cjs",
+    "test:liquid-glass": "node --experimental-strip-types --experimental-test-module-mocks --no-warnings --import ./tools/liquid-glass/register.mjs --test tools/liquid-glass/rules.test.ts",
+    "test:unit": "TSX_TSCONFIG_PATH=tests/tsconfig.run.json node --expose-gc --import tsx --test tests/*.test.ts",
+    "test": "npm run test:unit && npm run test:liquid-glass",
+    "typecheck:frameworks": "tsc -p tsconfig.frameworks.json"
   },
   "peerDependencies": {
-    "@nativescript/core": ">=9.0.0"
+    "@angular/core": ">=20.0.0",
+    "@angular/router": ">=20.0.0",
+    "@nativescript/angular": ">=20.0.0",
+    "@nativescript/core": ">=9.0.0",
+    "nativescript-vue": ">=3.1.0",
+    "vue": ">=3.5.0",
+    "react-nativescript": ">=5.0.0",
+    "react": ">=18.2.0"
   },
   "devDependencies": {
+    "@angular/common": "~22.0.0",
+    "@angular/core": "~22.0.0",
+    "@angular/forms": "~22.0.0",
+    "@angular/platform-browser": "~22.0.0",
+    "@angular/router": "~22.0.0",
+    "@nativescript/angular": "~22.0.0",
     "@nativescript/core": "9.1.4",
     "@nativescript/types": "9.1.4",
-    "typescript": "~5.9.0"
+    "@types/node": "^22.20.8",
+    "rxjs": "~7.8.0",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.0",
+    "nativescript-vue": "3.1.3",
+    "react-nativescript": "5.0.0",
+    "vue": "3.5.47",
+    "react": "19.3.1",
+    "@types/react": "^19.0.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./angular": "./src/angular/index.ts",
+    "./icons/all": "./src/icon/all.ts",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./vue": "./src/vue/index.ts",
+    "./react": "./src/react/index.ts"
+  },
+  "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
+    "@angular/router": {
+      "optional": true
+    },
+    "@nativescript/angular": {
+      "optional": true
+    },
+    "nativescript-vue": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "react-nativescript": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "ionicons": "^8.1.1"
   }
 }

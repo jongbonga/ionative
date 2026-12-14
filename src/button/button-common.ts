@@ -1,5 +1,8 @@
-import { Button, CSSType, Property } from '@nativescript/core';
+import { Button, CSSType, Image, Property } from '@nativescript/core';
 import { makeIonColorProperty } from '../common/ion-color';
+import { iconRefOf } from '../icon/icon-common';
+import type { IconRef } from '../icon/ionicons';
+import { onLiquidGlassChange } from '../liquid-glass/liquid-glass';
 
 export type IonButtonFill = 'solid' | 'outline' | 'clear' | 'default';
 export type IonButtonExpand = 'block' | 'full' | '';
@@ -17,6 +20,8 @@ export abstract class IonButtonBase extends Button {
   declare expand: IonButtonExpand;
   declare size: IonButtonSize;
   declare shape: IonButtonShape;
+  /** The `<IonIcon>` child's icon (name, SVG data, ios / md); used by toolbar buttons. */
+  declare icon?: string | IconRef;
 
   constructor() {
     super();
@@ -42,10 +47,20 @@ export abstract class IonButtonBase extends Button {
     this.refreshIonStyle();
   }
 
+  private stopGlassWatch?: () => void;
+
   onLoaded(): void {
     super.onLoaded();
+    // The app-level Liquid Glass toggle restyles live buttons.
+    this.stopGlassWatch ??= onLiquidGlassChange(() => this.refreshIonStyle());
     // CSS variables are only known once the view is in the tree.
     this.refreshIonStyle();
+  }
+
+  onUnloaded(): void {
+    this.stopGlassWatch?.();
+    this.stopGlassWatch = undefined;
+    super.onUnloaded();
   }
 
   refreshIonStyle(): void {
@@ -55,6 +70,11 @@ export abstract class IonButtonBase extends Button {
 
   /** Platform-specific: map fill/size/shape/color onto the native control. */
   protected abstract applyNativeStyle(): void;
+
+  _addChildFromBuilder(name: string, value: any): void {
+    if (value instanceof Image) this.icon = iconRefOf(value);
+    else super._addChildFromBuilder(name, value);
+  }
 }
 
 const refresh = (t: IonButtonBase) => t.refreshIonStyle();

@@ -1,0 +1,57 @@
+name: Docs
+
+# Builds the documentation site (website/) and publishes it to GitHub Pages.
+# Pull requests only build and test it; pushes to main also deploy.
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'website/**', 'apps/demo-angular/screenshots/**', '.github/workflows/docs.yml']
+  pull_request:
+    paths: ['src/**', 'website/**', 'apps/demo-angular/screenshots/**', '.github/workflows/docs.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - name: Test the docs against the source
+        run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          # Source links on each page point at the branch being built.
+          DOCS_SOURCE_BRANCH: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/docs/.vitepress/dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

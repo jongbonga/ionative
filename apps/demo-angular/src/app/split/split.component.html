@@ -1,0 +1,18 @@
+<ActionBar title="Split pane"></ActionBar>
+<ion-split-pane when="md" (ionSplitPaneVisible)="visible.set($any($event).visible)">
+  <ion-menu>
+    <Label text="Mail" class="text-xl font-bold mx-4 mt-4 mb-2"></Label>
+    <ion-list>
+      @for (p of ['Inbox', 'Sent', 'Drafts', 'Trash']; track p) {
+        <ion-menu-toggle>
+          <ion-item button="true" (tap)="page.set(p)"><ion-label>{{ p }}</ion-label></ion-item>
+        </ion-menu-toggle>
+      }
+    </ion-list>
+  </ion-menu>
+  <StackLayout class="p-4 bg-light">
+    <Label [text]="page()" class="text-2xl font-bold"></Label>
+    <Label [text]="visible() ? 'Split pane visible: the menu sits beside the content.' : 'Narrow: rotate to landscape (≥ 768) to show the split pane, or open the menu.'" textWrap="true" class="text-medium mt-2"></Label>
+    <ion-button text="Open menu" fill="outline" [visibility]="visible() ? 'collapse' : 'visible'" (tap)="open()" class="mt-4"></ion-button>
+  </StackLayout>
+</ion-split-pane>

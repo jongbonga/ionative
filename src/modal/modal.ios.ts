@@ -1,11 +1,25 @@
-import { IonModal, presentCardModal, type IonModalOptions, type IonModalPlatformHandle } from './modal-common';
+import { Utils, type View } from '@nativescript/core';
+import { IonModal, initialStop, presentCardModal, type IonModalOptions, type IonModalPlatformHandle } from './modal-common';
 export * from './modal-common';
 
 /**
  * iOS: both kinds use a native page sheet. Sheet modals add UISheetPresentationController
  * detents (iOS 16+ custom detents), so breakpoints, the grabber and swipe-to-dismiss are UIKit's own.
  */
+/**
+ * The NativeScript view that owns the window's top-most view controller. Frameworks nest pages in
+ * controllers UIKit doesn't know about ("detached"), and presenting from those is unsupported.
+ */
+function topmostView(): View | undefined {
+  const vc = Utils.ios.getRootViewController() as any;
+  return vc?.owner?.deref?.() ?? vc?._owner?.deref?.();
+}
+
 function present(modal: IonModal, onClosed: () => void): IonModalPlatformHandle {
+  if (!modal.options.presentingElement) {
+    const top = topmostView();
+    if (top) modal.options.presentingElement = top;
+  }
   const handle = presentCardModal(modal, onClosed, { presentationStyle: UIModalPresentationStyle.PageSheet });
   const controller = modal.content.viewController as UIViewController | undefined;
   const { breakpoints, initialBreakpoint, handle: grabber = true, canDismiss = true } = modal.options;
@@ -25,7 +39,8 @@ function present(modal: IonModal, onClosed: () => void): IonModalPlatformHandle 
       );
     sheet.animateChanges(() => {
       sheet.detents = NSArray.arrayWithArray(detents);
-      sheet.selectedDetentIdentifier = id(initialBreakpoint ?? breakpoints.find((b) => b > 0)!);
+      const first = initialStop(breakpoints, initialBreakpoint);
+      if (first !== undefined) sheet.selectedDetentIdentifier = id(first);
       sheet.prefersGrabberVisible = grabber;
       sheet.prefersScrollingExpandsWhenScrolledToEdge = false;
     });

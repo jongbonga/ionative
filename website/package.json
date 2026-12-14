@@ -1,0 +1,18 @@
+{
+  "name": "ionative-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api": "node scripts/extract-api.mjs",
+    "generate": "node scripts/extract-api.mjs && node scripts/generate.mjs",
+    "dev": "npm run generate && vitepress dev docs",
+    "build": "npm run generate && vitepress build docs",
+    "preview": "vitepress preview docs",
+    "test": "npm run generate && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5",
+    "typescript": "~5.9.0",
+    "vitepress": "^1.6.4"
+  }
+}
