@@ -1,0 +1,5 @@
+.generated/
+components/
+public/screenshots/
+.vitepress/cache/
+.vitepress/dist/

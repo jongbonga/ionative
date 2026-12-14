@@ -65,6 +65,11 @@ Ionic's `ios` / `md` modes stop being CSS skins: on iOS you get UIKit, on Androi
 > Status: early. Every component above runs in `apps/demo-angular` on the iOS simulator and the Android
 > emulator; screenshots are in `apps/demo-angular/screenshots/`.
 
+## Documentation
+
+Component docs (usage, properties, events, iOS / Android mapping, screenshots): `website/`, published to GitHub
+Pages by `.github/workflows/docs.yml`. Run it locally with `cd website && npm install && npm run dev`.
+
 ## Install
 
 ```bash

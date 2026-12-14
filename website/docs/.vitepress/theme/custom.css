@@ -1,0 +1,94 @@
+/* Ionic's palette for the brand color, so the docs read as the same family. */
+:root {
+  --vp-c-brand-1: #0054e9;
+  --vp-c-brand-2: #1a65eb;
+  --vp-c-brand-3: #3880ff;
+  --vp-c-brand-soft: rgba(0, 84, 233, 0.12);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #0054e9 20%, #6030ff);
+}
+.dark {
+  --vp-c-brand-1: #4d8dff;
+  --vp-c-brand-2: #3880ff;
+  --vp-c-brand-3: #1a65eb;
+  --vp-c-brand-soft: rgba(77, 141, 255, 0.16);
+}
+
+.vp-doc .tags {
+  margin-top: -8px;
+  color: var(--vp-c-text-2);
+}
+
+/* iOS / Android "renders as" table */
+.vp-doc .platforms table {
+  display: table;
+  width: 100%;
+}
+.vp-doc .platforms th:first-child,
+.vp-doc .platforms td:first-child {
+  width: 7rem;
+  white-space: nowrap;
+}
+
+/* Screenshots: phone frames side by side, scrolling sideways when there are many */
+.vp-doc .shots {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  scroll-snap-type: x mandatory;
+}
+.vp-doc .shots figure {
+  flex: 0 0 auto;
+  margin: 0;
+  scroll-snap-align: start;
+  text-align: center;
+}
+.vp-doc .shots img {
+  width: 220px;
+  border-radius: 18px;
+  border: 1px solid var(--vp-c-divider);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+.vp-doc .shots figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+.vp-doc .shots-note,
+.vp-doc .inherits {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+/* Components overview */
+.component-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 16px 0 32px;
+}
+.vp-doc a.component-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--vp-c-text-1);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.vp-doc a.component-card:hover {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-bg-soft);
+}
+.vp-doc a.component-card code {
+  align-self: flex-start;
+  font-size: 12px;
+}
+.vp-doc a.component-card span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--vp-c-text-2);
+}
