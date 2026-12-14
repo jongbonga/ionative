@@ -18,6 +18,9 @@ export abstract class IonInputOtpBase extends GridLayout {
   declare shape: 'round' | 'rectangular' | 'soft';
   declare separators: string;
   declare disabled: boolean;
+  /** Ionic 9.1: helper text under the boxes. */
+  declare hint: string;
+  private readonly hintLabel = new Label();
   protected readonly field = new TextField();
   private readonly boxRow = new StackLayout();
   private boxes: Label[] = [];
@@ -28,7 +31,15 @@ export abstract class IonInputOtpBase extends GridLayout {
     this.cssClasses.add('ion-input-otp');
     this.boxRow.orientation = 'horizontal';
     this.boxRow.horizontalAlignment = 'center';
+    this.rows = 'auto, auto';
     this.addChild(this.boxRow);
+    this.hintLabel.fontSize = 12;
+    this.hintLabel.horizontalAlignment = 'center';
+    this.hintLabel.marginTop = 8;
+    this.hintLabel.opacity = 0.7;
+    this.hintLabel.visibility = 'collapse';
+    GridLayout.setRow(this.hintLabel, 1);
+    this.addChild(this.hintLabel);
     // Nearly transparent but still touchable, on top of the boxes.
     this.field.opacity = 0.02;
     this.field.color = new Color('transparent');
@@ -96,6 +107,8 @@ export abstract class IonInputOtpBase extends GridLayout {
       box.borderColor = active ? base : new Color(dark ? '#48484a' : '#c8c8cc');
       box.backgroundColor = this.fill === 'solid' ? new Color(dark ? '#2c2c2e' : '#f0f0f3') : new Color('transparent');
     });
+    this.hintLabel.text = this.hint ?? '';
+    this.hintLabel.visibility = this.hint ? 'visible' : 'collapse';
     this.opacity = this.isEnabled ? 1 : 0.5;
   }
 
@@ -112,7 +125,7 @@ const render = (t: IonInputOtpBase) => t.render();
 new Property<IonInputOtpBase, string>({ name: 'value', valueChanged: render }).register(IonInputOtpBase);
 new Property<IonInputOtpBase, number>({ name: 'length', defaultValue: 4, valueConverter: parseFloat, valueChanged: render }).register(IonInputOtpBase);
 new Property<IonInputOtpBase, string>({ name: 'type', defaultValue: 'number', valueChanged: (t) => (t as any).applyKeyboard?.() }).register(IonInputOtpBase);
-for (const [name, defaultValue] of [['fill', 'outline'], ['shape', 'round'], ['separators', '']] as const) {
+for (const [name, defaultValue] of [['fill', 'outline'], ['shape', 'round'], ['separators', ''], ['hint', '']] as const) {
   new Property<IonInputOtpBase, string>({ name, defaultValue, valueChanged: render }).register(IonInputOtpBase as any);
 }
 new Property<IonInputOtpBase, boolean>({
