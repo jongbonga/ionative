@@ -107,6 +107,8 @@ export abstract class IonInputOtpBase extends GridLayout {
       box.borderColor = active ? base : new Color(dark ? '#48484a' : '#c8c8cc');
       box.backgroundColor = this.fill === 'solid' ? new Color(dark ? '#2c2c2e' : '#f0f0f3') : new Color('transparent');
     });
+    // The hidden field is the control screen readers stop on, so it carries the name.
+    this.field.accessibilityLabel = this.accessibilityLabel || `Code, ${length} characters`;
     this.hintLabel.text = this.hint ?? '';
     this.hintLabel.visibility = this.hint ? 'visible' : 'collapse';
     this.opacity = this.isEnabled ? 1 : 0.5;

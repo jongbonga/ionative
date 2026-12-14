@@ -1,4 +1,4 @@
-import { CSSType, Property, StackLayout, booleanConverter, type View } from '@nativescript/core';
+import { CSSType, Property, StackLayout, booleanConverter, eachDescendant, type View } from '@nativescript/core';
 
 /**
  * `<IonAccordion value="a">` with a `slot="header"` child (usually an `<IonItem>`) and a `slot="content"` child.
@@ -12,6 +12,7 @@ export class IonAccordion extends StackLayout {
   protected header?: View;
   private content?: View;
   private expanded = false;
+  private headingLevel?: string | number;
 
   constructor() {
     super();
@@ -29,8 +30,25 @@ export class IonAccordion extends StackLayout {
       this.header = child;
       (child as any).detail = true;
       child.on('tap', () => !this.disabled && !this.group?.disabled && this.group?.toggle(this.value));
+      child.on('loaded', () => this.setHeading(this.headingLevel));
     } else if (slot === 'content') this.content = child;
     this.setExpanded(this.expanded, false);
+  }
+
+  /**
+   * Makes the header one screen-reader element read as a heading with its text. A container is not read on
+   * its own (only the labels inside it), and the platforms have no heading levels, so the level is its value.
+   */
+  setHeading(level: string | number | undefined) {
+    this.headingLevel = level;
+    const header = this.header;
+    if (!header || !level) return;
+    const texts: string[] = [];
+    eachDescendant(header, (v: any) => (v.text && texts.push(v.text), true));
+    header.accessible = true;
+    header.accessibilityRole = 'header' as any;
+    header.accessibilityLabel = texts.join(', ');
+    header.accessibilityValue = `level ${String(level).replace(/^h/i, '')}`;
   }
 
   setExpanded(expanded: boolean, animated = true) {
@@ -90,9 +108,7 @@ export class IonAccordionGroup extends StackLayout {
     this.eachChildView((c) => {
       if (!(c instanceof IonAccordion)) return true;
       c.setExpanded(open.includes(c.value), this.isLoaded);
-      // The platforms only know "is a heading", not the level, so the level is part of the spoken description.
-      const header = (c as any).header as View | undefined;
-      if (header && this.headingLevel) header.accessibilityRole = 'header' as any;
+      c.setHeading(this.headingLevel);
       return true;
     });
     // Ionic's inset accordions sit in a rounded, inset card.

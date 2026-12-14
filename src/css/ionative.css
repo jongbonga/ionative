@@ -32,6 +32,16 @@
   --ion-text-color: #ffffff;
   --ion-background-color: #000000;
   --ion-color-primary: #4d8dff;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-secondary: #46b1ff;
+  --ion-color-secondary-contrast: #000000;
+  --ion-color-tertiary: #8482fb;
+  --ion-color-tertiary-contrast: #000000;
+  --ion-color-warning: #ffce31;
+  --ion-color-danger: #f24c58;
+  --ion-color-danger-contrast: #000000;
+  --ion-color-medium: #989aa2;
+  --ion-color-medium-contrast: #000000;
   --ion-color-light: #222428;
   --ion-color-light-contrast: #ffffff;
   --ion-color-dark: #f4f5f8;

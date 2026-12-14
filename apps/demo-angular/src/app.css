@@ -26,6 +26,6 @@
 }
 
 .ripple-box {
-  background-color: white;
+  background-color: var(--ion-background-color);
   border-radius: 8;
 }

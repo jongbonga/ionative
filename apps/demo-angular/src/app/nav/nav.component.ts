@@ -8,8 +8,8 @@ import { IonNavDirective, IonicNativeModule } from 'ionative/angular';
     <StackLayout class="p-4">
       <Label [text]="'Detail ' + depth()" class="text-2xl font-bold"></Label>
       <Label text="Pushed into ion-nav with componentProps." textWrap="true" class="text-medium mt-2 mb-4"></Label>
-      <ion-button text="push() another" fill="outline" (tap)="nav.push(NavDetailComponent, { depth: depth() + 1 })"></ion-button>
-      <ion-nav-link routerDirection="back"><ion-button text="ion-nav-link back" fill="outline"></ion-button></ion-nav-link>
+      <ion-button text="push() another" fill="outline" class="mb-2" (tap)="nav.push(NavDetailComponent, { depth: depth() + 1 })"></ion-button>
+      <ion-nav-link routerDirection="back"><ion-button text="ion-nav-link back" fill="outline" class="mb-2"></ion-button></ion-nav-link>
       <ion-button text="popToRoot()" fill="clear" (tap)="nav.popToRoot()"></ion-button>
     </StackLayout>
   `,

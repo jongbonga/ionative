@@ -10,6 +10,8 @@ export class IonToggle extends IonToggleBase {
   }
 
   protected applyNativeStyle(): void {
-    (this.control.nativeViewProtected as UISwitch).onTintColor = resolveIonColor(this, this.ionColor).base.ios;
+    const toggle = this.control.nativeViewProtected as UISwitch;
+    toggle.onTintColor = resolveIonColor(this, this.ionColor).base.ios;
+    toggle.accessibilityLabel = this.accessibilityLabel || this.text || (null as any);
   }
 }
